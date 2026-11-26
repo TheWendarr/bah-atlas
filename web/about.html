@@ -13,13 +13,14 @@
 
   Two kinds of content live here.
 
-  1. Prose slots: <div class="prose" data-prose="..."> elements. The author writes these.
-     Each holds only an HTML comment saying what it should cover until then, and an
-     empty slot is hidden, so the page can deploy before the prose is written.
-     Write ordinary HTML paragraphs inside the slot, below the comment.
+  1. Prose slots: <div class="prose" data-prose="..."> elements, written as ordinary HTML
+     paragraphs. An empty slot is hidden, so a new slot can deploy before it is written.
+     Prose must not repeat B21 text word for word (test/scan.test.mjs, X7): name a home
+     as "two-bedroom townhouse", not in B21's wording.
 
   2. Data: elements with data-render="..." are filled by src/about.js from B21
-     (ui_metadata), so the results and caveats always match the delivered build.
+     (ui_metadata), so the results, the rank table and the caveats always match the
+     delivered build.
 
   Numbers quoted by hand from evidence files carry data-evidence="<file>#<key>".
   test/e2e/about.test.mjs checks each one against that file, so a new delivery that
@@ -37,31 +38,121 @@
   <section id="what" aria-labelledby="what-title">
     <h2 id="what-title">What the map shows</h2>
     <div class="prose" data-prose="what">
-      <!-- Author: two or three sentences for a first-time reader. What a colour on the
-           map means (BAH plus the member cost share against the local cost of the home
-           DoD prescribes for that rank), that a user can pick any rank, dependents and
-           home type, and that off-standard views are not the statutory test. -->
+      <p>BAH Atlas asks whether the 2026 Basic Allowance for Housing (BAH) meets the goal the
+        law sets for it, in every Military Housing Area (MHA) in the United States. By law,
+        BAH is the local cost of adequate housing for a member's pay grade and dependency
+        status, less a member cost share of 5% of the national average cost. The map adds
+        that cost share back and compares the total with an independent local housing cost
+        built from Zillow, HUD and Freddie Mac data.</p>
+      <p>Each colour on the map is that comparison for one area. At 100%, BAH and the cost
+        share together pay exactly the local cost, which is what the law intends. Below 100%,
+        BAH falls short of its design there. Above 100%, it pays more than the design calls
+        for.</p>
+      <p>For an E-5 with dependents renting the home DoD prices that rate from, BAH falls
+        below its design in <span data-evidence="qa_2026.md#e5_dep/below_zori">44</span> of
+        <span data-evidence="qa_2026.md#e5_dep/mhas">289</span> MHAs measured against
+        Zillow's rents. For an O-3 with dependents the count is
+        <span data-evidence="qa_2026.md#o3_dep/below_zori">88</span> of
+        <span data-evidence="qa_2026.md#o3_dep/mhas">289</span>. The results section below
+        explains how much these counts depend on the rent benchmark.</p>
+      <p>The menus on the map page let you choose any rank, with or without dependents, any
+        home type, and renting or buying. Show by switches between whole MHAs and the ZIP
+        codes inside them. BAH is one rate for a whole MHA, so the ZIP view shows where
+        inside an area it goes further or falls short.</p>
+    </div>
+  </section>
+
+  <section id="standards" aria-labelledby="standards-title">
+    <h2 id="standards-title">Rank and the home BAH is built on</h2>
+    <div class="prose" data-prose="standards">
+      <p>BAH is not one rate per place. DoD sets a separate rate for every pay grade, with
+        and without dependents, and prices each rate from a particular kind of home: the
+        housing standard for that grade. In every MHA, DoD prices six homes, from a
+        one-bedroom apartment up to a four-bedroom single-family home.</p>
+      <p>Six grades are tied directly to one of those homes: E-4 and O-1 without dependents,
+        and E-5, E-6, W-3 and O-5 with dependents. Every other grade sits part of the way
+        between two of them. "50% of the way" means the rate is priced from a cost halfway
+        between the local costs of the two homes. The most senior grades get a small markup
+        on the largest home.</p>
+      <p>When the map's home type is left at the DoD standard, it compares BAH with the local
+        cost of that grade's standard home. This is the test the law sets. Any other home
+        type shows how far BAH goes toward that home instead. DoD does not promise to cover
+        it, so those views are not the statutory test.</p>
+    </div>
+    <div class="table-wrap"><table class="about-table standards" data-render="standards" aria-labelledby="standards-title"></table></div>
+    <ul class="about-notes">
+      <li>Source: DoD's travel office (DTMO),
+        <a href="https://www.barksdale.af.mil/Portals/52/Library/Forms%20and%20Documents/BAH-Primer2022.pdf"><cite>A Primer on the Basic Allowance for Housing (BAH) for the Uniformed Services</cite></a>
+        (January 2022). Each standard was checked against the published 2026 rates in every
+        MHA (<a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/configuration.md#a14-housing-standards-confighousing_standardsjson">configuration notes, A14</a>).</li>
+      <li>BAH stops rising at O-7, so O-8 and O-9 take O-7's standard.</li>
+      <li>A rate without dependents cannot fall below 75% of the rate with dependents. Where
+        that floor sets the rate, the rate is higher than the standard alone would give.</li>
+      <li>The standard is the measuring stick for the rate, not a rule about where a member
+        must live. Members may rent or buy any home and pay the difference or keep it.</li>
+    </ul>
+    <div class="prose" data-prose="choices">
+      <h3 id="choices-title">Most members live in more house than their standard</h3>
+      <p>A 2026 CNA study for the Department, based on DoD's 2025 BAH adequacy survey, found
+        that 84% of BAH recipients living off base do not live at their standard. Recipients
+        choose homes with more bedrooms than their standard allows, and they are more likely
+        to live in single-family homes than their standard indicates. They spend more on rent
+        and mortgages than comparable civilians. More than half of the members who spend
+        beyond their BAH live in homes above their standard, and nearly half of off-base
+        recipients own rather than rent.</p>
+      <p>This is why the map lets you pick a larger home than the standard: those views show
+        how far BAH goes toward the homes members often choose. They answer a different
+        question from the statutory test, because the law prices BAH from the standard home
+        and not from the one a member chooses.</p>
+      <p class="about-cite">Pikulin, L., Cheng, S. L., &amp; Rosenquist, J. (2026).
+        <a href="https://www.cna.org/reports/2026/An-Evaluation-of-Basic-Allowance-for-Housing-Adequacy-Standards-and-Recipient-Housing-Choices.pdf"><cite>An Evaluation of Basic Allowance for Housing (BAH) Adequacy Standards and Recipient Housing Choices</cite></a>
+        (DRM-2025-U-043778-1Rev). CNA.
+        <a href="https://cna.org/analyses/2026/04/an-evaluation-of-basic-allowance-for-housing-adequacy-standards">Summary</a>.</p>
     </div>
   </section>
 
   <section id="question" aria-labelledby="question-title">
     <h2 id="question-title">Research question</h2>
     <div class="prose" data-prose="question">
-      <!-- Author: the research question and the two hypotheses as stated in the
-           proposal (docs/research-proposal.md). H1: adequacy is spatially clustered.
-           H2: rent level, rent growth and density are associated with the adequacy gap. -->
+      <p>To what degree do 2026 BAH rates meet their statutory design when they are measured
+        against an independent housing-cost benchmark? And are the gaps between BAH and local
+        cost clustered in space across Military Housing Areas, or spread at random?</p>
+      <p>Two hypotheses follow from the question:</p>
+      <ul>
+        <li><strong>H1:</strong> the adequacy gap is spatially clustered: areas where BAH
+          falls short sit near other such areas, and so do areas where it pays more.</li>
+        <li><strong>H2:</strong> the size of the gap is associated with an area's rent level,
+          its rent growth over the last five years and its population density.</li>
+      </ul>
+      <p>Both tests use an E-5 with dependents renting at the DoD standard. O-3 with
+        dependents is the comparison profile. The tests cover MHAs in the
+        continental United States.</p>
     </div>
   </section>
 
   <section id="method" aria-labelledby="method-title">
     <h2 id="method-title">Method</h2>
     <div class="prose" data-prose="method">
-      <!-- Author: the method in plain language, one short paragraph per step. Areas built
-           from Census ZCTAs through DTMO's ZIP assignments; local rent from Zillow ZORI,
-           grossed up for utilities with DoD's rent/utilities split; home types priced
-           with HUD SAFMR bedroom ratios; ownership cost as PITI plus utilities on a VA
-           loan; adequacy = (BAH + cost share) / local cost. Point to the map's Sources and
-           method dialog for every source and data period, and to W1 for detail. -->
+      <p><strong>Areas.</strong> DoD publishes BAH by ZIP code but publishes no map of its
+        housing areas. Each MHA is rebuilt by joining the Census ZIP Code Tabulation Areas of
+        the ZIP codes DTMO assigns to it.</p>
+      <p><strong>Rent.</strong> Local rent is Zillow's Observed Rent Index, taken as the median
+        across each MHA's ZIP codes. BAH covers rent and utilities, but Zillow's index is rent
+        only, so the rent is raised to include utilities using DoD's own rent and utilities
+        split for that MHA.</p>
+      <p><strong>Home types.</strong> Zillow's typical rent stands for a two-bedroom
+        townhouse. Other bedroom counts are scaled with each area's HUD Fair Market Rent
+        bedroom ratios, and apartments and single-family homes are priced from Zillow's rent
+        series for those building types.</p>
+      <p><strong>Buying.</strong> The monthly cost of owning is principal, interest, property
+        tax and insurance on a 30-year VA loan with no down payment and the funding fee
+        financed, at Freddie Mac's average 30-year mortgage rate, plus utilities. Home values come from Zillow's Home Value Index.</p>
+      <p><strong>Adequacy.</strong> For each area, rank, dependents and home type, the map
+        divides BAH plus the member cost share by the local cost. The spatial tests use
+        Moran's I and local cluster statistics for H1, and spatial regression for H2.</p>
+      <p>The map's Sources and method dialog lists every source and the months and years it
+        covers. The <a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/layer2-writeup.md">Layer 2
+        write-up</a> explains every processing step and decision.</p>
     </div>
   </section>
 
@@ -73,10 +164,16 @@
     <div class="table-wrap"><table class="about-table" data-render="h1" aria-labelledby="h1-title"></table></div>
     <div class="table-wrap"><table class="about-table" data-render="h1-clusters" aria-describedby="h1-title"></table></div>
     <div class="prose" data-prose="h1">
-      <!-- Author: what the H1 result means. Moran's I is positive and the pseudo p-value is
-           at the permutation floor, so adequacy is not spatially random; the local
-           clusters are exploratory, and only the FDR-significant areas survive correction
-           for multiple testing. Name where the clusters fall if you want to. -->
+      <p>H1 is supported. Moran's I is positive, and its pseudo p-value is the smallest the
+        permutation test can produce, so how well BAH covers rent is not spread at random.
+        Areas tend to resemble their neighbours.</p>
+      <p>The local clusters are exploratory. Each area is tested separately, so at p &lt; 0.05
+        some clusters are expected by chance, and the table above shows how few remain
+        significant after the false-discovery-rate correction. With that caution, the areas
+        where BAH goes furthest cluster around the Great Lakes and in the Northeast. The areas
+        where it covers least cluster in parts of the South, in North Carolina, Oklahoma,
+        Alabama and Texas. The map's cluster overlay shows them, outlining the areas that
+        survive the correction.</p>
     </div>
 
     <h3 id="h2-title">H2: what is associated with the adequacy gap?</h3>
@@ -100,10 +197,16 @@
       </li>
     </ul>
     <div class="prose" data-prose="h2">
-      <!-- Author: what the H2 result means. Higher rent and lower density go with a smaller
-           gap; the rent-growth reading depends on model form (significant under the lag
-           model, not under the error model); the shared denominator above; and the sample
-           limit above. Say plainly that these are associations, not causes. -->
+      <p>H2 is partly supported. Holding the other predictors fixed, BAH covers less of the
+        local cost where rent is higher and more where population is denser. Rent growth
+        depends on the model: with the spatial lag model, faster growth goes with lower
+        coverage, but with the spatial error model, which fits slightly better, it falls just
+        short of significance.</p>
+      <p>Two cautions apply. Part of the rent result is built into the measure, as the first
+        note above explains. And the model covers only the MHAs with a rent-growth series,
+        which differ from the rest, as the second note shows. These are associations, not
+        causes: the model does not show that rent levels or density set how well BAH
+        covers housing.</p>
     </div>
 
     <h3 id="benchmark-title">Does the verdict depend on the rent benchmark?</h3>
@@ -148,19 +251,35 @@
       </li>
     </ul>
     <div class="prose" data-prose="benchmark">
-      <!-- Author: why this matters for reading the map. The E-5 result holds under either
-           benchmark in most MHAs; the O-3 result does not, so the O-3 map should be read
-           with the SAFMR layers beside it. -->
+      <p>For an E-5 with dependents, the two benchmarks reach the same verdict in most MHAs,
+        so the E-5 map can be read with some confidence. For an O-3 with dependents they
+        disagree far more often, so read the O-3 map beside its HUD-based (SAFMR) layers before concluding
+        that BAH falls short in a given area.</p>
     </div>
   </section>
 
   <section id="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">Limits of these results</h2>
     <div class="prose" data-prose="limits">
-      <!-- Author: the limits from W1 (docs/layer2-writeup.md) in your own words: market
-           rents rather than DoD's survey rents; benchmark timing; boundaries rebuilt from
-           ZIP codes; insurance in 2022 dollars; County Cost Groups with no benchmark;
-           Alaska and Hawaii outside the cluster analysis. -->
+      <ul>
+        <li><strong>Market rents, not DoD's survey.</strong> DoD sets BAH from its own survey of
+          specific homes for each grade. This project uses Zillow's index of typical asking
+          rents, which is a different measure, so a gap on the map is a gap against market
+          rents, not proof that DoD mispriced an area.</li>
+        <li><strong>Timing.</strong> The BAH rates are for 2026, while each benchmark covers its
+          own months and years. The Sources and method dialog lists them.</li>
+        <li><strong>Utilities are estimated.</strong> Zillow's rents exclude utilities, so the
+          utilities share comes from DoD's rent and utilities split rather than from local
+          bills.</li>
+        <li><strong>Approximate boundaries.</strong> The areas are rebuilt from ZIP code
+          tabulation areas. Some ZIP codes have none, and unpopulated land is left blank.</li>
+        <li><strong>Insurance premiums from 2022.</strong> The latest published premiums are from
+          2022 and are not adjusted, so 2026 ownership costs are understated.</li>
+        <li><strong>County Cost Groups.</strong> These rural areas have no local benchmark here,
+          so the map shows only their BAH rate.</li>
+        <li><strong>Alaska and Hawaii.</strong> Their MHAs are mapped with their values but left
+          out of the cluster analysis, which needs neighbouring areas.</li>
+      </ul>
     </div>
   </section>
 
@@ -178,6 +297,7 @@
       <li><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></li>
     </ul>
     <p class="about-build" data-render="build"></p>
+    <p class="about-build">The text on this page was drafted with help from Claude (Anthropic) from the project's documents and evidence files.</p>
   </section>
 </main>
 

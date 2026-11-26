@@ -129,8 +129,24 @@ test("an empty prose slot is hidden, and so is a section with nothing else in it
   await page.close();
 });
 
-// Reports, without failing, which prose slots the author has still to write.
-test("every prose slot is written", { todo: "the author writes the C21 prose" }, async () => {
+test("the rank table shows B21's housing standard for every rank and dependency status (C21)", async () => {
+  const { page } = await about();
+  const { ranks, dependents, standards_text: standards } = UI.grid;
+  const heads = await page.locator('[data-render="standards"] thead th').allTextContents();
+  assert.deepEqual(heads.slice(1), dependents.map((d) => d.label));
+  assert.equal(await page.locator('[data-render="standards"] tbody tr').count(), ranks.length);
+  for (const rank of ranks) {
+    const row = page.locator(`[data-render="standards"] tr[data-rank="${rank.id}"]`);
+    assert.equal(await row.locator("th").textContent(), rank.label);
+    for (const d of dependents) {
+      const cell = (await row.locator(`td[data-dependents="${d.id}"]`).textContent()).toLowerCase();
+      assert.equal(cell, standards[rank.id][d.id].toLowerCase(), `${rank.id} ${d.id}`);
+    }
+  }
+  await page.close();
+});
+
+test("every prose slot is written (C21)", async () => {
   const { page } = await about();
   const empty = await page.evaluate(() => [...document.querySelectorAll(".prose")].filter((slot) => slot.hidden).map((slot) => slot.dataset.prose));
   await page.close();

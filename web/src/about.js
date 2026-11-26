@@ -1,8 +1,8 @@
 // C21: the About page. Fills the results and caveat sections from B21 (ui_metadata), so
-// they always match the delivered build: the H1 and H2 findings, the cluster labels, every
-// global caveat and the build id (ICD 9, must 7). The prose around them is the author's,
-// in about.html; an empty prose slot hides itself, and so does a section left with
-// nothing but empty slots.
+// they always match the delivered build: the housing standard for every rank, the H1 and
+// H2 findings, the cluster labels, every global caveat and the build id (ICD 9, must 7).
+// The prose around them is in about.html; an empty prose slot hides itself, and so does a
+// section left with nothing but empty slots.
 
 import "./about.css";
 import { checkContract } from "./contract.js";
@@ -35,6 +35,8 @@ const UI = {
   alternative: (model) => `Under ${model}`,
   agrees: "the same reading",
   build: (id) => `Results from build ${id.slice(0, 8)}.`,
+  grade: "Pay grade",
+  standard: (text) => text.charAt(0).toUpperCase() + text.slice(1),
 };
 
 const MODEL_NAMES = { error: "Spatial error (ML_Error)", lag: "Spatial lag (ML_Lag)" };
@@ -144,6 +146,36 @@ function renderH2(ui) {
   table.replaceChildren(thead, tbody);
 }
 
+// The housing standard behind every rank's BAH, one row per B21 rank and one column per
+// dependency status, in B21's order and wording (grid.standards_text).
+function renderStandards(ui) {
+  const { ranks, dependents, standards_text: standards } = ui.grid;
+  const table = document.querySelector('[data-render="standards"]');
+  const thead = element("thead");
+  const head = element("tr");
+  for (const text of [UI.grade, ...dependents.map((d) => d.label)]) {
+    const th = element("th", "", text);
+    th.scope = "col";
+    head.append(th);
+  }
+  thead.append(head);
+  const tbody = element("tbody");
+  for (const rank of ranks) {
+    const tr = element("tr");
+    tr.dataset.rank = rank.id;
+    const th = element("th", "", rank.label);
+    th.scope = "row";
+    tr.append(th);
+    for (const d of dependents) {
+      const td = element("td", "", UI.standard(standards[rank.id][d.id]));
+      td.dataset.dependents = d.id;
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  table.replaceChildren(thead, tbody);
+}
+
 function renderCaveats(ui) {
   const root = document.querySelector('[data-render="global-caveats"]');
   root.replaceChildren(
@@ -188,6 +220,7 @@ async function start() {
   const mode = ui.modes.find((m) => m.id === h1.mode)?.label ?? h1.mode;
   document.querySelector('[data-render="scope"]').append(UI.scope(profile, mode), code(h1.variable), ".");
 
+  renderStandards(ui);
   renderH1(ui);
   renderH2(ui);
   renderProfiles(ui);

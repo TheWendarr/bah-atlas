@@ -65,6 +65,10 @@ body {
 
 .about-table td.num { white-space: nowrap; }
 
+.about-table.standards tbody th { white-space: nowrap; }
+
+.about-cite { font-size: 14px; color: var(--ink-muted); }
+
 .about-alt { font-size: 13px; color: var(--ink-muted); }
 
 .about-alt.differs { color: var(--ink); font-weight: 600; }

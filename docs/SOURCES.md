@@ -52,7 +52,7 @@ config" are the files that read or cite it (documentation is not listed).
 | Software (Python and packages, tippecanoe, pmtiles, gh, MapLibre and the site's build and test tools) | incorporated | not redistributed | all | `requirements.txt`, `web/package.json`, `Makefile` |
 | 37 U.S.C. § 403 | incorporated | — | B12–B15, D1 | `metrics/coverage_metrics.py` |
 | DoD housing standards | incorporated | — | A12 profiles, A14 | `config/profiles.json`, `config/housing_standards.json` |
-| CNA 2026 BAH adequacy evaluation | reference | — | A14 (confirms the anchor points) | — |
+| CNA 2026 BAH adequacy evaluation | incorporated | — | A14 (confirms the anchor points); C21 (member housing choices) | `web/about.html` |
 | ColorBrewer RdBu | incorporated | — | A13, B21 | `config/classification.json` |
 | VA funding fee | incorporated | — | B11 | `config/ownership.json`, `benchmarks/ownership_cost.py` |
 | NAHB tax rate, NAIC premium | reference | — | former B11 placeholders | — |
@@ -386,6 +386,13 @@ with B19.
 - **Role:** Prior public visualization, cited for positioning by contrast. It is a **rate-display** map — it shows what the BAH rate *is* by location. It does not evaluate rates against an independent cost benchmark, compute a coverage ratio, or test for spatial clustering — which is precisely where BAH Atlas's contribution begins.
 - **Notes:** Distinct from the datasets above: this is a reference to existing work, not a data input. Differentiators — proprietary (Tableau), 2019 (stale), rate-display only. Not verified against the live interactive contents (Tableau loads as a JS app); confirm specifics if citing formally.
 
+### CNA (2026), *An Evaluation of BAH Adequacy Standards and Recipient Housing Choices*  `[incorporated]`
+- **Reference:** Pikulin, L., Cheng, S. L., & Rosenquist, J. (2026). *An Evaluation of Basic Allowance for Housing (BAH) Adequacy Standards and Recipient Housing Choices: Results from the 2025 BAH Adequacy Survey* (DRM-2025-U-043778-1Rev). CNA. Report dated March 2026, posted 30 Apr 2026.
+- **Link:** https://www.cna.org/reports/2026/An-Evaluation-of-Basic-Allowance-for-Housing-Adequacy-Standards-and-Recipient-Housing-Choices.pdf · summary: https://cna.org/analyses/2026/04/an-evaluation-of-basic-allowance-for-housing-adequacy-standards
+- **Role:** (1) Table 1 confirms the six anchor points of the A14 housing standards ([configuration.md](configuration.md#a14-housing-standards-confighousing_standardsjson)). (2) C21: the About page cites its survey findings that most off-base BAH recipients (84%) do not live at their standard, choose more bedrooms and more single-family homes than their standard, and spend more on housing than comparable civilians; this is why the map offers home types above the standard.
+- **License:** Approved for public release, distribution unlimited (CNA). Cited and paraphrased; no text reproduced.
+- **Verified:** 2026-11-26 (summary page and executive summary).
+
 ---
 
 ## Concepts & methods
@@ -469,5 +476,5 @@ with B19.
 - **Role:** Citation for the libpysal, esda and spreg software used in 2.6 (B16–B19).
   
 
-*Still to add as they are adopted: the DoD BAH Primer and DTMO's BAH methodology, cited
-directly rather than through summaries.*
+*Still to add as it is adopted: DTMO's BAH methodology, cited directly rather than through
+summaries. The BAH Primer is cited directly as A14 (since 24 Oct 2026).*
