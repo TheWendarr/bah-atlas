@@ -12,7 +12,7 @@ It reads only `delivery/<year>/` and follows the
 | `make web-test` | Formula parity on all 218,316 views and on the reference ZIP views, the class rule, the contract gate, the four optional features and the ZIP view, and the X7 scan for B21 colours, breaks and texts in this folder |
 | `make web-e2e` | The built site in a real browser (first run: `cd web && npx playwright install chromium`) |
 | `make web-perf` | X9 on a throttled connection and processor: bytes before the basemap, time to a usable map, repaint time by MHA and by ZIP code; writes `docs/evidence/web_perf.json`. Not run in CI, because the timings depend on the machine |
-| `make site-check` | The deployed site against `web/dist`: files, types and security headers, allowing Cloudflare's Bot Fight Mode script and nothing else (D33) |
+| `make site-check` | The deployed site against `web/dist`: files, types and security headers, allowing Cloudflare's Bot Fight Mode script and nothing else (D33). Every page is checked before any other file, so a new asset is never asked for while a page is still the old one. If it reports an asset as `text/html` all the same, the edge cached the home page at that address: purge that URL in Cloudflare (Caching, Custom Purge) and re-run the failed job |
 | `make web-e2e-live` | The same browser tests against the deployed site and the real tile host |
 
 `python -m http.server` cannot run this site, because it ignores the HTTP range

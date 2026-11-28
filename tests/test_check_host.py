@@ -140,6 +140,8 @@ def site_server(root: Path, fault: str | None = None, requested: list[str] | Non
                 body = b"{}"
             if path.endswith(".html") and fault in PAGE_CHANGES:
                 body = PAGE_CHANGES[fault](body)
+            if fault == "old_about" and path == "about.html":
+                body = b"<!doctype html><body><p>old about</p></body>"
             self.send_response(200)
             kinds = {".html": "text/html", ".mjs": "text/javascript", ".json": "application/json"}
             kind = "text/plain" if fault == "bad_type" else kinds[file.suffix]
@@ -163,6 +165,7 @@ class TestCheckSite(unittest.TestCase):
         self.dist = Path(self.tmp.name)
         (self.dist / "assets").mkdir()
         (self.dist / "index.html").write_text("<!doctype html><body><p>map</p></body>")
+        (self.dist / "about.html").write_text("<!doctype html><body><p>about</p></body>")
         (self.dist / "assets" / "worker.mjs").write_text("export {}")
         (self.dist / "data.json").write_text('{"a": 1}')
         (self.dist / "_headers").write_text("/*\n  X-Content-Type-Options: nosniff\n/assets/*\n  Cache-Control: immutable\n")
@@ -210,8 +213,20 @@ class TestCheckSite(unittest.TestCase):
 
     def test_a_changed_page_stops_the_check_before_any_asset(self) -> None:
         problems = self.problems("other_script")
-        self.assertEqual(self.requested, ["index.html"])
+        self.assertEqual(self.requested, ["index.html", "about.html"])
+        self.assertFalse(any(not p.endswith(".html") for p in self.requested))
         self.assertTrue(any("no other file was asked for" in p for p in problems))
+
+    def test_every_page_is_asked_for_before_any_other_file(self) -> None:
+        self.problems(None)
+        self.assertEqual(self.requested[:2], ["index.html", "about.html"])
+
+    def test_a_changed_second_page_stops_the_check_before_any_asset(self) -> None:
+        # 28 Nov 2026: only about.html changed, index.html matched the old deployment, and
+        # the new about script was asked for before it was live.
+        problems = self.problems("old_about")
+        self.assertEqual(self.requested, ["index.html", "about.html"])
+        self.assertTrue(any(p.startswith("about.html: not the page in dist") for p in problems))
 
     def test_bot_script_is_removed_only_from_the_end_of_the_body(self) -> None:
         page = b"<body>" + BOT_SCRIPT + b"<p>map</p></body>"

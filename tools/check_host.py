@@ -28,6 +28,11 @@ Site mode compares the deployed site with web/dist, after a deployment:
   files      every file in dist answers 200 with the same bytes and the right type
   headers    each header in dist/_headers is on the live response, unchanged
 
+Every HTML page is checked first, and no other file is asked for until all of them match
+dist. Pages answers a missing file with the home page, and an immutable rule would cache
+that answer at the new file's address, so no asset may be asked for while any page is
+still the old one.
+
 Cloudflare's Bot Fight Mode adds one script before </body> of an HTML page (D33). The
 comparison removes that script and nothing else, so any other change to a page fails.
 
@@ -177,41 +182,59 @@ def first_difference(live: bytes, local: bytes) -> str:
     return f"{len(live)} bytes live, {len(local)} in dist, first difference at byte {at}: {live[at:at + 300]!r}"
 
 
+def check_file(site: str, dist: Path, file: Path, rules: dict) -> tuple[list[str], bool]:
+    """One file of dist against the live site: its problems, and whether its bytes match."""
+    path = file.relative_to(dist).as_posix()
+    reply = request(f"{site}/{'' if path == 'index.html' else urllib.parse.quote(path)}")
+    if reply.status != 200:
+        return [f"{path}: HTTP {reply.status}"], False
+    problems: list[str] = []
+    body = without_bot_script(reply.body) if path.endswith(".html") else reply.body
+    local = file.read_bytes()
+    same = body == local
+    if not same:
+        detail = f" ({first_difference(body, local)})" if path.endswith(".html") else ""
+        problems.append(f"{path}: the live bytes differ from dist{detail}")
+    kind = expected_type(path)
+    if kind and kind not in reply.headers.get("content-type", ""):
+        problems.append(f"{path}: Content-Type is {reply.headers.get('content-type')!r}, expected {kind}")
+    wanted = dict(rules.get("/*", {}))
+    for rule, headers in rules.items():
+        if rule != "/*" and path.startswith(rule.strip("/*") + "/"):
+            wanted.update(headers)
+    for name, value in wanted.items():
+        if reply.headers.get(name) != value:
+            problems.append(f"{path}: {name} is {reply.headers.get(name)!r}, expected {value!r}")
+    return problems, same
+
+
 def check_site(site: str, dist: Path) -> list[str]:
     site = site.rstrip("/")
     rules = read_header_rules(dist / "_headers")
     problems: list[str] = []
-    # The page goes first, and nothing else is asked for until it matches. Pages answers a
-    # missing file with the page itself, and the /assets/* rule marks that answer immutable,
-    # so asking for an asset before its deployment is live can leave the page cached at
-    # that address for a year (7 Nov 2026: app-DHW73UY3.css).
-    files = sorted((p for p in dist.rglob("*") if p.is_file() and p.name != "_headers"),
+    # Every page goes first, and nothing else is asked for until all of them match. Pages
+    # answers a missing file with the home page, and the /assets/* and /data/* rules mark
+    # that answer immutable, so asking for a new file before its deployment is live can
+    # leave the home page cached at that address for a year. Matching index.html alone is
+    # not enough: a change to another page only (C21's about.html, 28 Nov 2026) leaves
+    # index.html unchanged, so the old deployment matched it and about-5U3IM2VS.js was asked
+    # for too early. The first case was app-DHW73UY3.css, 7 Nov 2026.
+    files = [p for p in dist.rglob("*") if p.is_file() and p.name != "_headers"]
+    pages = sorted((p for p in files if p.suffix == ".html"),
                    key=lambda p: (p.name != "index.html" or p.parent != dist, p.as_posix()))
-    for file in files:
-        path = file.relative_to(dist).as_posix()
-        reply = request(f"{site}/{'' if path == 'index.html' else urllib.parse.quote(path)}")
-        if reply.status != 200:
-            problems.append(f"{path}: HTTP {reply.status}")
-            continue
-        body = without_bot_script(reply.body) if path.endswith(".html") else reply.body
-        local = file.read_bytes()
-        if body != local:
-            detail = f" ({first_difference(body, local)})" if path.endswith(".html") else ""
-            problems.append(f"{path}: the live bytes differ from dist{detail}")
-            if path == "index.html":
-                problems.append("index.html: not the page in dist, so no other file was asked for "
-                                "(the deployment is not live yet, or dist is not this build)")
-                return problems
-        kind = expected_type(path)
-        if kind and kind not in reply.headers.get("content-type", ""):
-            problems.append(f"{path}: Content-Type is {reply.headers.get('content-type')!r}, expected {kind}")
-        wanted = dict(rules.get("/*", {}))
-        for rule, headers in rules.items():
-            if rule != "/*" and path.startswith(rule.strip("/*") + "/"):
-                wanted.update(headers)
-        for name, value in wanted.items():
-            if reply.headers.get(name) != value:
-                problems.append(f"{path}: {name} is {reply.headers.get(name)!r}, expected {value!r}")
+    others = sorted((p for p in files if p.suffix != ".html"), key=lambda p: p.as_posix())
+    stale: list[str] = []
+    for page in pages:
+        found, same = check_file(site, dist, page, rules)
+        problems += found
+        if not same:
+            stale.append(page.relative_to(dist).as_posix())
+    if stale:
+        problems.append(f"{', '.join(stale)}: not the page in dist, so no other file was asked for "
+                        "(the deployment is not live yet, or dist is not this build)")
+        return problems
+    for file in others:
+        problems += check_file(site, dist, file, rules)[0]
     return problems
 
 

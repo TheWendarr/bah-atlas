@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE. Run `make wbs` to refresh. -->
 
-One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **26 November 2026**.
+One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **28 November 2026**.
 
 **Latest note:** [07 November 2026](2026-11-07.md) — M7
 

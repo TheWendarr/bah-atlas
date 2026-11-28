@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
-**Status as of:** 26 November 2026  
+**Status as of:** 28 November 2026  
 **Nodes tracked:** 83  ·  ⚫ Complete (before this week): 77  ·  🟢 Completed this week: 1  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 4
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
@@ -472,7 +472,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 |:---:|---|---|---|---|---|
 | 🔴 | **W3** | Layer 3 writeup | optional | C21 | D31 (3 Nov): author-written, matching W1, due after the site is live; optional so it does not gate M7 unless the instructor expects it by 16 Nov |
 | ⚫ | **C22** | Build bundler | required | — | D23 (3 Nov): esbuild, node --test, Playwright; exact pins and a committed lockfile; completed 07 Nov |
-| ⚫ | **C23** | CI/CD (GitHub Actions) | required | C22 | 3 Nov: .github/workflows/web.yml: tests, then deploy from main, then make site-check and the browser tests against the live site; actions pinned by commit; completed 07 Nov |
+| ⚫ | **C23** | CI/CD (GitHub Actions) | required | C22 | 3 Nov: .github/workflows/web.yml: tests, then deploy from main, then make site-check and the browser tests against the live site; actions pinned by commit; 28 Nov: make site-check asks for every page before any asset, not only index.html, after an About-only change let it ask for about-5U3IM2VS.js before the deployment was live; completed 07 Nov |
 | ⚫ | **C24** | CDN hosting + security headers | required | C23 | D24 (3 Nov): site on Cloudflare Pages, security headers through _headers; D35 (8 Nov): the site moved to its own domain, bah-atlas.com, with www redirecting to it; D33 (3 Nov): Bot Fight Mode stays on for the domain, so the live page carries Cloudflare's inline script, which the policy blocks; make site-check removes that script alone before comparing, and the live browser test forgives that one error; Web Analytics is off for the site, because the policy blocks it too; completed 07 Nov |
 
 ## Weekly progress log
