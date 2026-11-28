@@ -3,7 +3,6 @@
 import { MapLibreMap, addProtocol, setWorkerUrl } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { NO_CLASS } from "./classify.js";
-import { NO_VALUE, OUT_OF_SCOPE } from "./research.js";
 
 const SOURCE = "areas";
 // C27 (D36, ICD 4b): the ZIP code tiles, one layer `zips` keyed on `zip`, from zoom 6.
@@ -155,42 +154,6 @@ export function addPinnedLayer(map) {
   );
 }
 
-// C16: the cluster overlay. Its own fill sits above the choropleth and its FDR outline
-// above the area outlines; both stay hidden until a research view asks for them. Areas
-// outside the analysis are left unfilled, so no cluster is ever drawn for them (ICD 9,
-// must not 3). Colours and the outline come from B21 `clusters`.
-export function addClusterLayers(map, { colors, noDataColor, fdr }) {
-  const fill = ["match", ["coalesce", ["feature-state", "cluster"], OUT_OF_SCOPE], NO_VALUE, noDataColor];
-  colors.forEach((color, index) => fill.push(index, color));
-  fill.push("transparent");
-  map.addLayer(
-    {
-      id: "cluster-fill",
-      type: "fill",
-      source: SOURCE,
-      "source-layer": SOURCE,
-      layout: { visibility: "none" },
-      paint: { "fill-color": fill },
-    },
-    "mha-outline",
-  );
-  map.addLayer(
-    {
-      id: "cluster-fdr",
-      type: "line",
-      source: SOURCE,
-      "source-layer": SOURCE,
-      layout: { visibility: "none" },
-      paint: {
-        "line-color": fdr.outline_color,
-        "line-width": fdr.outline_width,
-        "line-opacity": ["case", ["boolean", ["feature-state", "fdr"], false], 1, 0],
-      },
-    },
-    "area-pinned",
-  );
-}
-
 // C27: the ZIP code layers, added the first time the reader chooses the ZIP view, so the
 // first load never fetches the ZIP archive. They sit above the area fills and below the
 // MHA outlines, so each MHA's edge stays visible over its ZIP codes.
@@ -243,19 +206,12 @@ export function addZipLayers(map, { zipsUrl, attribution, colors, noDataColor })
 
 const ZIP_LAYERS = ["zip-fill", "zip-outline", "zip-pinned", "zip-selected"];
 
-// The choropleth stays in place, transparent, while the overlay shows: it is the layer a
-// click is read from, and it returns at once when the overlay is turned off. In the ZIP
-// view (C27) the MHA fills give way to the ZIP fills from zoom 6, where the ZIP tiles
-// begin; County Cost Groups and the territory bucket keep their area fill, and below
+// In the ZIP view (C27) the MHA fills give way to the ZIP fills from zoom 6, where the ZIP
+// tiles begin; County Cost Groups and the territory bucket keep their area fill, and below
 // zoom 6 the map shows MHAs. The MHA outlines widen so each MHA reads over its ZIPs.
-export function setLayers(map, { overlay, geography }) {
+export function setLayers(map, { geography }) {
   const zip = geography === "zip" && Boolean(map.getLayer("zip-fill"));
-  const visibility = overlay ? "visible" : "none";
-  if (map.getLayoutProperty("cluster-fill", "visibility") !== visibility) {
-    map.setLayoutProperty("cluster-fill", "visibility", visibility);
-    map.setLayoutProperty("cluster-fdr", "visibility", visibility);
-  }
-  const opacity = overlay ? 0 : zip ? ["step", ["zoom"], 1, ZIP_MIN_ZOOM, ["case", ["==", ["get", "class"], "mha"], 0, 1]] : 1;
+  const opacity = zip ? ["step", ["zoom"], 1, ZIP_MIN_ZOOM, ["case", ["==", ["get", "class"], "mha"], 0, 1]] : 1;
   map.setPaintProperty("area-fill", "fill-opacity", opacity);
   map.setPaintProperty("mha-outline", "line-width", zip ? ["step", ["zoom"], 0.5, ZIP_MIN_ZOOM, 1.8] : 0.5);
   if (map.getLayer("zip-fill")) {
@@ -278,17 +234,6 @@ function setState(map, id, state) {
   const where = target(id);
   if (where.source === ZIP_SOURCE && !map.getSource(ZIP_SOURCE)) return;
   map.setFeatureState(where, state);
-}
-
-// Writes only the areas whose cluster or FDR mark changed.
-export function applyClusters(map, clusters, previous = new Map()) {
-  for (const [code, value] of clusters) {
-    const before = previous.get(code);
-    if (before?.index !== value.index || before?.fdr !== value.fdr) {
-      map.setFeatureState({ source: SOURCE, sourceLayer: SOURCE, id: code }, { cluster: value.index, fdr: value.fdr });
-    }
-  }
-  return clusters;
 }
 
 export function setPinned(map, codes, previous = []) {

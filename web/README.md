@@ -9,7 +9,7 @@ It reads only `delivery/<year>/` and follows the
 | `make web-deps` | Installs the pinned packages from `package-lock.json` |
 | `make web-dev` | Builds with the tiles copied in and serves http://localhost:8000 |
 | `make web-build` | Builds the production site in `web/dist` |
-| `make web-test` | Formula parity on all 218,316 views and on the reference ZIP views, the class rule, the contract gate, the four optional features and the ZIP view, and the X7 scan for B21 colours, breaks and texts in this folder |
+| `make web-test` | Formula parity on all 218,316 views and on the reference ZIP views, the class rule, the contract gate, the three optional features and the ZIP view, and the X7 scan for B21 colours, breaks and texts in this folder |
 | `make web-e2e` | The built site in a real browser (first run: `cd web && npx playwright install chromium`) |
 | `make web-perf` | X9 on a throttled connection and processor: bytes before the basemap, time to a usable map, repaint time by MHA and by ZIP code; writes `docs/evidence/web_perf.json`. Not run in CI, because the timings depend on the machine |
 | `make site-check` | The deployed site against `web/dist`: files, types and security headers, allowing Cloudflare's Bot Fight Mode script and nothing else (D33). Every page is checked before any other file, so a new asset is never asked for while a page is still the old one. If it reports an asset as `text/html` all the same, the edge cached the home page at that address: purge that URL in Cloudflare (Caching, Custom Purge) and re-run the failed job |
@@ -38,8 +38,7 @@ requests PMTiles depends on. `make web-dev` serves ranges correctly.
 | `src/sources.js` | Map attribution, the footer and the Sources and method dialog (B21 sources, B22 build) |
 | `src/compare.js` | The A/B comparison of up to two pinned areas, in the current selection and mode |
 | `src/format.js` | Dollar and percent display |
-| `src/map.js` | MapLibre setup, area layers, selection and pinned outlines, the cluster overlay layers, and the value join |
-| `src/research.js` | The one test for a research view (ICD 5b.6, must 9), and each area's B27 cluster class |
+| `src/map.js` | MapLibre setup, area layers, selection and pinned outlines, and the value join |
 | `src/permalink.js` | C17: the selection in the address hash, read at start and on every hash change |
 | `src/search.js` | C15: ZIP search on B32, loaded on first use and checked against the map's build |
 | `src/locate.js` | C15, C17: moves the map to an area, leaving room for the panel |
@@ -68,12 +67,15 @@ The browser tests wait for `data-state`. A delivery whose area tiles were not up
 therefore fails `make web-e2e-live` at once with `areas-unavailable`, where it used to
 wait out a 60-second timeout in every test.
 
-## Optional features (C15–C17, C19)
+## Optional features (C15, C17, C19)
+
+The cluster overlay (C16) is scrapped: the map does not show B27's local clusters. They stay
+in the pipeline evidence (`docs/evidence/mha_lisa_*_map.png`) and in the About page's H1
+table, and `hotspots_<year>.json` is still delivered but the map does not request it.
 
 | Feature | How it works | Rules it keeps |
 |---|---|---|
-| Links (C17) | The address hash holds rank, dependents, home type, mode and metric, plus the open area, pinned areas and the overlay when set: `#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&area=CO046`. It is rewritten in place, so the back button leaves the page. | Every value goes through `set()`; a value this build does not know falls back to the default and the address is corrected |
-| Cluster overlay (C16) | "Show local clusters" replaces the colours and legend with B27's local clusters; FDR-significant areas get the B21 outline; the panel adds the area's cluster, pseudo p-value and the exploratory caveat | Available only on a research view (E-5 or O-3 with dependents at the statutory standard); areas outside `cluster_scope` stay unfilled (musts 5, 9; must not 3) |
+| Links (C17) | The address hash holds rank, dependents, home type, mode and metric, plus the open area and pinned areas when set: `#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&area=CO046`. It is rewritten in place, so the back button leaves the page. | Every value goes through `set()`; a value this build does not know falls back to the default and the address is corrected |
 | ZIP search (C15) | Five digits or ZIP+4 in the header; B32 loads on first use, opens the area's panel and fits the map to it. The territory bucket spans the Pacific, so its panel opens and the map stays put | B32 must share the map's `build_id` and major version, or it is not used (must 6) |
 | CSV export (C19) | "Download this view (CSV)" in the footer: one row per area for the current selection and mode | Values from `gridView`, so the file matches the map; text cells that a spreadsheet would run as a formula start with an apostrophe |
 
@@ -83,7 +85,7 @@ wait out a 60-second timeout in every test.
 |---|---|---|
 | Show by (C26) | A select first in the controls: Military Housing Area or ZIP code (labels from B21). A bare visit opens on ZIP codes (B21 `default_geography`, D37). Every link carries `geo`; a link without it was made before D37 and opens on MHAs, as it did then. A ZIP code open or pinned becomes its MHA on return to MHAs | Every value goes through `set()`; ZIP codes are checked again once B36 arrives |
 | ZIP layer (C27) | The ZIP tiles (B35) and values (B36) load when the ZIP view is shown from zoom 5, or a ZIP code is opened, pinned or exported; the first load, at the national zoom, fetches neither. From zoom 6 the ZIP fills replace the MHA fills and the MHA outlines widen; farther out a note says to zoom in. County Cost Groups keep their area fill | ZIP values join only by `zip` on the `zips` source (must 1); B36 must share the build id (must 6); classes come from `zipMetricValues`, checked against `zipView` for every ZIP |
-| ZIP detail and tools (C28) | The panel names the ZIP's MHA and shows the MHA's figure for the chosen measure in both modes; the zip-level caveat (one BAH rate per MHA) opens with it. ZIP search opens the ZIP code in the ZIP view. ZIP codes can be pinned. The CSV has one row per ZIP code, with its MHA in `area` | Must 11; the cluster overlay is off in the ZIP view, with the reason beside the switch (must-not 5) |
+| ZIP detail and tools (C28) | The panel names the ZIP's MHA and shows the MHA's figure for the chosen measure in both modes; the zip-level caveat (one BAH rate per MHA) opens with it. ZIP search opens the ZIP code in the ZIP view. ZIP codes can be pinned. The CSV has one row per ZIP code, with its MHA in `area` | Must 11 |
 
 Both tile archives live on R2 under content-hashed names: `areas_<year>.<hash>.pmtiles`
 and `zipcodes_<year>.<hash>.pmtiles`, the hash being the first eight characters of the

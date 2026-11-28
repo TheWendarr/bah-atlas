@@ -3,22 +3,19 @@
 import "./app.css";
 import { checkContract, checkManifest, loadFiles } from "./contract.js";
 import { createControls } from "./controls.js";
-import { renderClusterLegend, renderLegend } from "./legend.js";
+import { renderLegend } from "./legend.js";
 import { EXPORT_LABEL, download, fileName, toCsv } from "./export.js";
 import { showArea } from "./locate.js";
 import { stateFromHash, writeHash } from "./permalink.js";
-import { NO_VALUE } from "./research.js";
 import { checkZipFile, createSearch } from "./search.js";
 import { renderCompare } from "./compare.js";
 import {
   ZIP_MIN_ZOOM,
   addAreaLayers,
-  addClusterLayers,
   addPinnedLayer,
   addSelectionLayer,
   addZipLayers,
   applyClasses,
-  applyClusters,
   applyZipClasses,
   basemapStyle,
   createMap,
@@ -95,11 +92,6 @@ async function start() {
   addAreaLayers(map, { colors: ui.metrics[ui.default_metric].colors, noDataColor: ui.no_data_color });
   addSelectionLayer(map);
   addPinnedLayer(map);
-  addClusterLayers(map, {
-    colors: Object.values(ui.clusters.classes).map((cluster) => cluster.color),
-    noDataColor: ui.no_data_color,
-    fdr: ui.clusters.fdr_marker,
-  });
 
   const controlsRoot = document.getElementById("controls");
   const noticeEl = document.getElementById("notice");
@@ -112,7 +104,6 @@ async function start() {
 
   let classes = new Map();
   let zipClasses = new Map();
-  let clusterStates = new Map();
   let shown = null;
   const locate = (code) =>
     (isZip(code)
@@ -189,23 +180,16 @@ async function start() {
     if (view.zipClasses) zipClasses = applyZipClasses(map, view.zipClasses, zipClasses);
     if (!previous || previous.selected !== state.selected) setSelected(map, state.selected, previous?.selected ?? null);
     if (!previous || previous.compare !== state.compare) setPinned(map, state.compare, previous?.compare ?? []);
-    // C16: the overlay replaces the choropleth's colours and legend while it shows.
-    if (view.overlay) clusterStates = applyClusters(map, view.clusters, clusterStates);
-    setLayers(map, { overlay: view.overlay, geography: view.zipClasses ? "zip" : "mha" });
+    setLayers(map, { geography: view.zipClasses ? "zip" : "mha" });
     updateZipHint();
-    updateControls(state, view.standardView, view.research);
+    updateControls(state, view.standardView);
     noticeEl.textContent = view.notice;
     noticeEl.classList.toggle("off-standard", !view.standardView);
-    if (view.overlay) {
-      const noValue = [...view.clusters.values()].some((cluster) => cluster.index === NO_VALUE);
-      renderClusterLegend(legendEl, ui, { noValue });
-    } else {
-      renderLegend(legendEl, ui, view.scale);
-    }
+    renderLegend(legendEl, ui, view.scale);
     // One panel holds the selected area's detail (C11) above the comparison (C12), so an
     // area just clicked is always in view.
     const sections = [
-      renderDetail(files, state, view.selected, view.scales, view.selectedCluster, view.selectedArea),
+      renderDetail(files, state, view.selected, view.scales, view.selectedArea),
       renderCompare(files, state, view.compared, view.scales),
     ].filter(Boolean);
     // Keep the reader's place, and keyboard focus on the same button, when the panel is
@@ -327,7 +311,6 @@ async function start() {
     zipLayerShown: () => zipLayerShown(map),
     renderedZips: () => (map.getLayer("zip-fill") ? map.queryRenderedFeatures({ layers: ["zip-fill"] }).length : 0),
     zoomTo: (center, zoom) => map.jumpTo({ center, zoom }),
-    overlayShown: () => map.getLayoutProperty("cluster-fill", "visibility") === "visible",
     bounds: () => map.getBounds().toArray(),
     pointOf: (lngLat) => {
       const point = map.project(lngLat);

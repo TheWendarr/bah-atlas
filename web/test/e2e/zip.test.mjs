@@ -172,14 +172,6 @@ test("ZIP search opens the ZIP code in the ZIP view and its area in the MHA view
   await mha.close();
 });
 
-test("the ZIP view has no cluster overlay and says why (C16, must 9)", async () => {
-  const { page } = await open(`${BASE}&clusters=on&geo=zip`);
-  assert.equal(await page.isDisabled("#overlay"), true);
-  assert.match(await page.textContent("#overlay-hint"), /between MHAs/);
-  assert.equal(await page.evaluate(() => window.bahAtlas.overlayShown()), false);
-  await page.close();
-});
-
 test("the CSV download in the ZIP view holds one row per ZIP code, equal to the export (C19, C28)", async () => {
   // At the national zoom B36 has not loaded; the download loads it first.
   const { page } = await open(`#rank=E1&dep=without&home=sfh4&mode=buy&show=adequacy_ratio&geo=zip`, { acceptDownloads: true });

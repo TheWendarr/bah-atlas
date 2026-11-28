@@ -24,7 +24,6 @@ test("the initial state is the B21 default view", () => {
     metric: "adequacy_ratio",
     selected: null,
     compare: [],
-    overlay: false,
     geography: "zip",
   });
 });
@@ -194,20 +193,18 @@ test("the store checks ZIP codes again when B36 arrives", () => {
   assert.equal(store.get().selected, null);
 });
 
-test("the ZIP view classes every B36 ZIP by the same rule and scale, and never shows clusters", () => {
-  const state = { ...initialState(ui), geography: "zip", overlay: true, selected: someZip, compare: [someZip] };
+test("the ZIP view classes every B36 ZIP by the same rule and scale", () => {
+  const state = { ...initialState(ui), geography: "zip", selected: someZip, compare: [someZip] };
   const view = computeView(zipFiles, state);
   assert.equal(view.zipClasses.size, Object.keys(zipgrid.zips).length);
   const zv = zipView(files.grid, zipgrid, someZip, "E5", "with", "standard", "rent");
   const breaks = view.scale.breaks;
   assert.equal(view.zipClasses.get(someZip), breaks.filter((b) => b <= zv.adequacy_ratio).length);
-  assert.equal(view.overlay, false);
-  assert.equal(view.research, null);
   assert.deepEqual(view.selected.rent, zv);
   assert.equal(view.selectedArea.rent.adequacy_ratio, gridView(files.grid, zipArea(someZip), "E5", "with", "standard", "rent").adequacy_ratio);
   assert.equal(view.compared[0].view.adequacy_ratio, zv.adequacy_ratio);
   // The MHA view of the same state draws no ZIP codes.
-  assert.equal(computeView(zipFiles, { ...state, geography: "mha", overlay: false, selected: null, compare: [] }).zipClasses, null);
+  assert.equal(computeView(zipFiles, { ...state, geography: "mha", selected: null, compare: [] }).zipClasses, null);
   // Before B36 loads, a ZIP selection has no view yet.
   assert.equal(computeView(files, state).selected, null);
 });

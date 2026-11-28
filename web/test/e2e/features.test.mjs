@@ -1,5 +1,6 @@
-// C15, C16, C17, C19 in a real browser: ZIP search, the cluster overlay, links and the CSV
-// export. Run after `node build.mjs --dev`, or set SITE_URL to test a deployed site.
+// C15, C17, C19 in a real browser: ZIP search, links and the CSV export. C16 (the cluster
+// overlay) is scrapped; one test checks an old link to it opens the plain map.
+// Run after `node build.mjs --dev`, or set SITE_URL to test a deployed site.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +14,6 @@ import { serve } from "../serve.mjs";
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
 const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/2026/${name}`, import.meta.url), "utf8"));
 const UI = delivered("ui_metadata_2026.json");
-const HOTSPOTS = delivered("hotspots_2026.json");
 const FILES = { ui: UI, grid: delivered("grid_2026.json") };
 const LIVE = Boolean(process.env.SITE_URL);
 const BLOCKED_INLINE_SCRIPT = /^Executing inline script violates/;
@@ -115,80 +115,22 @@ test("editing the address changes the view (C17)", async () => {
   await page.close();
 });
 
-// C16 ------------------------------------------------------------------------------------
+// C16 (scrapped) --------------------------------------------------------------------------
 
-test("the cluster switch works only on research views and says which ones (C16, must 9)", async () => {
-  const { page } = await open(MHA);
-  assert.equal(await page.isDisabled("#overlay"), false);
-  assert.equal(await page.isVisible("#overlay-hint"), false);
-  await page.selectOption("#rank", "E1");
-  assert.equal(await page.isDisabled("#overlay"), true);
-  assert.match(await page.textContent("#overlay-hint"), /E-5 with dependents and O-3 with dependents/);
-  await page.selectOption("#rank", "O3");
-  await page.selectOption("#home-type", "sfh4");
-  assert.equal(await page.isDisabled("#overlay"), true);
-  await page.close();
-});
-
-test("the overlay draws B27's clusters, marks FDR areas and leaves non-CONUS areas unfilled (C16, musts 5, 9; must not 3)", async () => {
-  const { page, errors } = await open(MHA);
-  await page.check("#overlay");
-  assert.equal(await page.evaluate(() => window.bahAtlas.overlayShown()), true);
-  assert.match(await hashOf(page), /&clusters=on$/);
-  const order = Object.keys(UI.clusters.classes);
-  const tested = Object.keys(HOTSPOTS.areas).filter((code) => HOTSPOTS.areas[code].e5_dep.rent.status === "tested");
-  const fdr = tested.filter((code) => HOTSPOTS.areas[code].e5_dep.rent.lisa_fdr_significant);
-  const sample = [...new Set([...tested.slice(0, 20), ...fdr])];
-  const states = await page.evaluate((codes) => codes.map((code) => window.bahAtlas.featureState(code)), sample);
-  sample.forEach((code, i) => {
-    const entry = HOTSPOTS.areas[code].e5_dep.rent;
-    assert.equal(states[i].cluster, order.indexOf(entry.cluster), code);
-    assert.equal(states[i].fdr, entry.lisa_fdr_significant, code);
-  });
-  assert.ok(fdr.length > 0);
-  // Outside the analysis: no cluster, no outline.
-  const outside = await page.evaluate(() => ["AK400", "ZZ510", "XX499"].map((code) => window.bahAtlas.featureState(code)));
-  for (const s of outside) assert.deepEqual([s.cluster, s.fdr], [-2, false]);
-  // The legend is the overlay's, labelled exploratory, with the FDR marker.
-  assert.equal(await page.textContent(".legend-title"), UI.clusters.legend_title);
-  assert.match(UI.clusters.legend_title, /exploratory/);
-  assert.equal(await page.textContent("[data-cluster=fdr]"), UI.clusters.fdr_marker.label);
-  assert.equal(await page.locator(".legend-list li").count(), order.length + 2 + (await page.locator("[data-cluster=no_value]").count()));
-  assert.deepEqual(errors, []);
-  await page.close();
-});
-
-test("with the overlay on, a click opens the area with its cluster result and caveats (C16)", async () => {
-  const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&clusters=on");
-  await settle(page);
-  const [x, y] = await page.evaluate(() => window.bahAtlas.pointOf([-104.75, 38.85]));
-  const box = await page.locator("#map").boundingBox();
-  await page.mouse.click(box.x + x, box.y + y);
-  await page.waitForSelector(".panel-cluster");
-  const entry = HOTSPOTS.areas.CO046.e5_dep.rent;
-  assert.equal(await page.getAttribute(".panel-cluster", "data-cluster"), entry.cluster);
-  assert.match(await page.textContent(".panel-cluster"), new RegExp(UI.clusters.classes[entry.cluster].label.replace(/[()]/g, "\\$&")));
-  assert.match(await page.textContent(".panel-cluster"), new RegExp(entry.lisa_p_sim.toFixed(5)));
-  assert.equal(await page.isVisible(".panel-detail [data-caveat=lisa_exploratory]"), true);
-  // An Alaska MHA says it is outside the analysis, with its caveat.
-  await page.evaluate(() => window.bahAtlas.set({ selected: "AK400" }));
-  assert.equal(await page.getAttribute(".panel-cluster", "data-cluster"), "out_of_scope");
-  assert.equal(await page.isVisible(".panel-detail [data-caveat=outside_cluster_scope]"), true);
-  await page.close();
-});
-
-test("leaving the research view hides the overlay and brings back the metric legend; returning restores it (C16)", async () => {
-  const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&clusters=on&area=CO046");
-  await page.selectOption("#rank", "E1");
-  assert.equal(await page.evaluate(() => window.bahAtlas.overlayShown()), false);
+test("an old clusters=on link opens the plain map: no switch, no cluster layer, no B27 request (C16 scrapped)", async () => {
+  const requested = [];
+  const { page, errors } = await open(`${MHA}&clusters=on&area=CO046`, {}, (p) => p.on("request", (r) => requested.push(r.url())));
+  await page.waitForSelector(".panel-detail");
+  assert.equal(await page.locator("#overlay").count(), 0);
+  assert.equal(await page.getByRole("checkbox", { name: "Show local clusters" }).count(), 0);
+  assert.equal(await page.evaluate(() => window.bahAtlas.layerOrder().some((id) => id.startsWith("cluster-"))), false);
   assert.equal(await page.textContent(".legend-title"), UI.metrics.adequacy_ratio.label);
   assert.equal(await page.locator(".panel-cluster").count(), 0);
   assert.equal(await page.locator(".panel-detail [data-caveat=lisa_exploratory]").count(), 0);
-  await page.selectOption("#rank", "E5");
-  assert.equal(await page.evaluate(() => window.bahAtlas.overlayShown()), true);
-  await page.uncheck("#overlay");
-  assert.equal(await page.evaluate(() => window.bahAtlas.overlayShown()), false);
+  assert.equal("overlay" in (await stateOf(page)), false);
   assert.doesNotMatch(await hashOf(page), /clusters/);
+  assert.equal(requested.some((url) => /hotspots_\d{4}\.json/.test(url)), false);
+  assert.deepEqual(errors, []);
   await page.close();
 });
 
@@ -264,20 +206,21 @@ test("the CSV download holds the current view, equal to the export of gridView (
 
 // Phone ----------------------------------------------------------------------------------
 
-test("search, the overlay and its legend fit a phone with no sideways scroll (C15, C16, X10)", async () => {
-  const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&clusters=on", { viewport: { width: 360, height: 640 } });
+test("search and the legend fit a phone with no sideways scroll (C15, X10)", async () => {
+  const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio", { viewport: { width: 360, height: 640 } });
   assert.equal(await page.isVisible("#zip"), true);
-  assert.equal(await page.isVisible(".legend-title"), true);
+  // On a phone the metric legend shows its short title over the ramp.
+  assert.equal(await page.isVisible(".legend-title-short"), true);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.equal(overflow, 0);
   await page.locator(".controls-chip").click();
-  assert.equal(await page.isVisible("#overlay"), true);
+  assert.equal(await page.isVisible("#rank"), true);
   await page.close();
 });
 
 test("every new control has an accessible name and is reached by the keyboard (X10)", async () => {
   const { page } = await open(MHA);
-  for (const [role, name] of [["checkbox", "Show local clusters"], ["textbox", "ZIP code"], ["button", "Find"], ["button", "Download this view (CSV)"]]) {
+  for (const [role, name] of [["textbox", "ZIP code"], ["button", "Find"], ["button", "Download this view (CSV)"]]) {
     assert.equal(await page.getByRole(role, { name }).count(), 1, name);
   }
   await page.focus("#zip");

@@ -15,9 +15,6 @@ export function initialState(ui) {
     metric: ui.default_metric,
     selected: null,
     compare: [],
-    // C16: the reader's choice to show the cluster overlay. It shows only on a research
-    // view (research.js), so the choice is kept while another view is open.
-    overlay: false,
     geography: ui.grid.default_geography ?? "mha",
   };
 }
@@ -71,10 +68,6 @@ export function validate(ui, state, zipArea = null) {
   const compare = [...new Set(kept)].slice(0, MAX_COMPARE);
   if (!Array.isArray(next.compare) || compare.join() !== pinned.join()) corrected.push("compare");
   next.compare = compare;
-  if (typeof next.overlay !== "boolean") {
-    next.overlay = false;
-    corrected.push("overlay");
-  }
   return { state: next, corrected };
 }
 

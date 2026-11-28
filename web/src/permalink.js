@@ -15,20 +15,19 @@ const KEYS = [
   ["geography", "geo"],
   ["selected", "area"],
   ["compare", "compare"],
-  ["overlay", "clusters"],
 ];
 
 // The selection is always written in full, so a link keeps its meaning if a later build
-// changes the defaults. An area (or ZIP code), pinned places and the overlay are written only
-// when set.
+// changes the defaults. An area (or ZIP code) and pinned places are written only when set.
+// A link from before C16 was scrapped may carry `clusters=on`; it is an unknown key now, so
+// fromHash ignores it.
 export function toHash(state) {
   const parts = [];
   for (const [field, key] of KEYS) {
     const value = state[field];
     if (field === "selected" && value === null) continue;
     if (field === "compare" && !value.length) continue;
-    if (field === "overlay" && !value) continue;
-    const text = field === "compare" ? value.map(encodeURIComponent).join(",") : encodeURIComponent(field === "overlay" ? "on" : value);
+    const text = field === "compare" ? value.map(encodeURIComponent).join(",") : encodeURIComponent(value);
     parts.push(`${key}=${text}`);
   }
   return `#${parts.join("&")}`;
@@ -54,7 +53,6 @@ export function fromHash(hash) {
       continue;
     }
     if (field === "compare") patch.compare = value;
-    else if (field === "overlay") patch.overlay = value === "on";
     else patch[field] = value;
   }
   return patch;

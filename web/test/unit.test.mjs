@@ -54,7 +54,6 @@ test("a negative percent takes the same minus sign as a dollar value, and never 
 const files = (overrides = {}) => ({
   payload: { schema_version: "1.1.0", build_id: "aaaa" },
   ui: { schema_version: "1.1.0", build_id: "aaaa" },
-  hotspots: { schema_version: "1.1.0", build_id: "aaaa" },
   grid: { schema_version: "1.1.0", build_id: "aaaa", ...overrides },
 });
 

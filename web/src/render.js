@@ -4,7 +4,6 @@
 import { classIndex, scaleFor } from "./classify.js";
 import { gridView, zipMetricValues, zipView } from "./grid.js";
 import { noticeText } from "./notice.js";
-import { clusterEntry, clusterIndex, researchProfile } from "./research.js";
 import { isZip } from "./state.js";
 
 const viewOf = (grid, code, state, mode) => gridView(grid, code, state.rank, state.dependents, state.homeType, mode);
@@ -53,22 +52,6 @@ export function computeView(files, state) {
     .map((code) => ({ code, view: placeView(files, code, state, state.mode) }))
     .filter(({ view }) => view !== null);
 
-  // C16: the cluster overlay shows only when the reader asked for it and the selection is
-  // a research profile's statutory view (ICD 9, must 9). B27 holds adequacy_gap clusters
-  // for both modes, by MHA, so the ZIP view never shows them (D36).
-  const research = state.geography === "zip" ? null : researchProfile(ui, state, standardView);
-  const overlay = state.overlay && research !== null;
-  let clusters = null;
-  let selectedCluster = null;
-  if (overlay) {
-    clusters = new Map();
-    for (const code of codes) {
-      const entry = clusterEntry(files.hotspots, code, research, state.mode);
-      clusters.set(code, { index: clusterIndex(ui, entry), fdr: entry?.lisa_fdr_significant === true });
-    }
-    if (state.selected !== null) selectedCluster = { entry: clusterEntry(files.hotspots, state.selected, research, state.mode) };
-  }
-
   return {
     standardView,
     scale,
@@ -79,9 +62,5 @@ export function computeView(files, state) {
     selectedArea,
     compared,
     notice: noticeText(ui, state, standardView),
-    research,
-    overlay,
-    clusters,
-    selectedCluster,
   };
 }

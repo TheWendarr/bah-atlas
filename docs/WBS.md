@@ -3,7 +3,7 @@
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
 **Status as of:** 28 November 2026  
-**Nodes tracked:** 83  ·  ⚫ Complete (before this week): 77  ·  🟢 Completed this week: 1  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 4
+**Nodes tracked:** 83  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 1  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 5
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -311,10 +311,10 @@ flowchart LR
     classDef todo fill:#c62828,stroke:#000,color:#ffffff
     classDef gone fill:#e0e0e0,stroke:#000,color:#616161
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
-    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17,C19,C20,C22,C23,C24,C25,C26,C27,C28 done
+    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C22,C23,C24,C25,C26,C27,C28 done
     class C21 week
     class W3 todo
-    class A10,B25,B26,C18 gone
+    class A10,B25,B26,C16,C18 gone
     class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19 opt
 ```
 
@@ -455,7 +455,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 | ⚫ | **C13** | Rent/Buy toggle | required | — | 7 Nov: two-option radio group labelled from B21 modes; E2E: the mode changes and the panel highlights it; completed 07 Nov |
 | ⚫ | **C14** | Render function | required | C6, C2, C3 | D20: computes the ratio for any combination from B31; hotspots (B27) only for the two research profiles; 7 Nov: web/src/render.js, the one path from state to classes, scale, notice and panel values; grid parity on all 218,316 views runs in CI (test/grid.test.mjs); the notice is unit-tested on all 322 selections; completed 07 Nov |
 | ⚫ | **C15** | ZIP search to highlight MHA | optional | C3, C6, B32 | D26 (3 Nov): needs B32; included in M7 scope (D30). 13 Nov: web/src/search.js; five digits or ZIP+4 in the header; B32 loads on first use and is refused unless it shares the map's build id and major version (must 6); opens the area's panel and fits the map to it, from bounding boxes read out of the delivered B7 tiles at build time (web/tools/area_bounds.mjs); the territory bucket opens without moving the map. Unit: all 40,959 ZIPs; E2E: an MHA, a CCG, the territory bucket, an unknown and a malformed ZIP, a ZIP list from another build; completed 13 Nov |
-| ⚫ | **C16** | Hotspot overlay toggle | optional | B27 | D29 (3 Nov): B27 is served with the other JSON files; included in M7 scope (D30). 13 Nov: web/src/research.js holds the one research-view test (E-5 or O-3 with dependents at the statutory standard; must 9); 'Show local clusters' replaces the colours and legend with B27 classes and the B21 FDR outline, under the exploratory legend title (must 5); areas outside cluster_scope stay unfilled (must not 3); the panel adds cluster, pseudo p and the exploratory caveat. Unit: every area, both profiles and modes, equals B27, and the E-5 rent counts equal B21 findings.h1; E2E: disabled off research views, Alaska outside, click with the overlay on; completed 13 Nov |
+| ⚪ | **C16** | Hotspot overlay toggle | optional | B27 | Scrapped 28 Nov 2026: the local cluster overlay is removed from the website. B27 is still built and delivered, and its results stay in the evidence (docs/evidence/mha_lisa_*_map.png) and the About page H1 table. Built and completed 13 Nov 2026 (research-view test, B27 classes, B21 FDR outline, panel cluster result) before removal |
 | ⚫ | **C17** | Shareable URL / permalink | optional | C6 | D30 (3 Nov): first optional node, because the E2E tests drive the app through it. 13 Nov: web/src/permalink.js; the hash holds the full selection plus the open area, pinned areas and overlay when set; read at start and on hashchange, every value through set(), the address corrected when a value falls back; replaceState, so no history entries; a link that names an area fits the map to it. Unit and E2E; completed 13 Nov |
 | ⚪ | **C18** | Utilities toggle | optional | C6, C2 | Scrapped 3 Nov 2026 (D28): B31 rent costs include utilities and no rent-only figure is delivered, so the toggle would break ICD must-not rule 1 |
 | ⚫ | **C19** | Data export (CSV of view) | optional | C6, C2 | D30 (3 Nov): last optional node, first to cut. 13 Nov: web/src/export.js; 'Download this view (CSV)' in the footer, one row per area for the current selection and mode, values from gridView with B21 labels and the build id; RFC 4180 quoting; text cells starting =, +, -, @, tab or CR get a leading apostrophe. Unit: every value equals gridView in 339 areas and the file parses back; E2E: the download equals the export of the page's state; completed 13 Nov |

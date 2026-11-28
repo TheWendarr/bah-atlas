@@ -1,5 +1,6 @@
-// C15, C16, C17, C19: ZIP search, the cluster overlay, the permalink and the CSV export,
-// on the delivered files. Pure functions only; the browser tests cover the page.
+// C15, C17, C19: ZIP search, the permalink and the CSV export, on the delivered files.
+// C16 (the cluster overlay) is scrapped; one test checks the map no longer computes it.
+// Pure functions only; the browser tests cover the page.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,7 +11,6 @@ import { gridView, zipView } from "../src/grid.js";
 import { fitsOnMap } from "../src/locate.js";
 import { fromHash, stateFromHash, toHash } from "../src/permalink.js";
 import { computeView } from "../src/render.js";
-import { NO_VALUE, OUT_OF_SCOPE, clusterIndex, researchProfile } from "../src/research.js";
 import { checkZipFile, findZip, normalizeZip, zipIndex } from "../src/search.js";
 import { initialState, validate } from "../src/state.js";
 
@@ -20,7 +20,6 @@ const files = {
   ui: read("ui_metadata_2026.json"),
   grid: read("grid_2026.json"),
   payload: read("payload_2026.json"),
-  hotspots: read("hotspots_2026.json"),
 };
 const zips = read("zips_2026.json");
 const { ui } = files;
@@ -29,7 +28,7 @@ const defaults = initialState(ui);
 // C17 ------------------------------------------------------------------------------------
 
 test("a link round-trips every field of the state (C17)", () => {
-  const state = { ...defaults, rank: "O3", homeType: "sfh3", mode: "buy", metric: "surplus_usd", selected: "CO046", compare: ["NC182", "AK400"], overlay: true };
+  const state = { ...defaults, rank: "O3", homeType: "sfh3", mode: "buy", metric: "surplus_usd", selected: "CO046", compare: ["NC182", "AK400"] };
   assert.deepEqual(validate(ui, stateFromHash(defaults, toHash(state))).state, state);
 });
 
@@ -52,7 +51,8 @@ test("a link with bad or missing values falls back field by field (C17)", () => 
   assert.equal(state.homeType, "th3");
   assert.equal(state.selected, null);
   assert.deepEqual(state.compare, ["CO046"]);
-  assert.equal(state.overlay, true);
+  // `clusters=on` is from before C16 was scrapped: an unknown key, ignored.
+  assert.equal("overlay" in state, false);
   assert.deepEqual(corrected.sort(), ["compare", "rank", "selected"]);
 });
 
@@ -62,81 +62,12 @@ test("a hash that is not valid percent-encoding is ignored, not thrown (C17)", (
   assert.deepEqual(fromHash("#"), {});
 });
 
-// C16 ------------------------------------------------------------------------------------
+// C16 (scrapped) --------------------------------------------------------------------------
 
-// Clusters exist only by MHA (must-not 5), so the overlay is tested in the MHA view.
-const mhaView = { ...defaults, geography: "mha" };
-
-test("the research view is exactly E-5 or O-3 with dependents at the statutory standard (C16, must 9)", () => {
-  const found = [];
-  for (const { id: rank } of ui.grid.ranks) {
-    for (const { id: dependents } of ui.grid.dependents) {
-      for (const { id: homeType } of ui.grid.home_types) {
-        const state = { ...mhaView, rank, dependents, homeType };
-        const { research, standardView } = computeView(files, state);
-        if (research) found.push(`${rank} ${dependents} ${homeType}`);
-        assert.equal(research, researchProfile(ui, state, standardView));
-      }
-    }
-  }
-  // E-5's anchor is the 2 BR townhouse; O-3's standard is a blend, so it has no anchor type.
-  assert.deepEqual(found, ["E5 with standard", "E5 with th2", "O3 with standard"]);
-});
-
-test("the overlay shows only when asked for and only on a research view (C16)", () => {
-  assert.equal(computeView(files, mhaView).overlay, false);
-  assert.equal(computeView(files, { ...mhaView, overlay: true }).overlay, true);
-  assert.equal(computeView(files, { ...mhaView, overlay: true, rank: "E1" }).overlay, false);
-  assert.equal(computeView(files, { ...mhaView, overlay: true, dependents: "without" }).overlay, false);
-  assert.equal(computeView(files, { ...mhaView, overlay: true, rank: "O3", homeType: "sfh4" }).overlay, false);
-});
-
-test("every area's overlay class equals B27, and no area outside cluster_scope has one (C16, must not 3)", () => {
-  const order = Object.keys(ui.clusters.classes);
-  for (const [rank, profile] of [["E5", "e5_dep"], ["O3", "o3_dep"]]) {
-    for (const { id: mode } of ui.modes) {
-      const { clusters } = computeView(files, { ...mhaView, rank, mode, overlay: true });
-      assert.equal(clusters.size, Object.keys(files.grid.areas).length);
-      for (const [code, { index, fdr }] of clusters) {
-        const label = `${profile} ${mode} ${code}`;
-        if (!files.payload.areas[code].cluster_scope) {
-          assert.equal(index, OUT_OF_SCOPE, label);
-          assert.equal(fdr, false, label);
-          continue;
-        }
-        const entry = files.hotspots.areas[code][profile][mode];
-        assert.equal(index, entry.cluster === null ? NO_VALUE : order.indexOf(entry.cluster), label);
-        assert.equal(fdr, entry.lisa_fdr_significant === true, label);
-      }
-    }
-  }
-});
-
-test("the E-5 rent overlay counts equal the H1 finding in B21 (C16)", () => {
-  const { clusters } = computeView(files, { ...mhaView, overlay: true });
-  const order = Object.keys(ui.clusters.classes);
-  const counts = Object.fromEntries(order.map((id) => [id, 0]));
-  let fdr = 0;
-  for (const { index, fdr: marked } of clusters.values()) {
-    if (index >= 0) counts[order[index]] += 1;
-    if (marked) fdr += 1;
-  }
-  assert.deepEqual(counts, ui.findings.h1.clusters);
-  assert.equal(fdr, ui.findings.h1.fdr_significant);
-});
-
-test("Alaska, Hawaii, County Cost Groups and the territory bucket are outside the overlay (C16)", () => {
-  const { clusters } = computeView(files, { ...mhaView, overlay: true });
-  for (const code of ["AK400", "AK401", "ZZ510", "XX499"]) assert.equal(clusters.get(code).index, OUT_OF_SCOPE, code);
-  const hawaii = Object.keys(ui.areas).filter((code) => code.startsWith("HI"));
-  assert.ok(hawaii.length > 0);
-  for (const code of hawaii) assert.equal(clusters.get(code).index, OUT_OF_SCOPE, code);
-});
-
-test("an untested area in the analysis has no cluster class (C16)", () => {
-  assert.equal(clusterIndex(ui, null), OUT_OF_SCOPE);
-  assert.equal(clusterIndex(ui, { cluster: null }), NO_VALUE);
-  assert.equal(clusterIndex(ui, { cluster: "HH" }), 0);
+test("the map computes no cluster overlay, and an old clusters=on link opens the plain view (C16 scrapped)", () => {
+  const view = computeView(files, validate(ui, stateFromHash(defaults, "#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&geo=mha&clusters=on")).state);
+  for (const key of ["overlay", "clusters", "selectedCluster", "research"]) assert.equal(key in view, false, key);
+  assert.equal("hotspots" in files, false);
 });
 
 // C15 ------------------------------------------------------------------------------------

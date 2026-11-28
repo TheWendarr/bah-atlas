@@ -6,7 +6,6 @@ const SUPPORTED_MAJOR = 1;
 const fileNames = (year) => ({
   payload: `payload_${year}.json`,
   ui: `ui_metadata_${year}.json`,
-  hotspots: `hotspots_${year}.json`,
   grid: `grid_${year}.json`,
 });
 
@@ -26,7 +25,7 @@ export async function sha256Hex(buffer) {
 }
 
 export async function loadFiles(dataPath, year) {
-  // All five requests start together: on a slow connection each round trip counts (X9).
+  // All four requests start together: on a slow connection each round trip counts (X9).
   const name = manifestName(year);
   const [entries, bytes] = await Promise.all([
     Promise.all(
