@@ -95,7 +95,7 @@ test("with the land tests joined, the style still passes the specification", asy
   assert.deepEqual(validateStyleMin({ ...joined, glyphs: `https://x/${joined.glyphs}`, sprite: `https://x/${joined.sprite}` }), []);
 });
 
-test("the map still draws a style from before D39, which a day-long cache can serve", async () => {
+test("the map still draws a style from before D39, with no land sources", async () => {
   const { basemapStyle } = await import("../src/map.js");
   // The shape of the old style: no land sources or layers, no label marks.
   const old = structuredClone(style);

@@ -42,8 +42,8 @@ export async function basemapStyle(basemapPath, basemapUrl) {
   style.sprite = `${base}${style.sprite}`;
   style.sources.basemap.url = `pmtiles://${new URL(basemapUrl, location.href).href}`;
   style.sources.basemap.attribution = BASEMAP_ATTRIBUTION;
-  // /basemap/ is cached for a day, so a returning reader can pair this code with the style
-  // from before D39. That style has no land sources and no marked labels: draw it as it is.
+  // A style without the land sources (one from before D39) has no marked labels either:
+  // draw it as it is rather than fail.
   if (!style.sources["land-foreign"] || !style.sources["land-us"]) return style;
   style.sources["land-foreign"].data = `${base}${style.sources["land-foreign"].data}`;
   return withLandTests(style, land);

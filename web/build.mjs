@@ -8,8 +8,8 @@
 // delivery gets new URLs and its files always change together.
 
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { areaBounds } from "./tools/area_bounds.mjs";
@@ -68,7 +68,7 @@ function headersFile() {
     "/data/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "/basemap/*",
-    "  Cache-Control: public, max-age=86400",
+    "  Cache-Control: public, max-age=31536000, immutable",
     "",
   ].join("\n");
 }
@@ -94,7 +94,23 @@ for (const name of sums.keys()) {
   if (name.endsWith(".json")) copyFileSync(join(DELIVERY, name), join(DIST, dataPath, name));
 }
 
-cpSync(join(WEB, "public"), DIST, { recursive: true });
+// The basemap style, fonts, sprites and land polygons go under a folder named for their
+// content, like the scripts and the data: a change to any of them gives the folder a new
+// address, so every browser fetches it on its next visit rather than keeping a cached
+// copy. The pages themselves are never cached long, so they always name the current one.
+const BASEMAP_SOURCE = join(WEB, "public", "basemap");
+function filesIn(folder) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? filesIn(join(folder, entry.name)) : [join(folder, entry.name)],
+  );
+}
+const basemapHash = createHash("sha256");
+for (const file of filesIn(BASEMAP_SOURCE).sort()) {
+  basemapHash.update(`${relative(BASEMAP_SOURCE, file)}\0`).update(readFileSync(file));
+}
+const basemapPath = `basemap/${basemapHash.digest("hex").slice(0, 8)}/`;
+cpSync(join(WEB, "public"), DIST, { recursive: true, filter: (source) => source !== BASEMAP_SOURCE });
+cpSync(BASEMAP_SOURCE, join(DIST, basemapPath), { recursive: true });
 
 // Without a local extract (it is built by `make basemap`, and CI has none), a local site
 // reads the area tiles as its basemap. They hold no basemap layers, so the style loads in
@@ -131,7 +147,7 @@ const SITE = {
   dataPath,
   areasUrl: dev ? `tiles/${hashedAreas}` : `${site.tilesOrigin}/${hashedAreas}`,
   zipsUrl: dev ? `tiles/${hashedZips}` : `${site.tilesOrigin}/${hashedZips}`,
-  basemapPath: "basemap/",
+  basemapPath,
   basemapUrl: dev ? localBasemap : `${site.tilesOrigin}/${site.basemap}`,
   workerPath: `assets/${workerName}`,
   boundsPath: `assets/${boundsName}`,
@@ -167,4 +183,4 @@ writeFileSync(join(DIST, "_headers"), headersFile());
 
 const size = (file) => `${(statSync(join(WEB, file)).size / 1024).toFixed(0)} KB`;
 for (const file of outputs) console.log(`${file}  ${size(file)}`);
-console.log(`build: ${dev ? "local" : "production"} site in web/dist, data path ${dataPath}, tiles ${SITE.areasUrl} and ${SITE.zipsUrl}`);
+console.log(`build: ${dev ? "local" : "production"} site in web/dist, data path ${dataPath}, basemap ${basemapPath}, tiles ${SITE.areasUrl} and ${SITE.zipsUrl}`);
