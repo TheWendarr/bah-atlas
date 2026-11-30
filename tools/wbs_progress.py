@@ -299,7 +299,8 @@ def notes_mentioning(nid: str, known: set[str]) -> list[tuple[dt.date, Path]]:
 TODO = "<!-- TODO (author): {} -->"
 
 
-def render_note(nodes: list[dict], milestones: list[dict], as_of: dt.date, milestone_id: str | None) -> str:
+def render_note(nodes: list[dict], milestones: list[dict], as_of: dt.date, milestone_id: str | None,
+                period_start: dt.date | None = None) -> str:
     known = {n["id"] for n in nodes}
     issues = load_issue_map()
     commits = load_commits(known)
@@ -315,7 +316,8 @@ def render_note(nodes: list[dict], milestones: list[dict], as_of: dt.date, miles
         m = choose_milestone(milestones, nodes, as_of)
     nxt = next_milestone(m, milestones)
 
-    week_start = as_of - dt.timedelta(days=6)
+    # A note normally covers one week; period_start widens it to cover weeks with no note.
+    week_start = period_start or as_of - dt.timedelta(days=6)
     in_m = [n for n in nodes if wbs.in_milestone(n, m, milestones)]
     req = [n for n in in_m if n["required"] == "required" and n["status"] != "scrapped"]
     done_week = [n for n in nodes if n["completed_date"] and week_start <= n["completed_date"] <= as_of]

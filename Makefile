@@ -372,9 +372,10 @@ wbs:
 
 # Regenerate docs/WBS.md and docs/progress/README.md, and scaffold this week's
 # progress note on the five-part template. The milestone is chosen by date;
-# override with e.g. `make wbs-week M=M5`.
+# override with e.g. `make wbs-week M=M5`. SINCE=YYYY-MM-DD widens the note to cover
+# weeks that had no note of their own.
 wbs-week:
-	$(PYTHON) tools/wbs_render.py --new-entry $(if $(M),--milestone $(M),)
+	$(PYTHON) tools/wbs_render.py --new-entry $(if $(M),--milestone $(M),) $(if $(SINCE),--since $(SINCE),)
 
 # Copy pipeline manifests and the unit-test result into docs/evidence/ so
 # progress notes can link to results. Run after the pipeline, before wbs-week.

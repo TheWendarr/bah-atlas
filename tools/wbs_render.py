@@ -18,6 +18,7 @@ Usage:
     python tools/wbs_render.py --as-of 2026-10-10
     python tools/wbs_render.py --new-entry        # also scaffold this week's progress note
     python tools/wbs_render.py --new-entry --milestone M5
+    python tools/wbs_render.py --new-entry --milestone M9 --since 2026-11-08   # weeks with no note
 
 Weekly routine: `make done N=...` -> `make evidence` -> `make wbs-week` ->
 fill in the *author* parts of the new note -> commit -> push.
@@ -408,6 +409,7 @@ def main() -> None:
     ap.add_argument("--new-entry", action="store_true",
                     help="also create docs/progress/<as-of>.md if it does not exist")
     ap.add_argument("--milestone", help="milestone the new note reports against (default: chosen by date)")
+    ap.add_argument("--since", help="first day the new note covers, YYYY-MM-DD (default: six days before --as-of)")
     args = ap.parse_args()
     as_of = parse_date(args.as_of, "--as-of") if args.as_of else dt.date.today()
 
@@ -422,7 +424,8 @@ def main() -> None:
         if entry.exists():
             print(f"kept existing {entry.relative_to(ROOT)}")
         else:
-            entry.write_text(wbs_progress.render_note(nodes, milestones, as_of, args.milestone),
+            entry.write_text(wbs_progress.render_note(nodes, milestones, as_of, args.milestone,
+                                                     parse_date(args.since, "--since") if args.since else None),
                              encoding="utf-8")
             print(f"wrote {entry.relative_to(ROOT)}")
 
