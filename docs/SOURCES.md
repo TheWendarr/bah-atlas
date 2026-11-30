@@ -34,7 +34,7 @@ config" are the files that read or cite it (documentation is not listed).
 | Entry | Status | Archive | Nodes | Code and config |
 |---|---|---|---|---|
 | A1 DTMO BAH ASCII 2026 | incorporated | `data/raw/` | B1–B4 → B12–B15, B20 | `ingest/ingest_bah_ascii.py`, `fetch/fetch_sources.py` |
-| A2 Census 2020 ZCTA boundaries | incorporated | `data/raw/` | B6, B28, B7, B24 | `geometry/build_mha_geometry.py`, `benchmarks/density_to_mha.py` |
+| A2 Census 2020 ZCTA boundaries | incorporated | `data/raw/` | B6, B28, B7, B24, B37 | `geometry/build_mha_geometry.py`, `benchmarks/density_to_mha.py` |
 | A3 Zillow ZORI | incorporated | listed only | B8 → B12–B13, B11 utilities, B19 growth | `benchmarks/zillow_to_mha.py`, `spatial/regression.py` |
 | A4 Zillow ZHVI | incorporated | listed only | B9 → B11, B14–B15 | `benchmarks/zillow_to_mha.py`, `benchmarks/ownership_cost.py` |
 | A5 HUD SAFMR FY2026 | incorporated | `data/raw/` | B10 → B12–B13 cross-check | `benchmarks/safmr_to_mha.py` |
@@ -45,6 +45,7 @@ config" are the files that read or cite it (documentation is not listed).
 | A16 Zillow ZHVI by home type and bedrooms (ZIP) | incorporated | listed only | B30 → B14–B15, B31 | `benchmarks/ownership_by_type.py` |
 | A7 Freddie Mac PMMS | incorporated | listed only | B11 | `benchmarks/ownership_cost.py`, `config/ownership.json` |
 | A11 Protomaps basemap | incorporated | not archived | C4 (Layer 3) | `tiles/build_basemap.sh`, `config/ui_text.json` |
+| A17 Natural Earth admin-0 countries | incorporated | listed only | B37 → C4 | `tiles/build_land_masks.py`, `web/tools/basemap_style.mjs` |
 | A8 property tax (Census ACS) | incorporated | `data/raw/` (as A9) | B11 | `benchmarks/tax_insurance_to_mha.py` |
 | A8 insurance (Treasury FIO) | incorporated | `data/raw/` | B11 | `benchmarks/fio_insurance.py`, `config/ownership.json` |
 | A9 Census ACS 5-year (ZCTA) | incorporated | `data/raw/` | A8, B24 → B19 | `fetch/fetch_sources.py`, `benchmarks/density_to_mha.py` |
@@ -163,6 +164,17 @@ config" are the files that read or cite it (documentation is not listed).
 - **License:** Open Database License (ODbL) Produced Work. **Attribution required on the map:** "© OpenStreetMap contributors" and Protomaps.
 - **Notes:** Daily builds are retained for about a week, so the provenance JSON records exactly which build was cut.
 - **Verified:** 2026-10-03 — build `20261002` available.
+
+### A17 · Natural Earth admin-0 countries (1:10m; 1:50m with lakes cut out)  `[incorporated]`
+- **Provider:** Natural Earth (naturalearthdata.com), distributed through the `nvkelso/natural-earth-vector` repository
+- **Link:** https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/ · files used, pinned to commit `ca96624a56bd078437bca8184e78163e5039ad19`: `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_0_countries.geojson` and `.../geojson/ne_50m_admin_0_countries_lakes.geojson`
+- **SHA-256:** `ne_10m_admin_0_countries.geojson` `239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255` (13,287,234 bytes) · `ne_50m_admin_0_countries_lakes.geojson` `b4c14911c7eec4a5d920b90294de6c16fdb078425b2caa6974a38a0b261f9667` (3,138,521 bytes)
+- **Archive:** listed only: `make land-masks` downloads both files into `data/raw/` on first run and stops if either hash differs. The derived polygons are committed in `web/public/basemap/` (`land_us.json`, `land_foreign.json`).
+- **Acquisition:** auto — `make land-masks` (`pipeline/tiles/build_land_masks.py`), stdlib download with the hash check.
+- **Role:** B37, the basemap land polygons (D39): which land is the United States (drawn light, and the test that keeps place, road and island labels to the U.S.) and which is another country (drawn dark beyond the basemap extract). Along the land borders the U.S. edge comes from the A2 ZCTAs instead, because the 1:10m border can stray about a kilometre from the true line (on the Rio Grande it falls north of downtown El Paso).
+- **License:** Public domain. No attribution required; credited here.
+- **Notes:** `SOV_A3 = US1` selects the United States and its territories. The 1:50m countries-with-lakes file is used for foreign land so large foreign lakes stay water beyond the extract.
+- **Verified:** 2026-11-30 — both files downloaded at the pinned commit, hashes as above.
 
 ### A14 · DoD BAH housing standards by pay grade and dependency status  `[incorporated]`
 - **Provider:** Defense Travel Management Office, *A Primer on the Basic Allowance for Housing (BAH) for the Uniformed Services*, January 2022 edition (copy used: https://www.barksdale.af.mil/Portals/52/Library/Forms%20and%20Documents/BAH-Primer2022.pdf; the 2018 edition at https://www.grandforks.af.mil/Portals/24/documents/GFAFB_BAH_2018.pdf gives the same table). The anchor points are confirmed by CNA, *An Evaluation of Basic Allowance for Housing (BAH) Adequacy Standards and Recipient Housing Choices* (April 2026), Table 1: https://www.cna.org/analyses/2026/04/an-evaluation-of-basic-allowance-for-housing-adequacy-standards

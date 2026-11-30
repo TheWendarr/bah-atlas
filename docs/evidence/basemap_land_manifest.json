@@ -1,0 +1,106 @@
+{
+  "node": "B37",
+  "served_as": "C4 (web/public/basemap/land_us.geojson, land_foreign.geojson)",
+  "decision": "D39",
+  "inputs": [
+    {
+      "node": "A17",
+      "file": "ne_10m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_0_countries.geojson",
+      "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    },
+    {
+      "node": "A17",
+      "file": "ne_50m_admin_0_countries_lakes.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries_lakes.geojson",
+      "sha256": "b4c14911c7eec4a5d920b90294de6c16fdb078425b2caa6974a38a0b261f9667"
+    },
+    {
+      "node": "A2",
+      "file": "cb_2020_us_zcta520_500k.zip",
+      "sha256": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17",
+      "zctas_near_borders": 498
+    },
+    {
+      "file": "config/basemap_region.geojson",
+      "sha256": "24a440e550f8909a76c4c9f884625f7e8d0f9aea90f09aa338d50db8a6a6d3a8"
+    }
+  ],
+  "settings": {
+    "coast_buffer_deg": 0.2,
+    "coast_tolerance": 0.1,
+    "foreign_pullback_deg": 0.01,
+    "foreign_pullback_tolerance": 0.005,
+    "border_deg": 0.1,
+    "border_tolerance": 0.003,
+    "core_clearance_deg": 0.2,
+    "core_tolerance": 0.05,
+    "far_deg": 0.45,
+    "box_margin_deg": 1.0,
+    "far_tolerance": 0.1,
+    "foreign_tolerance": 0.03,
+    "foreign_min_area": 0.005,
+    "us_digits": 4,
+    "foreign_digits": 3,
+    "grid_step_deg": 0.02
+  },
+  "vertices": {
+    "us": 2919,
+    "core": 770,
+    "far": 600,
+    "foreign": 26240
+  },
+  "largest_box_vertices": {
+    "us": 2137,
+    "core": 390,
+    "far": 275
+  },
+  "checks": {
+    "places": [
+      "Anchorage",
+      "Brownsville",
+      "Calexico",
+      "Ciudad Juarez",
+      "Detroit",
+      "El Paso",
+      "Hagatna, Guam",
+      "Honolulu",
+      "Key West",
+      "Laredo",
+      "Matamoros",
+      "Mexicali",
+      "Monterrey",
+      "Niagara Falls, New York",
+      "Niagara Falls, Ontario",
+      "Nogales, Arizona",
+      "Nogales, Sonora",
+      "Nuevo Laredo",
+      "Ottawa",
+      "Pago Pago",
+      "San Diego",
+      "San Juan",
+      "Sault Ste. Marie, Michigan",
+      "Sault Ste. Marie, Ontario",
+      "Seattle",
+      "Tijuana",
+      "Vancouver",
+      "Washington, D.C.",
+      "White Rock, British Columbia",
+      "Windsor, Ontario"
+    ],
+    "shortcut_grid_points": 356563
+  },
+  "outputs": [
+    {
+      "file": "basemap_land_us.geojson",
+      "sha256": "0de437c521f92cb2a5688bb62d22657c6baa9f8a467348798ec34cf35d19fe1b",
+      "bytes": 86235
+    },
+    {
+      "file": "basemap_land_foreign.geojson",
+      "sha256": "dc2f1cfec87c5f153a165b6b3c9f7bd5184514bcd048a09728cd47f2195efb1f",
+      "bytes": 443394
+    }
+  ],
+  "generated_at": "2026-11-30T17:24:02Z"
+}

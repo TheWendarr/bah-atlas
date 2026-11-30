@@ -29,7 +29,7 @@ FIO_XLSX ?= data/raw/Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_o
 WINDOW   ?=
 WINDOW_ARG = $(if $(WINDOW),--window $(WINDOW),)
 
-.PHONY: all fetch check-config ingest geometry non-mha components tiles basemap handoff standards \
+.PHONY: all fetch check-config ingest geometry non-mha components tiles basemap land-masks handoff standards \
 	benchmarks zori zhvi safmr taxins ownership rent-types own-types zip-tiles zip-rent zip-own metrics weights spatial density regression qa layer2 deliver-check deliver test clean
 
 # The stages run in the order written. Most of that order is in the recipes and their
@@ -97,6 +97,12 @@ zip-tiles:
 # Override with e.g. `MAXZOOM=6 make basemap`; see the script header.
 basemap:
 	bash pipeline/tiles/build_basemap.sh
+
+# A17 + A2 -> B37: the U.S. and foreign land polygons the basemap style draws under the
+# choropleth and tests labels against (D39). Needs data/raw/cb_2020_us_zcta520_500k.zip;
+# downloads the pinned Natural Earth files into data/raw on first run.
+land-masks:
+	$(PYTHON) pipeline/tiles/build_land_masks.py
 
 # A14 evidence: the housing standards table reproduces the 2026 BAH rates (D18).
 # Reads B4 (`make ingest`); stops if any cell's share disagrees with the rates.
@@ -388,8 +394,10 @@ web-dev:
 	cd web && node build.mjs --dev && npx esbuild --serve=8000 --servedir=dist
 
 # Regenerate web/public/basemap (C4). Only needed to change the basemap's look.
+# Reads the land polygons from `make land-masks` (B37).
 BASEMAP_ASSETS_COMMIT = 028c18f713baecad011301ff7a69acc39bcc2ae7
 web-style:
+	@test -f data/processed/basemap_land_us.geojson || { echo "run \`make land-masks\` first (B37)"; exit 1; }
 	rm -rf .tmp-basemap-assets && mkdir .tmp-basemap-assets
 	git -C .tmp-basemap-assets init -q
 	git -C .tmp-basemap-assets fetch -q --depth 1 https://github.com/protomaps/basemaps-assets $(BASEMAP_ASSETS_COMMIT)
