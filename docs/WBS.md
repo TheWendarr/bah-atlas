@@ -2,8 +2,8 @@
 
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
-**Status as of:** 28 November 2026  
-**Nodes tracked:** 83  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 1  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 5
+**Status as of:** 30 November 2026  
+**Nodes tracked:** 85  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 3  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 5
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -21,6 +21,7 @@ Progress counts **required** nodes only; optional and scrapped nodes are tracked
 | **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 14 / 14 | `██████████ 100%` | ✅ Complete |
 | **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | `██████████ 100%` | ✅ Complete |
 | **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | `██████████ 100%` | ✅ Complete |
+| **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | `██████████ 100%` | ✅ Complete |
 
 ## In progress now
 
@@ -51,6 +52,7 @@ flowchart LR
             A14["A14 DoD BAH housing standards by grade and dependency status"]
             A15["A15 Zillow ZORI by home type"]
             A16["A16 Zillow ZHVI by home type and bedroom count ZIP-level"]
+            A17["A17 Natural Earth admin-0 countries"]
         end
     end
     subgraph L2["Layer 2 — Data Processing"]
@@ -66,6 +68,7 @@ flowchart LR
             B6["B6 MHA polygons"]
             B7["B7 MHA PMTiles"]
             B35["B35 ZIP code polygons and tiles"]
+            B37["B37 Basemap land polygons"]
         end
         subgraph S2_3["2.3 MHA Benchmarks"]
             B8["B8 ZORI at MHA"]
@@ -255,6 +258,8 @@ flowchart LR
     B33 --> B36
     B34 --> B36
     B35 --> B36
+    A2 --> B37
+    A17 --> B37
     B23 --> W1
     C21 --> W3
     B7 --> C1
@@ -262,6 +267,7 @@ flowchart LR
     B31 --> C2
     B21 --> C3
     A11 --> C4
+    B37 --> C4
     C1 --> C5
     C2 --> C5
     C3 --> C5
@@ -312,7 +318,7 @@ flowchart LR
     classDef gone fill:#e0e0e0,stroke:#000,color:#616161
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
     class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C22,C23,C24,C25,C26,C27,C28 done
-    class C21 week
+    class A17,B37,C21 week
     class W3 todo
     class A10,B25,B26,C16,C18 gone
     class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19 opt
@@ -344,6 +350,7 @@ External inputs and project-authored config. Deterministic: identical inputs, id
 | ⚫ | **A14** | DoD BAH housing standards by grade and dependency status | required | — | D18 (18 Oct 2026): the DoD housing standard (one of six home types, or the published blend between two) for every pay grade E1-E9, W1-W5, O1-O9 with and without dependents, and each cell's member cost share from the 2026 out-of-pocket table; config/housing_standards.json. Source to settle first: the DoD BAH Primer or the CNA 2026 evaluation (the 2014 summary has no without-dependents or warrant-officer standards); 24 Oct: config/housing_standards.json from the DTMO BAH Primer (Jan 2022; 2018 edition and CNA 2026 Table 1 agree) and the 2026 out-of-pocket PDF; make standards rebuilds every 2026 rate from the anchor cells: all 46 cells pass in 299 MHAs (median residual $1-4); above the top profile is a markup on its cost; E-8 without dependents implies ~23% vs the primer's 20% (kept); O-8/O-9 = O-7; completed 24 Oct |
 | ⚫ | **A15** | Zillow ZORI by home type (single-family, multifamily) ZIP-level | required | — | D19: building-type factor for the rent benchmark; third-party, listed by URL and SHA-256 and not redistributed; ZIP-level availability of each series confirmed on the first make fetch; 24 Oct: Zillow publishes SFR and MFR ZORI by metro only, so A15 is three metro files (A15.sfr, A15.mfr, A15.all); each ZIP takes its metro's ratio (A4 Metro column), national fallback (proposed D21); code ready, fetch on the workstation; D21 decided 1 Nov: metro type ratio with national fallback, as proposed; fetched 25 Oct (sizes and SHA-256 in SOURCES.md and REPRODUCING.md); completed 24 Oct |
 | ⚫ | **A16** | Zillow ZHVI by home type and bedroom count ZIP-level | required | — | D19: single-family, condo/co-op and 1-4 bedroom series for the buy benchmark by home type; third-party, not redistributed; 24 Oct: six ZIP files in the fetcher (A16.sfr, A16.condo, A16.br1-br4); code ready, fetch on the workstation; fetched 25 Oct (sizes and SHA-256 in SOURCES.md and REPRODUCING.md); completed 24 Oct |
+| 🟢 | **A17** | Natural Earth admin-0 countries (1:10m, 1:50m lakes) | required | — | D39 (30 Nov): public domain; pinned to natural-earth-vector commit ca96624 and checked by SHA-256 in pipeline/tiles/build_land_masks.py, which downloads it into data/raw on first run; not committed (listed by URL and SHA-256 in SOURCES.md); completed 30 Nov |
 
 ### Layer 2 — Data Processing
 
@@ -366,6 +373,7 @@ The offline Python pipeline that turns Layer 1 into compact, web-ready packages.
 | ⚫ | **B6** | MHA polygons (ZCTA dissolve) | required | A2, B1 |  |
 | ⚫ | **B7** | MHA PMTiles | required | B6, B28 | D9 (18 Oct 2026): rebuilt in M6 as one layer `areas` (MHAs, CCGs, territory) keyed on `code`, B28 merged in one tippecanoe run; stays complete in M2. Spec: ICD section 4; completed 03 Oct |
 | ⚫ | **B35** | ZIP code polygons and tiles | required | A2, B1 | D36 (13 Nov): Z5; pipeline/tiles/build_zip_pmtiles.py (make zip-tiles); one layer `zips` keyed on `zip` with `area`, every real-MHA ZIP with a ZCTA (2026: 14,671 of 20,280), zoom 6-10, about 16 MB; writes zipcodes_2026_features.csv for B36 and check 4; delivered and hashed like B7, served from R2 under a content-hashed name (ICD 4b); completed 13 Nov |
+| 🟢 | **B37** | Basemap land polygons (U.S. ground, label test, foreign ground) | required | A2, A17 | D39 (30 Nov): pipeline/tiles/build_land_masks.py (make land-masks); U.S. land from Natural Earth grown at the coasts, pulled back from foreign land and finished along the land borders with the A2 ZCTAs; split by the six basemap region boxes into us (exact), core and far (coarse) so the label test stays cheap; foreign land at 1:50m; checks 30 border towns and the shortcut against the exact test on a grid along every land border; make web-style copies it to web/public/basemap; completed 30 Nov |
 
 #### 2.3 MHA Benchmarks — due 10 October 2026 (M3)
 
@@ -438,7 +446,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 | ⚫ | **C1** | MHA PMTiles (served) | required | B7 | D24 (3 Nov): served from Cloudflare R2 under a content-hashed name, on its own tiles hostname; D35 (8 Nov): tiles hostname is tiles.bah-atlas.com; tools/check_host.py is the gate; 3 Nov: uploaded to R2; make host-check passes on the real host (ranges, no compression, ETag, CORS); completed 07 Nov |
 | ⚫ | **C2** | Attribute payload JSON (served) | required | B20, B31 | D29 (3 Nov): ICD section 2 routes B31 through C2 as well; B20, B27, B31 and B32 served from Pages under a build-id path; completed 07 Nov |
 | ⚫ | **C3** | UI metadata JSON (served) | required | B21 | completed 07 Nov |
-| ⚫ | **C4** | Basemap PMTiles (served) | required | A11 | D25 (3 Nov): Protomaps extract through --region (CONUS, Alaska, Hawaii, Puerto Rico and USVI, Guam and CNMI, American Samoa), grayscale flavor, labels above the choropleth; maxzoom set from a dry-run size report; served from R2; 3 Nov: maxzoom 9 from the dry run (185 MB, under the 315 MB Wrangler limit; zoom 10 is 448 MB); uploaded to R2 as basemap_2026.7ae93271.pmtiles; check_host passes; style, fonts and sprites in web/public/basemap; completed 07 Nov |
+| ⚫ | **C4** | Basemap PMTiles (served) | required | A11, B37 | D25 (3 Nov): Protomaps extract through --region (CONUS, Alaska, Hawaii, Puerto Rico and USVI, Guam and CNMI, American Samoa), grayscale flavor, labels above the choropleth; maxzoom set from a dry-run size report; served from R2; 3 Nov: maxzoom 9 from the dry run (185 MB, under the 315 MB Wrangler limit; zoom 10 is 448 MB); uploaded to R2 as basemap_2026.7ae93271.pmtiles; check_host passes; style, fonts and sprites in web/public/basemap; D39 (30 Nov, mentor review): figure and ground: the U.S. light (#e3e5e6), every other country dark (#6b7074), water a step darker than the U.S. (#c9d1d6); roads, parks and buildings dropped from under the choropleth; place, road and island labels kept only in the U.S., country and province names kept with light text on the dark ground (B37 polygons, joined to the filters in web/src/map.js); an equal-area projection was considered and deferred, because MapLibre GL JS 6 draws only Mercator and globe; completed 07 Nov |
 
 #### 3.2 Map and UI Runtime — due 16 November 2026 (M7)
 

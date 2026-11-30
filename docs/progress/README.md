@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE. Run `make wbs` to refresh. -->
 
-One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **28 November 2026**.
+One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **30 November 2026**.
 
 **Latest note:** [07 November 2026](2026-11-07.md) — M7
 
@@ -18,10 +18,11 @@ One note per reporting week, each written against a planned milestone using the 
 | **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 14 / 14 | ✅ Complete 01 Nov (2 days late) | [03 Nov](2026-11-03.md) |
 | **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | ✅ Complete 26 Nov (10 days late) | [07 Nov](2026-11-07.md) |
 | **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | ✅ Complete 13 Nov (3 days early) | — |
+| **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | ✅ Complete 30 Nov (on its due date) | — |
 
 ## How a note connects to the rest of the project
 
-Every task has a **stable node id** (`A1`–`A16`, `B1`–`B36`, `C1`–`C28`, `W1`–`W3`), and that id is the key everywhere:
+Every task has a **stable node id** (`A1`–`A17`, `B1`–`B37`, `C1`–`C28`, `W1`–`W3`), and that id is the key everywhere:
 
 | Where | How the id appears | Example |
 |---|---|---|
