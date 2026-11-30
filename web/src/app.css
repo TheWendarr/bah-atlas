@@ -5,7 +5,7 @@
   --ink-muted: #4d575c;
   --rule: #d9dddf;
   --ground: #ffffff;
-  --land: #e9e6df;
+  --water: #c9d1d6; /* the basemap background (water), shown until the style draws */
 }
 
 * { box-sizing: border-box; }
@@ -35,7 +35,7 @@ body {
 
 .site-main { position: relative; flex: 1 1 0; min-height: 0; }
 
-.map { position: absolute; inset: 0; background: var(--land); }
+.map { position: absolute; inset: 0; background: var(--water); }
 
 /* Shown over the map when the area tiles cannot be reached. */
 .map-problem {

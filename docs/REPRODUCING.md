@@ -279,6 +279,11 @@ byte-identical. Deployment, the tile upload and the live checks (`make host-chec
 `make site-check`, `make web-e2e-live`) are in [`web/README.md`](../web/README.md); they
 need the Cloudflare account and are not part of reproducing the results.
 
+The basemap style, its fonts and sprites, and the land polygons (B37) are committed in
+`web/public/basemap/`, so none of the commands above rebuild them. To change the
+basemap's look, run `make land-masks` (needs the A2 ZCTA file, which is in the
+repository, and downloads the pinned Natural Earth files, A17) and then `make web-style`.
+
 `make web-perf` measures with software WebGL in headless Chromium, so its timings are
 higher than a phone with a graphics processor would show. The byte budget does not
 depend on the machine.

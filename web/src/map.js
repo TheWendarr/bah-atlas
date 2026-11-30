@@ -28,15 +28,58 @@ const BASEMAP_ATTRIBUTION =
 
 // C4: public/basemap/style.json holds relative addresses, and the tile address changes
 // with the extract, so both are set here. MapLibre needs absolute addresses for these.
+// The U.S. land polygons load alongside the style, because the label tests need them.
 export async function basemapStyle(basemapPath, basemapUrl) {
   const base = new URL(basemapPath, location.href).href;
-  const response = await fetch(`${base}style.json`);
-  if (!response.ok) throw new Error(`The basemap style could not be loaded (HTTP ${response.status}).`);
-  const style = await response.json();
+  const [style, land] = await Promise.all(
+    ["style.json", "land_us.json"].map(async (name) => {
+      const response = await fetch(`${base}${name}`);
+      if (!response.ok) throw new Error(`The basemap file ${name} could not be loaded (HTTP ${response.status}).`);
+      return response.json();
+    }),
+  );
   style.glyphs = `${base}${style.glyphs}`;
   style.sprite = `${base}${style.sprite}`;
   style.sources.basemap.url = `pmtiles://${new URL(basemapUrl, location.href).href}`;
   style.sources.basemap.attribution = BASEMAP_ATTRIBUTION;
+  style.sources["land-foreign"].data = `${base}${style.sources["land-foreign"].data}`;
+  return withLandTests(style, land);
+}
+
+// D39: a layer marked `bah-atlas:labels` keeps its labels on one side of the border only.
+// B37 splits the U.S. by the boxes of the basemap region (lower 48, Alaska, Hawaii, Puerto
+// Rico, Guam, American Samoa). In each box it holds `us` (exact), `core` (the U.S. away
+// from its land borders, coarse) and `far` (the box well away from the U.S., coarse). A
+// label is in the U.S. when, for some box, it is in the box and either in core, or not
+// in far and in us; the build checks that this agrees with `us` alone. MapLibre
+// re-projects a polygon's every vertex for each feature it tests, so the five-vertex box
+// sends each label to its own region, the coarse polygons answer most labels there, and
+// only labels near a land border pay for the exact test. The rule holds for road lines
+// too: `within` needs all of a line.
+export function withLandTests(style, land) {
+  const pieces = new Map();
+  for (const { properties, geometry } of land.features ?? []) {
+    if (!pieces.has(properties?.box)) pieces.set(properties?.box, {});
+    pieces.get(properties?.box)[properties?.land] = geometry;
+  }
+  const branches = [...pieces.values()].map(({ box, us, core, far }) => {
+    if (!box || !us) throw new Error("The basemap file land_us.json holds a region without its box or its U.S. land.");
+    const exact = far ? ["all", ["!", ["within", far]], ["within", us]] : ["within", us];
+    return ["all", ["within", box], core ? ["any", ["within", core], exact] : exact];
+  });
+  if (!branches.length) throw new Error("The basemap file land_us.json holds no regions.");
+  const inUs = ["any", ...branches];
+  for (const layer of style.layers) {
+    const side = layer.metadata?.["bah-atlas:labels"];
+    if (!side) continue;
+    const test = side === "us" ? inUs : ["!", inUs];
+    layer.filter = layer.filter === undefined ? test : ["all", layer.filter, test];
+  }
+  // The light ground: every region's U.S. land, without the boxes and test polygons.
+  style.sources["land-us"].data = {
+    type: "FeatureCollection",
+    features: land.features.filter((feature) => feature.properties?.land === "us"),
+  };
   return style;
 }
 

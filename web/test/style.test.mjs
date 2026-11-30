@@ -41,3 +41,56 @@ test("water, boundaries and labels draw above the place where the areas go", () 
   for (const id of ["water", "boundaries", "places_locality"]) assert.ok(above.some((layer) => layer.id === id), id);
   assert.ok(!above.some((layer) => layer.id === "earth" || layer.id.startsWith("roads_highway")));
 });
+
+// D39 (B37): the land polygons ship with the style, and every label except water names is
+// tested against them once the map has joined the polygons to the filters.
+const land = JSON.parse(readFileSync(`${BASEMAP}land_us.json`, "utf8"));
+const foreignLand = JSON.parse(readFileSync(`${BASEMAP}land_foreign.json`, "utf8"));
+
+test("the land polygons ship: a box, U.S. land, core and far for each region, and foreign land", () => {
+  const regions = new Map();
+  for (const { properties, geometry } of land.features) {
+    if (!regions.has(properties.box)) regions.set(properties.box, {});
+    regions.get(properties.box)[properties.land] = geometry.type;
+  }
+  assert.equal(regions.size, 6);
+  for (const [box, parts] of regions) {
+    assert.equal(parts.box, "Polygon", `box ${box}`);
+    assert.equal(parts.us, "MultiPolygon", `us ${box}`);
+  }
+  assert.equal(regions.get(0).core, "MultiPolygon");
+  assert.equal(regions.get(0).far, "MultiPolygon");
+  assert.equal(foreignLand.geometry.type, "MultiPolygon");
+  assert.equal(style.sources["land-us"].type, "geojson");
+  assert.equal(style.sources["land-foreign"].type, "geojson");
+});
+
+test("the ground draws water, foreign land, earth, then U.S. land, all below the areas", () => {
+  const ids = style.layers.map((layer) => layer.id);
+  const split = ids.indexOf(style.metadata["bah-atlas:areas-before"]);
+  assert.deepEqual(ids.slice(0, split), ["background", "land-foreign", "earth", "land-us"]);
+});
+
+test("every label but water names keeps to one side of the border", () => {
+  for (const layer of style.layers.filter((l) => l.type === "symbol")) {
+    const side = layer.metadata?.["bah-atlas:labels"];
+    if (layer.id.startsWith("water")) assert.equal(side, undefined, layer.id);
+    else assert.ok(side === "us" || side === "foreign", layer.id);
+  }
+  const foreign = style.layers.filter((l) => l.metadata?.["bah-atlas:labels"] === "foreign").map((l) => l.id);
+  assert.deepEqual(foreign.sort(), ["places_country_foreign", "places_region_foreign"]);
+});
+
+test("with the land tests joined, the style still passes the specification", async () => {
+  const { withLandTests } = await import("../src/map.js");
+  const joined = withLandTests(structuredClone(style), land);
+  const locality = joined.layers.find((l) => l.id === "places_locality");
+  assert.equal(locality.filter[0], "all");
+  assert.equal(locality.filter[2][0], "any");
+  assert.equal(locality.filter[2].length, 7); // "any" and one branch per region
+  assert.deepEqual(locality.filter[2][1][1][0], "within");
+  const country = joined.layers.find((l) => l.id === "places_country_foreign");
+  assert.equal(country.filter[2][0], "!");
+  assert.ok(joined.sources["land-us"].data.features.every((feature) => feature.properties.land === "us"));
+  assert.deepEqual(validateStyleMin({ ...joined, glyphs: `https://x/${joined.glyphs}`, sprite: `https://x/${joined.sprite}` }), []);
+});

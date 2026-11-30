@@ -1,54 +1,114 @@
-// C4: write the basemap style, fonts and sprites into web/public/basemap (D25).
+// C4: write the basemap style, fonts, sprites and land polygons into web/public/basemap
+// (D25, D39).
 //
 //   make web-style
 //
 // Run this only to change the look. The result is committed as static files, so
 // @protomaps/basemaps stays a build-time tool. ASSETS is a checkout of
-// protomaps/basemaps-assets, which the make target pins to one commit.
+// protomaps/basemaps-assets, which the make target pins to one commit. The land polygons
+// come from `make land-masks` (B37, pipeline/tiles/build_land_masks.py).
 
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { convertFilter } from "@maplibre/maplibre-gl-style-spec";
 import { layers, namedFlavor } from "@protomaps/basemaps";
 
 const ASSETS = process.env.ASSETS;
 if (!ASSETS) throw new Error("set ASSETS to a checkout of protomaps/basemaps-assets");
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "basemap");
+const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = join(WEB, "public", "basemap");
+const LAND = join(WEB, "..", "data", "processed");
+const LAND_FILES = { us: "basemap_land_us.geojson", foreign: "basemap_land_foreign.geojson" };
 const FLAVOR = "grayscale";
 const FONTS = ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"];
 // Latin, Greek, Cyrillic and punctuation. The labels are English where a name exists.
 const GLYPH_RANGES = ["0-255", "256-511", "512-767", "768-1023", "1024-1279", "7680-7935", "8192-8447", "8448-8703"];
 
-const LAND = "#e9e6df";
-const WATER = "#dde4e7";
-const VEGETATION = "#e3e0d7"; // quieter than the flavor's gray, which reads as a data class
+// D39: figure and ground. The U.S. is the light ground the eye goes to; every other
+// country is a dark ground that recedes. Neither gray is a class color or the no-data
+// color of the choropleth.
+const US_GROUND = "#e3e5e6";
+const FOREIGN_GROUND = "#6b7074";
+const FOREIGN_TEXT = "#dfe2e4"; // country and province names on the dark ground
+const WATER = "#c9d1d6"; // a step darker than the U.S., so the U.S. stays the lightest ground
 
-const flavor = { ...namedFlavor(FLAVOR), background: WATER, earth: LAND, water: WATER };
-for (const key of Object.keys(flavor)) {
-  if (/^(park|wood|scrub)_/.test(key)) flavor[key] = VEGETATION;
-}
-
+const flavor = { ...namedFlavor(FLAVOR), background: WATER, earth: FOREIGN_GROUND, water: WATER };
 const all = layers("basemap", flavor, { lang: "en" });
 
 // The choropleth goes between these two groups, so water keeps the coastline sharp and
 // labels and boundaries stay readable on every class color.
 const drawsAbove = (layer) => layer.type === "symbol" || layer.id.startsWith("boundaries") || layer.id.startsWith("water");
-const below = all.filter((layer) => !drawsAbove(layer));
-const above = all.filter(drawsAbove);
+
+// Below the choropleth only the ground is kept. Roads, parks and buildings were hidden
+// under the opaque fills in the U.S. anyway; on the dark ground they were clutter.
+const layer = (id) => all.find((candidate) => candidate.id === id);
+const below = [
+  layer("background"),
+  { id: "land-foreign", type: "fill", source: "land-foreign", paint: { "fill-color": FOREIGN_GROUND } },
+  layer("earth"),
+  {
+    id: "land-us",
+    type: "fill",
+    source: "land-us",
+    filter: ["==", ["get", "land"], "us"],
+    paint: { "fill-color": US_GROUND },
+  },
+];
+
+// D39: labels. Water names stay everywhere. Country and state or province names stay
+// everywhere, with light text on the dark ground. Every other label (places, roads,
+// islands) is kept only in the U.S. The `bah-atlas:labels` mark says which side a layer
+// keeps; the map adds the matching `within` test when it loads the style (src/map.js),
+// so the polygons are stored once rather than in every filter. Filters are written as
+// expressions so that test can be joined to them.
+const KEEP_BOTH_SIDES = new Set(["places_country", "places_region"]);
+function labelled(layer, side, paint = {}) {
+  return {
+    ...layer,
+    ...(side === "foreign" && { id: `${layer.id}_foreign` }),
+    filter: convertFilter(layer.filter),
+    paint: { ...layer.paint, ...paint },
+    metadata: { ...layer.metadata, "bah-atlas:labels": side },
+  };
+}
+const above = [];
+for (const layer of all.filter(drawsAbove)) {
+  if (layer.type !== "symbol" || layer.id.startsWith("water")) {
+    above.push(layer);
+  } else if (KEEP_BOTH_SIDES.has(layer.id)) {
+    above.push(labelled(layer, "us"));
+    above.push(labelled(layer, "foreign", { "text-color": FOREIGN_TEXT, "text-halo-color": FOREIGN_GROUND }));
+  } else {
+    above.push(labelled(layer, "us"));
+  }
+}
+
+for (const file of Object.values(LAND_FILES)) {
+  if (!existsSync(join(LAND, file))) throw new Error(`data/processed/${file} is missing; run \`make land-masks\``);
+}
 
 const style = {
   version: 8,
   metadata: { "bah-atlas:areas-before": above[0].id },
   glyphs: "fonts/{fontstack}/{range}.pbf",
   sprite: `sprites/${FLAVOR}`,
-  sources: { basemap: { type: "vector", url: "pmtiles://basemap" } },
+  sources: {
+    basemap: { type: "vector", url: "pmtiles://basemap" },
+    // Relative here; the map makes both addresses absolute and puts the U.S. polygons
+    // inline, because its label tests need them in hand (src/map.js).
+    "land-foreign": { type: "geojson", data: "land_foreign.json" },
+    "land-us": { type: "geojson", data: "land_us.json" },
+  },
   layers: [...below, ...above],
 };
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "sprites"), { recursive: true });
 writeFileSync(join(OUT, "style.json"), `${JSON.stringify(style)}\n`);
+cpSync(join(LAND, LAND_FILES.us), join(OUT, "land_us.json"));
+cpSync(join(LAND, LAND_FILES.foreign), join(OUT, "land_foreign.json"));
 for (const name of [`${FLAVOR}.json`, `${FLAVOR}.png`, `${FLAVOR}@2x.json`, `${FLAVOR}@2x.png`]) {
   cpSync(join(ASSETS, "sprites", "v4", name), join(OUT, "sprites", name));
 }
@@ -59,4 +119,5 @@ for (const font of FONTS) {
   }
 }
 cpSync(join(ASSETS, "fonts", "OFL.txt"), join(OUT, "fonts", "OFL.txt"));
-console.log(`style: ${style.layers.length} layers, areas before ${above[0].id}, ${FONTS.length} fonts`);
+const kept = above.filter((layer) => layer.metadata?.["bah-atlas:labels"]).length;
+console.log(`style: ${style.layers.length} layers, areas before ${above[0].id}, ${kept} label layers tested by land, ${FONTS.length} fonts`);
