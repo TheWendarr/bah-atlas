@@ -4,7 +4,7 @@
 
 One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **30 November 2026**.
 
-**Latest note:** [07 November 2026](2026-11-07.md) — M7
+**Latest note:** [30 November 2026](2026-11-30.md) — M7, M8, M9
 
 ## Milestone status
 
@@ -16,9 +16,9 @@ One note per reporting week, each written against a planned milestone using the 
 | **M4** 2.5 Computed Metrics | Sat 17 Oct | 4 / 4 | ✅ Complete 17 Oct (on its due date) | [17 Oct](2026-10-17.md) |
 | **M5** 2.6 Spatial Statistics | Sat 24 Oct | 3 / 3 | ✅ Complete 18 Oct (6 days early) | [24 Oct](2026-10-24.md) |
 | **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 14 / 14 | ✅ Complete 01 Nov (2 days late) | [03 Nov](2026-11-03.md) |
-| **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | ✅ Complete 26 Nov (10 days late) | [07 Nov](2026-11-07.md) |
-| **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | ✅ Complete 13 Nov (3 days early) | — |
-| **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | ✅ Complete 30 Nov (on its due date) | — |
+| **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | ✅ Complete 26 Nov (10 days late) | [30 Nov](2026-11-30.md) |
+| **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | ✅ Complete 13 Nov (3 days early) | [30 Nov](2026-11-30.md) |
+| **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | ✅ Complete 30 Nov (on its due date) | [30 Nov](2026-11-30.md) |
 
 ## How a note connects to the rest of the project
 
@@ -36,6 +36,7 @@ Each note opens with a small machine-readable header (`milestone`, `milestone_st
 
 ## All notes
 
+- [30 November 2026](2026-11-30.md) — M7, M8, M9 · complete
 - [07 November 2026](2026-11-07.md) — M7 · open
 - [03 November 2026](2026-11-03.md) — M6 · complete
 - [24 October 2026](2026-10-24.md) — M5 · complete
