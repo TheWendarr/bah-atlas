@@ -158,6 +158,25 @@ If a provider has moved a file and `make fetch` fails, the landing pages in
 [SOURCES.md](SOURCES.md) lead to the current location; save the file under the name
 above. Do not use `make fetch --force` in an exact replication: it replaces files.
 
+### From the raw-input archive (the author's machines)
+
+The author keeps a private copy of every raw file a published build read, stored once
+by SHA-256, with one list per build (*vintage*; `2026` is the capstone build, tagged
+`capstone-2026`). It is how an exact replication stays possible after Zillow and Freddie
+Mac republish their files. It is private because it holds the third-party files.
+
+```bash
+export BAH_ARCHIVE=/path/to/bah-atlas-archive   # outside the repository
+make archive          # once, after a build is delivered: the B22 inputs plus the B37 basemap inputs
+make archive-check    # decompress every stored file and check its SHA-256
+make restore          # rebuild data/raw/ for that build; stops before writing if anything is missing
+```
+
+`make archive` stores a file only if it matches the SHA-256 in the build manifest, so a
+file replaced by a later `make fetch` is reported, never stored. A vintage list is never
+changed once written. `make restore` leaves matching files alone and stops on any file
+that differs, unless `FORCE=1`. `VINTAGE=` selects another build (default: `YEAR`).
+
 ---
 
 ## 5. Build Layers 1 and 2
@@ -233,7 +252,7 @@ bah-atlas/
 ├── delivery/2026/                the validated handoff, added only by make deliver (decision D10)
 ├── docs/                         documentation; docs/evidence/ holds the committed manifest copies
 ├── pipeline/                     the pipeline code, by stage (README inside)
-├── tools/                        tracker, evidence, hash checks, delivery
+├── tools/                        tracker, evidence, hash checks, delivery, raw-input archive
 └── tests/                        unit tests on synthetic fixtures (make test)
 ```
 

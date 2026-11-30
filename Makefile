@@ -314,6 +314,25 @@ deliver:
 	$(PYTHON) tools/deliver_handoff.py --year $(YEAR) --handoff $(HANDOFF) --qa $(QA) --dest $(DELIVERY) \
 		$(if $(REPLACE),--replace,)
 
+# Raw-input archive (tools/raw_archive.py): a private copy of every raw file a published
+# build read, so the build can be restored and rebuilt after `make fetch` overwrites them.
+# The archive lives outside the repository (third-party files): set BAH_ARCHIVE, e.g.
+#   export BAH_ARCHIVE=/mnt/bulkstore/bah-atlas-archive
+#   make archive            the 2026 capstone build's inputs: B22 raw inputs + B37 basemap inputs
+#   make archive-check      decompress every object and check its SHA-256
+#   make restore            rebuild data/raw/ from the archive (FORCE=1 overwrites differing files)
+VINTAGE ?= $(YEAR)
+ARCHIVE_MANIFESTS ?= delivery/$(VINTAGE)/build_manifest_$(VINTAGE).json docs/evidence/basemap_land_manifest.json
+.PHONY: archive archive-check restore
+archive:
+	$(PYTHON) tools/raw_archive.py archive --vintage $(VINTAGE) $(foreach m,$(ARCHIVE_MANIFESTS),--manifest $(m))
+
+archive-check:
+	$(PYTHON) tools/raw_archive.py check --vintage $(VINTAGE)
+
+restore:
+	$(PYTHON) tools/raw_archive.py restore --vintage $(VINTAGE) $(if $(FORCE),--force,)
+
 # Unit tests against synthetic fixtures (no downloads needed).
 test:
 	$(PYTHON) -m unittest discover -s tests -v
