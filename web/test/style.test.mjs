@@ -94,3 +94,20 @@ test("with the land tests joined, the style still passes the specification", asy
   assert.ok(joined.sources["land-us"].data.features.every((feature) => feature.properties.land === "us"));
   assert.deepEqual(validateStyleMin({ ...joined, glyphs: `https://x/${joined.glyphs}`, sprite: `https://x/${joined.sprite}` }), []);
 });
+
+test("the map still draws a style from before D39, which a day-long cache can serve", async () => {
+  const { basemapStyle } = await import("../src/map.js");
+  // The shape of the old style: no land sources or layers, no label marks.
+  const old = structuredClone(style);
+  delete old.sources["land-us"];
+  delete old.sources["land-foreign"];
+  old.layers = old.layers
+    .filter((layer) => !layer.id.startsWith("land-"))
+    .map(({ metadata, ...layer }) => layer);
+  const files = { "style.json": old, "land_us.json": land };
+  globalThis.location = { href: "https://bah-atlas.com/" };
+  globalThis.fetch = async (url) => ({ ok: true, json: async () => structuredClone(files[url.split("/").pop()]) });
+  const drawn = await basemapStyle("basemap/", "https://tiles.bah-atlas.com/basemap.pmtiles");
+  assert.deepEqual(drawn.layers, old.layers);
+  assert.deepEqual(validateStyleMin({ ...drawn }), []);
+});
