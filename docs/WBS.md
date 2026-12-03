@@ -2,8 +2,8 @@
 
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
-**Status as of:** 30 November 2026  
-**Nodes tracked:** 85  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 3  ·  🟣 In progress: 0  ·  🔴 Not started: 1  ·  ⚪ Scrapped: 5
+**Status as of:** 02 December 2026  
+**Nodes tracked:** 85  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 3  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -319,8 +319,7 @@ flowchart LR
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
     class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C22,C23,C24,C25,C26,C27,C28 done
     class A17,B37,C21 week
-    class W3 todo
-    class A10,B25,B26,C16,C18 gone
+    class A10,B25,B26,W3,C16,C18 gone
     class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19 opt
 ```
 
@@ -478,7 +477,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 
 | Status | ID | Node | Type | Inputs | Notes |
 |:---:|---|---|---|---|---|
-| 🔴 | **W3** | Layer 3 writeup | optional | C21 | D31 (3 Nov): author-written, matching W1, due after the site is live; optional so it does not gate M7 unless the instructor expects it by 16 Nov |
+| ⚪ | **W3** | Layer 3 writeup | optional | C21 | D31 (3 Nov): author-written, matching W1, due after the site is live; optional so it does not gate M7 unless the instructor expects it by 16 Nov |
 | ⚫ | **C22** | Build bundler | required | — | D23 (3 Nov): esbuild, node --test, Playwright; exact pins and a committed lockfile; 30 Nov: the basemap files go under basemap/<content hash>/ with a one-year immutable cache, like assets/ and data/, so a basemap change reaches returning readers at once; completed 07 Nov |
 | ⚫ | **C23** | CI/CD (GitHub Actions) | required | C22 | 3 Nov: .github/workflows/web.yml: tests, then deploy from main, then make site-check and the browser tests against the live site; actions pinned by commit; 28 Nov: make site-check asks for every page before any asset, not only index.html, after an About-only change let it ask for about-5U3IM2VS.js before the deployment was live; completed 07 Nov |
 | ⚫ | **C24** | CDN hosting + security headers | required | C23 | D24 (3 Nov): site on Cloudflare Pages, security headers through _headers; D35 (8 Nov): the site moved to its own domain, bah-atlas.com, with www redirecting to it; D33 (3 Nov): Bot Fight Mode stays on for the domain, so the live page carries Cloudflare's inline script, which the policy blocks; make site-check removes that script alone before comparing, and the live browser test forgives that one error; Web Analytics is off for the site, because the policy blocks it too; completed 07 Nov |
