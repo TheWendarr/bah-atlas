@@ -1,7 +1,7 @@
 {
   "_doc": "A14. Field meanings, sources and the reasoning behind every value: docs/configuration.md#a14-housing-standards-confighousing_standardsjson. Validate with `make check-config`.",
   "version": 1,
-  "bah_year": 2026,
+  "bah_year": 2027,
   "home_types": [
     {
       "id": "apt1",
@@ -345,96 +345,96 @@
   },
   "cost_share_monthly": {
     "E1": {
-      "with": 115,
-      "without": 93
+      "with": 116,
+      "without": 95
     },
     "E2": {
-      "with": 115,
-      "without": 93
+      "with": 116,
+      "without": 95
     },
     "E3": {
-      "with": 115,
-      "without": 93
+      "with": 116,
+      "without": 95
     },
     "E4": {
-      "with": 115,
-      "without": 93
+      "with": 116,
+      "without": 95
     },
     "E5": {
-      "with": 126,
-      "without": 110
+      "with": 128,
+      "without": 111
     },
     "E6": {
-      "with": 141,
-      "without": 114
+      "with": 143,
+      "without": 115
     },
     "E7": {
-      "with": 144,
-      "without": 120
+      "with": 147,
+      "without": 121
     },
     "E8": {
-      "with": 151,
-      "without": 134
-    },
-    "E9": {
-      "with": 160,
-      "without": 139
-    },
-    "W1": {
-      "with": 123,
-      "without": 92
-    },
-    "W2": {
-      "with": 146,
-      "without": 123
-    },
-    "W3": {
       "with": 154,
       "without": 136
     },
-    "W4": {
-      "with": 161,
-      "without": 147
+    "E9": {
+      "with": 163,
+      "without": 142
     },
-    "W5": {
-      "with": 166,
-      "without": 148
+    "W1": {
+      "with": 125,
+      "without": 93
     },
-    "O1": {
-      "with": 118,
-      "without": 104
+    "W2": {
+      "with": 148,
+      "without": 125
     },
-    "O2": {
-      "with": 134,
-      "without": 118
-    },
-    "O3": {
-      "with": 151,
+    "W3": {
+      "with": 157,
       "without": 138
     },
+    "W4": {
+      "with": 164,
+      "without": 150
+    },
+    "W5": {
+      "with": 169,
+      "without": 151
+    },
+    "O1": {
+      "with": 119,
+      "without": 105
+    },
+    "O2": {
+      "with": 136,
+      "without": 120
+    },
+    "O3": {
+      "with": 154,
+      "without": 140
+    },
     "O4": {
-      "with": 176,
-      "without": 157
+      "with": 179,
+      "without": 160
     },
     "O5": {
-      "with": 193,
-      "without": 164
+      "with": 196,
+      "without": 168
     },
     "O6": {
-      "with": 201,
-      "without": 175
+      "with": 204,
+      "without": 179
     },
     "O7": {
-      "with": 212,
-      "without": 187
+      "with": 215,
+      "without": 192
     },
     "O8": {
-      "with": 212,
-      "without": 187
+      "with": 215,
+      "without": 192
     },
     "O9": {
-      "with": 212,
-      "without": 187
+      "with": 215,
+      "without": 192
     }
   },
   "cost_share_derived": {
@@ -454,12 +454,12 @@
       "verified": "2026-10-24"
     },
     "cost_share": {
-      "title": "2026 BAH Out-of-Pocket Amounts",
+      "title": "2027 BAH Out-of-Pocket Amounts",
       "provider": "Defense Travel Management Office",
-      "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2026-BAH_OOP_Amounts.pdf",
-      "artifact": "data/raw/2026-BAH_OOP_Amounts.pdf",
-      "sha256": "375ff25e5e8d0eb5d81f5d427534a672310c35bb745d40b31ceb7ba3c72520c3",
-      "verified": "2026-10-24"
+      "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
+      "artifact": "data/raw/2027-BAH_OOP_Amounts.pdf",
+      "sha256": "6d7edf325ff3510d9882bef823521bc6d0ddf40fbe00110a6f761f824625d3b1",
+      "verified": "2026-12-14"
     }
   }
 }

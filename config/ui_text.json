@@ -79,7 +79,7 @@
     },
     "insurance_2022_dollars": {
       "title": "Insurance in 2022 dollars",
-      "text": "Insurance premiums are 2022 figures from the Treasury Federal Insurance Office, the latest published, used without adjustment. Premiums have risen since, so 2026 ownership costs are understated."
+      "text": "Insurance premiums are 2022 figures from the Treasury Federal Insurance Office, the latest published, used without adjustment. Premiums have risen since, so 2027 ownership costs are understated."
     },
     "lisa_exploratory": {
       "title": "Exploratory clusters",
@@ -136,7 +136,7 @@
   "sources": [
     {
       "id": "A1",
-      "title": "BAH rates and ZIP-to-MHA assignments, 2026",
+      "title": "BAH rates and ZIP-to-MHA assignments, 2027",
       "provider": "Defense Travel Management Office",
       "url": "https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/",
       "license": "U.S. Government work",
@@ -144,15 +144,15 @@
     },
     {
       "id": "A12",
-      "title": "BAH out-of-pocket amounts, 2026",
+      "title": "BAH out-of-pocket amounts, 2027",
       "provider": "Defense Travel Management Office",
-      "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2026-BAH_OOP_Amounts.pdf",
+      "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
       "license": "U.S. Government work",
       "used_for": "Member cost share for every rank"
     },
     {
       "id": "A6",
-      "title": "BAH rate component breakdown, 2026",
+      "title": "BAH rate component breakdown, 2027",
       "provider": "Defense Travel Management Office",
       "url": "https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/",
       "license": "U.S. Government work",
@@ -184,7 +184,7 @@
     },
     {
       "id": "A5",
-      "title": "Small Area Fair Market Rents, FY2026 (revised)",
+      "title": "Small Area Fair Market Rents, FY2027",
       "provider": "U.S. Department of Housing and Urban Development",
       "url": "https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html",
       "license": "U.S. Government work",

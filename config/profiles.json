@@ -1,7 +1,8 @@
 {
   "_doc": "A12. Field meanings, sources and the reasoning behind every value: docs/configuration.md#a12-profiles-configprofilesjson. Validate with `make check-config`.",
   "version": 2,
-  "bah_year": 2026,
+  "bah_year": 2027,
+  "benchmark_window": "2025-11:2026-10",
   "coverage_target": 0.95,
   "default_profile": "e5_dep",
   "profiles": [
@@ -13,7 +14,7 @@
       "has_dependents": true,
       "anchor_dwelling": "2-bedroom townhouse",
       "anchor_bedrooms": 2,
-      "cost_share_monthly": 126
+      "cost_share_monthly": 128
     },
     {
       "id": "o3_dep",
@@ -23,7 +24,7 @@
       "has_dependents": true,
       "anchor_dwelling": "98% of the way from a 3-bedroom townhouse to a 3-bedroom single-family home",
       "anchor_bedrooms": 3,
-      "cost_share_monthly": 151
+      "cost_share_monthly": 154
     }
   ],
   "benchmarks": {
@@ -35,12 +36,12 @@
   },
   "cost_share": {
     "method": "5% of the national mean BAH rate for the pay grade and dependency status (DTMO); statutory basis 37 U.S.C. 403(b)(3)(A)(ii) and (B)",
-    "year": 2026,
-    "source": "Defense Travel Management Office, 2026 BAH Out-of-Pocket Amounts",
-    "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2026-BAH_OOP_Amounts.pdf",
-    "artifact": "data/raw/2026-BAH_OOP_Amounts.pdf",
-    "sha256": "375ff25e5e8d0eb5d81f5d427534a672310c35bb745d40b31ceb7ba3c72520c3",
-    "values_read": "E05 with dependents $126 (without $110); O03 with dependents $151 (without $138); every cell in config/housing_standards.json",
-    "verified": "2026-10-17"
+    "year": 2027,
+    "source": "Defense Travel Management Office, 2027 BAH Out-of-Pocket Amounts",
+    "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
+    "artifact": "data/raw/2027-BAH_OOP_Amounts.pdf",
+    "sha256": "6d7edf325ff3510d9882bef823521bc6d0ddf40fbe00110a6f761f824625d3b1",
+    "values_read": "E05 with dependents $128 (without $111); O03 with dependents $154 (without $140); every cell in config/housing_standards.json",
+    "verified": "2026-12-14"
   }
 }
