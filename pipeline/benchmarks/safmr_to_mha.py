@@ -2,8 +2,10 @@
 """
 safmr_to_mha.py  (A5 -> B10 FMR at MHA)
 
-Translate HUD's Small Area Fair Market Rents workbook (FY2026 revised) into
-0-4 bedroom SAFMRs per Military Housing Area.
+Translate HUD's Small Area Fair Market Rents workbook (the vintage for the BAH
+year: FY2026 revised for 2026, FY2027 for 2027) into 0-4 bedroom SAFMRs per
+Military Housing Area. --vintage and --effective name the release; the Makefile
+reads both from the fetch registry (A5).
 
     python pipeline/benchmarks/safmr_to_mha.py \
         --xlsx data/raw/fy2026_safmrs_revised.xlsx \
@@ -64,8 +66,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
 
 TOOL = "safmr_to_mha"
-SOURCE = ("U.S. Department of Housing and Urban Development (HUD) PD&R, "
-          "Small Area Fair Market Rents FY2026 (revised, effective 21 May 2026)")
+SOURCE_PREFIX = "U.S. Department of Housing and Urban Development (HUD) PD&R, Small Area Fair Market Rents"
+DEFAULT_VINTAGE, DEFAULT_EFFECTIVE = "FY2026 (revised)", "21 May 2026"
+
+
+def source_text(vintage: str, effective: str | None) -> str:
+    """'... Rents FY2026 (revised, effective 21 May 2026)' or '... Rents FY2027'."""
+    if not effective:
+        return f"{SOURCE_PREFIX} {vintage}"
+    if vintage.endswith(")"):
+        return f"{SOURCE_PREFIX} {vintage[:-1]}, effective {effective})"
+    return f"{SOURCE_PREFIX} {vintage} (effective {effective})"
 BEDROOMS = range(5)
 BASE_COL = re.compile(r"^safmr\s*(\d)\s*br$")
 ZIP_COL = re.compile(r"^zip(\s*code)?$")
@@ -161,6 +172,9 @@ def main() -> None:
     ap.add_argument("--xlsx", type=Path, required=True, help="HUD SAFMR workbook")
     ap.add_argument("--crosswalk", type=Path, required=True, help="B1 zip_mha.csv")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
+    ap.add_argument("--vintage", default=DEFAULT_VINTAGE, help=f"HUD release name (default {DEFAULT_VINTAGE!r})")
+    ap.add_argument("--effective", default=DEFAULT_EFFECTIVE,
+                    help=f"date the release took effect, or empty (default {DEFAULT_EFFECTIVE!r})")
     args = ap.parse_args()
 
     if not args.xlsx.exists():
@@ -217,7 +231,8 @@ def main() -> None:
     manifest = {
         "node": "B10",
         "source_node": "A5",
-        "source": SOURCE,
+        "source": source_text(args.vintage, args.effective),
+        "vintage": args.vintage,
         "unit": "USD per month (gross rent: rent plus tenant-paid utilities)",
         "input_file": args.xlsx.name,
         "input_sha256": agg.sha256(args.xlsx),

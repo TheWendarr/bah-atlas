@@ -104,6 +104,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
@@ -318,8 +320,8 @@ def main() -> None:
     ap.add_argument("--rent-metrics", type=Path, required=True, help="B12/B13 mha_rent_metrics.csv")
     ap.add_argument("--buy-metrics", type=Path, help="B14/B15 mha_buy_metrics.csv (optional)")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
-    ap.add_argument("--classification", type=Path, default=ROOT / "config" / "classification.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
+    ap.add_argument("--classification", type=Path, default=config_file("classification.json"))
     ap.add_argument("--permutations", type=int, default=9999)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--alpha", type=float, default=0.05)

@@ -73,9 +73,11 @@ from shapely.geometry import MultiPolygon, Point, Polygon, box, shape
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 RAW = ROOT / "data" / "raw"
 OUT_DIR = ROOT / "data" / "processed"
-REGION = ROOT / "config" / "basemap_region.geojson"
+REGION = config_file("basemap_region.geojson")
 ZCTA = RAW / "cb_2020_us_zcta520_500k.zip"  # A2
 
 NE_COMMIT = "ca96624a56bd078437bca8184e78163e5039ad19"

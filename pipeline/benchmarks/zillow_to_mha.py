@@ -81,6 +81,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 TOOL = "zillow_to_mha"
 MONTH_COL = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 REQUIRED = {"RegionName", "RegionType"}
@@ -196,7 +198,7 @@ def main() -> None:
     ap.add_argument("--rate-components", type=Path, help="B5 rate_components.csv (required for zori)")
     ap.add_argument("--window", help="YYYY-MM:YYYY-MM (default: BAH year from config/profiles.json)")
     ap.add_argument("--min-months", type=int, default=3, help="minimum months per ZIP (default 3)")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     args = ap.parse_args()
 
     spec = SERIES[args.series]

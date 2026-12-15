@@ -30,13 +30,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILES = ROOT / "config" / "profiles.json"
-CLASSIFICATION = ROOT / "config" / "classification.json"
-OWNERSHIP = ROOT / "config" / "ownership.json"
-UI_TEXT = ROOT / "config" / "ui_text.json"
-STANDARDS = ROOT / "config" / "housing_standards.json"
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
+PROFILES = config_file("profiles.json")
+CLASSIFICATION = config_file("classification.json")
+OWNERSHIP = config_file("ownership.json")
+UI_TEXT = config_file("ui_text.json")
+STANDARDS = config_file("housing_standards.json")
 BAH_INGEST = ROOT / "pipeline" / "ingest" / "ingest_bah_ascii.py"
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+WINDOW = re.compile(r"^(\d{4})-(\d{2}):(\d{4})-(\d{2})$")
 SAFMR_BEDROOMS = range(0, 5)   # HUD publishes 0-4 bedroom SAFMRs
 CONFIG_DOC = ROOT / "docs" / "configuration.md"
 METRIC_ROLES = ("primary", "descriptive", "sensitivity")
@@ -129,6 +132,11 @@ def check_profiles(cfg: dict, grades: list[str], errors: list[str]) -> None:
     target = cfg.get("coverage_target")
     if not isinstance(target, (int, float)) or not 0 < target <= 1:
         errors.append("profiles.json: coverage_target must be a number in (0, 1]")
+    window = cfg.get("benchmark_window")
+    if window is not None:
+        m = WINDOW.match(window) if isinstance(window, str) else None
+        if not m or not all(1 <= int(mm) <= 12 for mm in (m.group(2), m.group(4))) or m.group(1, 2) > m.group(3, 4):
+            errors.append(f"profiles.json: benchmark_window must be YYYY-MM:YYYY-MM, start before end, found {window!r}")
 
 
 def check_off_standard(off: dict, classes: int, where: str, errors: list[str]) -> None:
@@ -306,6 +314,9 @@ def main() -> None:
         check_classification(classification, profiles.get("coverage_target") if profiles else None, errors)
     if standards:
         check_standards(standards, pay_grades(), profiles, errors)
+    if profiles and standards and profiles.get("bah_year") != standards.get("bah_year"):
+        errors.append(f"profiles.json bah_year {profiles.get('bah_year')!r} != housing_standards.json bah_year "
+                      f"{standards.get('bah_year')!r} (run `make set-year` to roll both over)")
     if errors:
         print("Config check FAILED:")
         for e in errors:

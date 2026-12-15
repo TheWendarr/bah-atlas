@@ -74,6 +74,8 @@ import mha_agg as agg  # noqa: E402
 import fio_insurance as fio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 TOOL = "tax_insurance_to_mha"
 TAX_VAR, VALUE_VAR, POP_VAR = "B25090_001E", "B25079_001E", "B01003_001E"
 ZCTA_COL = "zip code tabulation area"
@@ -186,7 +188,7 @@ def main() -> None:
     ap.add_argument("--fio", type=Path, required=True, help="A8 Treasury FIO ZIP-level workbook (.xlsx)")
     ap.add_argument("--crosswalk", type=Path, required=True, help="B1 zip_mha.csv")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
-    ap.add_argument("--config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--config", type=Path, default=config_file("ownership.json"))
     args = ap.parse_args()
 
     try:

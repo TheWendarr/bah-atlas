@@ -307,3 +307,40 @@ repository, and downloads the pinned Natural Earth files, A17) and then `make we
 higher than a phone with a graphics processor would show. The byte budget does not
 depend on the machine.
 
+---
+
+## 10. Roll to a new BAH year
+
+DTMO publishes the next year's rates in mid-December. The pipeline is the same every year;
+four sources and a few config values change. A year must first be registered in
+`YEAR_SOURCES` in `pipeline/fetch/fetch_sources.py` (A1 rates, A6 component breakdown,
+A12 out-of-pocket amounts, A5 HUD SAFMR vintage); 2027 is.
+
+```bash
+# 0. Keep the inputs of the build being replaced (BAH_ARCHIVE set, section 4).
+make archive-check
+
+# 1. Save the three DTMO files from a browser (travel.dod.mil refuses scripts) into
+#    data/raw/ under the names the next command lists for the year:
+#      BAH-ASCII-<year>.zip, dod_bah_rate_components_<year>.pdf, <year>-BAH_OOP_Amounts.pdf
+python pipeline/fetch/fetch_sources.py --year 2027 --list
+
+# 2. Fetch the year's HUD file and this month's Zillow and Freddie Mac files.
+make fetch YEAR=2027 FETCH_ARGS="--force A3 A4 A7 A15 A16"
+make fetch YEAR=2027                       # records A1, A5, A6 and A12
+
+# 3. Roll the configs: cost shares, benchmark window, source titles. Check the diff.
+make set-year YEAR=2027
+git diff config/
+
+# 4. Build and deliver, as in sections 5 and 6; YEAR now comes from the config.
+make clean && make layer2
+make deliver-check && make deliver
+make archive                               # this build's inputs, for exact rebuilds later
+```
+
+`make set-year` stops unless the out-of-pocket PDF's title names the year and every grade
+from E-1 to O-7 appears once. A quarterly update within a year is steps 2 to 4 without
+`YEAR=` (the configured year): the fetch brings newer Zillow months, and `make set-year`
+moves the window to them.
+

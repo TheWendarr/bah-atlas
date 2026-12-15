@@ -68,12 +68,22 @@ class CheckConfigTest(unittest.TestCase):
         cc.check_standards(cfg, cc.pay_grades(), {}, errors)
         self.assertEqual(len(errors), 4, errors)
 
+    def test_benchmark_window_is_checked_when_present(self):
+        for window, ok in (("2025-12:2026-11", True), ("2026-11:2025-12", False), ("2026-1:2026-11", False),
+                           ("2026-00:2026-11", False), (202611, False)):
+            profiles = self.load("profiles.json")
+            profiles["benchmark_window"] = window
+            errors: list[str] = []
+            cc.check_profiles(profiles, cc.pay_grades(), errors)
+            self.assertEqual(not errors, ok, (window, errors))
+
     def test_profile_cost_share_must_match_a14(self):
-        profiles = self.load("profiles.json")
-        profiles["profiles"][1]["cost_share_monthly"] = 150
+        profiles, standards = self.load("profiles.json"), self.load("housing_standards.json")
+        a14 = standards["cost_share_monthly"]["O3"]["with"]          # whatever year config/ is on
+        profiles["profiles"][1]["cost_share_monthly"] = a14 - 1
         errors: list[str] = []
-        cc.check_standards(self.load("housing_standards.json"), cc.pay_grades(), profiles, errors)
-        self.assertEqual(errors, ["profiles.json [o3_dep]: cost_share_monthly 150 != A14 O3 with 151"])
+        cc.check_standards(standards, cc.pay_grades(), profiles, errors)
+        self.assertEqual(errors, [f"profiles.json [o3_dep]: cost_share_monthly {a14 - 1} != A14 O3 with {a14}"])
 
 
 if __name__ == "__main__":

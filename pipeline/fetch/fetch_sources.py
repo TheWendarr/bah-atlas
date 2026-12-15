@@ -89,7 +89,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -121,6 +121,8 @@ class Source:
     expected_sha256: str | None = None
     notes: str = ""
     api_key_env: str | None = None   # env var holding an API key (api sources only)
+    vintage: str | None = None       # A5: the HUD release name the benchmark cites
+    effective: str | None = None     # A5: the date that release took effect, if HUD gives one
 
 
 SOURCES: list[Source] = [
@@ -181,6 +183,8 @@ SOURCES: list[Source] = [
         landing_url="https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html",
         license="U.S. Government work (public domain)",
         min_bytes=100_000,
+        vintage="FY2026 (revised)",
+        effective="21 May 2026",
         notes="Revised FY2026 SAFMRs, effective 2026-05-21, chosen as the current "
               "authoritative vintage. The original (effective 2025-10-01) is "
               "fy2026_safmrs.xlsx in the same folder; record the choice for temporal "
@@ -373,6 +377,68 @@ SOURCES: list[Source] = [
               "into data/processed/basemap.pmtiles. Not a raw-folder download.",
     ),
 ]
+
+# The registry above is the 2026 build's. Four sources change with the BAH year: the DTMO
+# rate release (A1), its rate component breakdown (A6), its out-of-pocket amounts (A12)
+# and the HUD SAFMR vintage that runs over the same months (A5). YEAR_SOURCES holds what
+# differs for each later year; registry(year) applies it. Add a year here, then run
+# `make set-year YEAR=<year>` (tools/set_bah_year.py) to roll the configs over.
+BASE_YEAR = 2026
+DTMO_DOCS = "https://www.travel.dod.mil/Portals/119/Documents/BAH"
+YEAR_SOURCES: dict[int, dict[str, dict]] = {
+    2027: {
+        "A1": dict(
+            name="DTMO BAH ASCII 2027",
+            filename="BAH-ASCII-2027.zip",
+            expected_sha256=None,
+            notes="2027 rates, effective 1 Jan 2027 (released 10 Dec 2026). Save the ASCII "
+                  "zip from the BAH rate files page under this name.",
+        ),
+        "A5": dict(
+            name="HUD Small Area FMRs FY2027",
+            filename="FY27_safmrs.xlsx",
+            url="https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx",
+            vintage="FY2027",
+            effective=None,
+            expected_sha256=None,
+            notes="FY2027 SAFMRs (HUD fiscal year Oct 2026 to Sep 2027), the vintage in force "
+                  "through most of the 2027 BAH year. Utilities-INCLUSIVE, by bedroom count "
+                  "(0-4BR). If HUD posts a revised FY2027 file, switch to it and record why.",
+        ),
+        "A6": dict(
+            name="DoD BAH Rate Component Breakdown 2027",
+            filename="dod_bah_rate_components_2027.pdf",
+            url=f"{DTMO_DOCS}/PDF_BAH-Rate-Component-Breakdown/2027-BAH-Rate-Component-Breakdown.pdf",
+            expected_sha256=None,
+            notes="Address follows the 2026 pattern (unverified: travel.dod.mil refuses scripts); "
+                  "if it moved, save the PDF from the BAH page under this name.",
+        ),
+        "A12": dict(
+            name="DTMO 2027 BAH Out-of-Pocket Amounts (A12 cost_share_monthly)",
+            filename="2027-BAH_OOP_Amounts.pdf",
+            url=f"{DTMO_DOCS}/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
+            expected_sha256=None,
+            notes="Member cost share by pay grade, with and without dependents. "
+                  "`make set-year` reads every cell from this PDF into config/profiles.json "
+                  "and config/housing_standards.json.",
+        ),
+    },
+}
+
+
+def years() -> list[int]:
+    return [BASE_YEAR, *sorted(YEAR_SOURCES)]
+
+
+def registry(year: int = BASE_YEAR) -> list[Source]:
+    """The source registry for one BAH year: SOURCES with that year's A1, A5, A6 and A12."""
+    if year == BASE_YEAR:
+        return list(SOURCES)
+    if year not in YEAR_SOURCES:
+        raise ValueError(f"no sources registered for BAH year {year} (known: {', '.join(map(str, years()))}); "
+                         "add it to YEAR_SOURCES in pipeline/fetch/fetch_sources.py")
+    changes = YEAR_SOURCES[year]
+    return [replace(s, **changes[s.node_id]) if s.node_id in changes else s for s in SOURCES]
 
 
 # --- helpers -----------------------------------------------------------------
@@ -598,9 +664,9 @@ def node_of(node_id: str) -> str:
     return node_id.split(".", 1)[0].upper()
 
 
-def print_registry() -> None:
+def print_registry(sources: list[Source]) -> None:
     print(f"{'NODE':9}  {'ACQ':7}  {'FILE':34}  SOURCE")
-    for s in SOURCES:
+    for s in sources:
         where = s.url or (s.landing_url or "")
         auto = "auto" if (s.acquisition in ("direct", "api") and s.url) else s.acquisition
         print(f"{s.node_id:9}  {auto:7}  {s.filename:34}  {where}")
@@ -614,16 +680,36 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list", action="store_true", help="list the registry and exit")
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--retries", type=int, default=DEFAULT_RETRIES)
+    ap.add_argument("--year", type=int, default=BASE_YEAR,
+                    help=f"BAH year whose sources to use (default {BASE_YEAR}; known: {', '.join(map(str, years()))})")
+    ap.add_argument("--field", nargs=2, metavar=("NODE", "ATTR"),
+                    help="print one registry value for --year and exit (the Makefile reads A5's filename this way)")
     args = ap.parse_args(argv)
 
-    if args.list:
-        print_registry()
+    try:
+        sources = registry(args.year)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+
+    if args.field:
+        node, attr = args.field
+        match = [s for s in sources if s.node_id.upper() == node.upper()]
+        if not match or not hasattr(match[0], attr):
+            print(f"no field {attr!r} on node {node}", file=sys.stderr)
+            return 2
+        value = getattr(match[0], attr)
+        print("" if value is None else value)
         return 0
 
-    selected = SOURCES
+    if args.list:
+        print_registry(sources)
+        return 0
+
+    selected = sources
     if args.nodes:
         want = {n.upper() for n in args.nodes}
-        selected = [s for s in SOURCES if s.node_id.upper() in want or node_of(s.node_id) in want]
+        selected = [s for s in sources if s.node_id.upper() in want or node_of(s.node_id) in want]
         missing = want - {s.node_id.upper() for s in selected} - {node_of(s.node_id) for s in selected}
         if missing:
             print(f"unknown node ids: {', '.join(sorted(missing))}", file=sys.stderr)

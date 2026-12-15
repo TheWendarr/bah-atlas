@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -85,7 +86,8 @@ class QAFixture(th.Fixture):
     def run_qa(self, *extra: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, str(QA), "--year", str(Y), "--handoff", str(self.out),
                                "--out", str(self.data / "processed" / "qa"), "--data", str(self.data),
-                               "--no-verify", "--no-git", *extra], capture_output=True, text=True)
+                               "--no-verify", "--no-git", *extra], capture_output=True, text=True,
+                              env={**os.environ, **th.CONFIG_ENV})
 
     def manifest(self) -> dict:
         return json.loads((self.data / "processed" / "qa" / f"qa_{Y}_manifest.json").read_text())

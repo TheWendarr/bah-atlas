@@ -119,6 +119,23 @@ class TestZillow(Fixture):
         man = json.loads((self.out / "mha_zori_manifest.json").read_text())
         self.assertEqual(man["window_requested"], "2026-01:2026-12")
 
+    def test_a_benchmark_window_in_the_config_wins_over_the_bah_year(self) -> None:
+        # From 2027 the window is the twelve months to Zillow's latest month (`make set-year`).
+        profiles = self.d / "profiles.json"
+        profiles.write_text(json.dumps({"bah_year": 2027, "benchmark_window": "2026-01:2026-02"}), encoding="utf-8")
+        p = run("zillow_to_mha.py", "--series", "zori", "--csv", str(self.zori), "--crosswalk", str(self.crosswalk),
+                "--rate-components", str(self.components), "--out", str(self.out), "--profiles", str(profiles),
+                "--min-months", "1")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        man = json.loads((self.out / "mha_zori_manifest.json").read_text())
+        self.assertEqual((man["window_requested"], man["window_months_used"]),
+                         ("2026-01:2026-02", ["2026-01", "2026-02"]))
+        profiles.write_text(json.dumps({"bah_year": 2027, "benchmark_window": "2026-13:2026-02"}), encoding="utf-8")
+        p = run("zillow_to_mha.py", "--series", "zori", "--csv", str(self.zori), "--crosswalk", str(self.crosswalk),
+                "--rate-components", str(self.components), "--out", str(self.out), "--profiles", str(profiles))
+        self.assertNotEqual(p.returncode, 0)
+        self.assertNotIn("Traceback", p.stderr)
+
     def test_no_window_and_no_bah_year_stops(self) -> None:
         # It used to fall back to the year on the clock, which moves the window once the BAH year is over.
         for name, text in (("missing.json", None), ("no_year.json", "{}"), ("broken.json", "{not json"),

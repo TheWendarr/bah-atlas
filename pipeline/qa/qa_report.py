@@ -71,12 +71,15 @@ import bisect
 import csv
 import gzip
 import json
+import re
 import statistics
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "handoff"))
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 import contract as c  # noqa: E402
@@ -188,7 +191,7 @@ def main() -> None:
     ap.add_argument("--handoff", type=Path, required=True, help="folder holding the delivered files")
     ap.add_argument("--out", type=Path, required=True, help="output folder (data/processed/qa)")
     ap.add_argument("--data", type=Path, default=ROOT / "data")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--trace", nargs=3, metavar="CODE", help="three MHA codes to trace (default: chosen)")
     ap.add_argument("--no-verify", action="store_true", help="skip tools/verify_hashes.py (tests)")
@@ -331,6 +334,8 @@ def main() -> None:
     judge("Every Layer 2 stage manifest present (B6-B19, B24, B28-B30, B33-B35, A14 check)", not absent,
           "all present" if not absent else f"missing: {', '.join(absent)}")
     man = {n: read_json(p) for n, p in stage.items() if p.exists()}
+    fy = re.search(r"FY\d{4}", (man.get("B10") or {}).get("vintage") or "FY2026")
+    safmr_fy = fy.group(0) if fy else "FY2026"
     cov_rows = []
     b6c = (man.get("B6") or {}).get("counts") or {}
     real_zips = ((man.get("B8") or {}).get("crosswalk") or {}).get("real_mha_zips")
@@ -738,7 +743,7 @@ def main() -> None:
          f"and {zip_summary['primary_rent_zip_over_mha']['median_p90']}. BAH is the same in every ZIP of an MHA, so "
          "this is the spread of local cost." if medians else ""), "",
         "## 10. ZORI against SAFMR (rent cross-check)", "",
-        "Cost = the profile's DoD standard from B29 (for E-5 the 2 BR townhouse, i.e. B8); SAFMR = HUD FY2026 at "
+        f"Cost = the profile's DoD standard from B29 (for E-5 the 2 BR townhouse, i.e. B8); SAFMR = HUD {safmr_fy} at "
         "the profile's anchor bedrooms (B10, gross "
         "rent at the 40th percentile, so expected to sit below a median benchmark).", "",
         md_table(["Profile", "Bedrooms", "MHAs", "Median ZORI ÷ SAFMR", "IQR", "Spearman ρ",

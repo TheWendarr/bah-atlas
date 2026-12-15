@@ -87,6 +87,8 @@ import ownership_cost as oc  # noqa: E402
 import zillow_to_mha as zm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 TOOL = "ownership_by_type"
 FACTOR_RANGE = (0.2, 5.0)
 ZHVI_RANGE = zm.SERIES["zhvi"]["range"]
@@ -144,9 +146,9 @@ def main() -> None:
     ap.add_argument("--pmms", type=Path, required=True, help="A7 PMMS_history.csv")
     ap.add_argument("--ownership", type=Path, required=True, help="B11 mha_ownership.csv (identity check)")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--config", type=Path, default=config_file("ownership.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     ap.add_argument("--min-months", type=int, default=3)
     ap.add_argument("--window", help="YYYY-MM:YYYY-MM, as passed to B11 (default: the B9 window)")
     args = ap.parse_args()

@@ -58,6 +58,8 @@ import ownership_cost as oc  # noqa: E402
 import tax_insurance_to_mha as ti  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "handoff"))
 import contract as c  # noqa: E402
 
@@ -90,7 +92,7 @@ def main() -> None:
     ap.add_argument("--fio", type=Path, required=True, help="A8 FIO workbook")
     ap.add_argument("--pmms", type=Path, required=True, help="A7 PMMS_history.csv")
     ap.add_argument("--crosswalk", type=Path, required=True, help="B1 zip_mha.csv")
-    ap.add_argument("--config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--config", type=Path, default=config_file("ownership.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--window", help="YYYY-MM:YYYY-MM, as passed to B11 and B30 (default: the B9 window)")
     ap.add_argument("--out", type=Path, required=True)

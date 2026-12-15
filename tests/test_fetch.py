@@ -134,6 +134,38 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class YearRegistryTest(unittest.TestCase):
+    """registry(year): the four sources that change with the BAH year (A1, A5, A6, A12)."""
+
+    def test_2026_is_the_registry_as_written(self) -> None:
+        self.assertEqual(fs.registry(2026), fs.SOURCES)
+
+    def test_2027_swaps_only_the_yearly_sources(self) -> None:
+        base, later = {s.node_id: s for s in fs.SOURCES}, {s.node_id: s for s in fs.registry(2027)}
+        self.assertEqual(list(base), list(later))
+        changed = sorted(n for n in base if base[n] != later[n])
+        self.assertEqual(changed, ["A1", "A12", "A5", "A6"])
+        self.assertEqual((later["A1"].filename, later["A6"].filename, later["A12"].filename, later["A5"].filename),
+                         ("BAH-ASCII-2027.zip", "dod_bah_rate_components_2027.pdf", "2027-BAH_OOP_Amounts.pdf",
+                          "FY27_safmrs.xlsx"))
+        self.assertTrue(later["A5"].url.endswith(later["A5"].filename))
+        self.assertIsNone(later["A12"].expected_sha256)          # 2026's pin must not carry over
+        self.assertEqual((base["A5"].vintage, later["A5"].vintage), ("FY2026 (revised)", "FY2027"))
+
+    def test_an_unregistered_year_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            fs.registry(2031)
+        self.assertEqual(fs.main(["--year", "2031", "--list"]), 2)
+
+    def test_field_prints_one_value(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(fs.main(["--year", "2027", "--field", "A5", "filename"]), 0)
+        self.assertEqual(out.getvalue().strip(), "FY27_safmrs.xlsx")
+
+
 class MultiFileNodeTest(unittest.TestCase):
     """A15 and A16 (D19) are several files each, keyed A15.sfr, A16.br3, ..."""
 

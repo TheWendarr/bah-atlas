@@ -19,11 +19,14 @@ Stdlib only.
 from __future__ import annotations
 
 import json
+import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STANDARDS = ROOT / "config" / "housing_standards.json"
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
+STANDARDS = config_file("housing_standards.json")
 TYPE_IDS = ("apt1", "apt2", "th2", "th3", "sfh3", "sfh4")
 REFERENCE = "th2"     # the dwelling B8 stands for in rent mode (D19); buy mode prices it per D22
 

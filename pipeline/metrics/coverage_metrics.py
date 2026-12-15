@@ -95,12 +95,15 @@ import bisect
 import csv
 import json
 import math
+import re
 from decimal import ROUND_HALF_UP, Decimal
 import statistics
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 import home_types as ht  # noqa: E402
 import mha_agg as agg  # noqa: E402
@@ -325,8 +328,8 @@ def main() -> None:
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--out", type=Path, required=True, help="output folder")
     ap.add_argument("--mode", choices=["both", "rent", "buy"], default="both")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
-    ap.add_argument("--classification", type=Path, default=ROOT / "config" / "classification.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
+    ap.add_argument("--classification", type=Path, default=config_file("classification.json"))
     args = ap.parse_args()
 
     do_rent, do_buy = args.mode in ("both", "rent"), args.mode in ("both", "buy")
@@ -514,6 +517,11 @@ def main() -> None:
         inputs["B11"] = args.ownership
         inputs["B30"] = args.own_by_type
     nodes = [n for n, on in (("B12", do_rent), ("B13", do_rent), ("B14", do_buy), ("B15", do_buy)) if on]
+    # B10 is one fixed HUD vintage; its manifest names it (FY2026 revised for the 2026 build).
+    b10_man = (manifest_beside(args.safmr, "mha_safmr_manifest.json") or {}) if args.safmr else {}
+    safmr_vintage = b10_man.get("vintage") or "FY2026 (revised)"
+    fy = re.search(r"FY\d{4}", safmr_vintage)
+    safmr_fy = fy.group(0) if fy else safmr_vintage
     manifest = {
         "nodes": nodes,
         "generated_at": agg.now_utc(),
@@ -538,7 +546,8 @@ def main() -> None:
             "rent_crosscheck_cost": "B10 safmr_median at the profile's anchor_bedrooms (gross rent, HUD 40th pct)",
             "buy_cost": "B30 own_total_monthly at the profile's standard (PITI + B29 utilities)",
         },
-        "windows": {**windows, "B10": "HUD FY2026 SAFMR (fixed vintage, no monthly window)"},
+        "windows": {**windows, "B10": f"HUD {safmr_fy} SAFMR (fixed vintage, no monthly window)"},
+        "safmr_vintage": safmr_vintage,
         "mhas": len(mhas),
         "profiles": summaries,
         "warnings": warnings,

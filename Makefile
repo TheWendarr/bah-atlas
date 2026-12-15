@@ -1,6 +1,15 @@
-# BAH Atlas pipeline. Adjust YEAR and the ZCTA file as releases change.
-YEAR ?= 2026
+# BAH Atlas pipeline. The year comes from config/profiles.json; `make set-year YEAR=<year>`
+# rolls the configs to a new BAH year (docs/REPRODUCING.md, section 10).
 PYTHON ?= python3
+# CONFIG_DIR: a folder whose config files replace config/'s of the same name for this run
+# (pipeline/configpath.py), e.g. an earlier year's profiles and housing standards.
+CONFIG_DIR ?=
+ifneq ($(strip $(CONFIG_DIR)),)
+export BAH_CONFIG_DIR := $(abspath $(CONFIG_DIR))
+endif
+ifndef YEAR
+YEAR := $(shell $(PYTHON) pipeline/configpath.py bah_year)
+endif
 BAH_ZIP  ?= data/raw/BAH-ASCII-$(YEAR).zip
 # geopandas reads the zipped shapefile directly. (The note sits on its own line: a comment
 # after a value leaves the spaces before it in the value.)
@@ -21,15 +30,26 @@ ZHVI_ZIP   = data/raw/Zip_zhvi
 A16_ARGS = --zhvi-sfr $(ZHVI_ZIP)_uc_sfr_tier_0.33_0.67_sm_sa_month.csv \
 	--zhvi-condo $(ZHVI_ZIP)_uc_condo_tier_0.33_0.67_sm_sa_month.csv \
 	$(foreach n,1 2 3 4,--zhvi-br$(n) $(ZHVI_ZIP)_bdrmcnt_$(n)_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv)
-SAFMR_XLSX ?= data/raw/fy2026_safmrs_revised.xlsx
+# A5: the HUD SAFMR vintage registered for YEAR (pipeline/fetch/fetch_sources.py).
+A5_FIELD = $(shell $(PYTHON) pipeline/fetch/fetch_sources.py --year $(YEAR) --field A5 $(1))
+ifndef SAFMR_XLSX
+SAFMR_XLSX := data/raw/$(call A5_FIELD,filename)
+endif
+ifndef SAFMR_VINTAGE
+SAFMR_VINTAGE := $(call A5_FIELD,vintage)
+endif
+ifndef SAFMR_EFFECTIVE
+SAFMR_EFFECTIVE := $(call A5_FIELD,effective)
+endif
 PMMS_CSV ?= data/raw/PMMS_history.csv
 ACS_JSON ?= data/raw/acs5_2024_zcta.json
 FIO_XLSX ?= data/raw/Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_of_US_Homeowners_Insurance_Markets_2018-2022.xlsx
-# Benchmark time window; empty = the BAH calendar year from config/profiles.json.
+# Benchmark time window override; empty = config/profiles.json's benchmark_window (set by
+# `make set-year`), or the BAH calendar year when the config has none (the 2026 build).
 WINDOW   ?=
 WINDOW_ARG = $(if $(WINDOW),--window $(WINDOW),)
 
-.PHONY: all fetch check-config ingest geometry non-mha components tiles basemap land-masks handoff standards \
+.PHONY: all fetch set-year check-config ingest geometry non-mha components tiles basemap land-masks handoff standards \
 	benchmarks zori zhvi safmr taxins ownership rent-types own-types zip-tiles zip-rent zip-own metrics weights spatial density regression qa layer2 deliver-check deliver test clean
 
 # The stages run in the order written. Most of that order is in the recipes and their
@@ -40,8 +60,18 @@ WINDOW_ARG = $(if $(WINDOW),--window $(WINDOW),)
 all: check-config geometry non-mha components tiles zip-tiles benchmarks metrics spatial
 
 # Stage 0: pull every auto-pullable Layer 1 source into data/raw (A2-A7).
+# FETCH_ARGS passes node ids and flags, e.g. FETCH_ARGS="--force A3 A4 A7 A15 A16" to
+# replace the Zillow and Freddie Mac files with this month's (archive the old ones first).
 fetch:
-	$(PYTHON) pipeline/fetch/fetch_sources.py
+	$(PYTHON) pipeline/fetch/fetch_sources.py --year $(YEAR) $(FETCH_ARGS)
+
+# Roll config/profiles.json, housing_standards.json and ui_text.json to YEAR: cost shares
+# from the year's out-of-pocket PDF (A12), the benchmark window from the Zillow files (or
+# WINDOW=), the year in the source titles. Run again after a quarterly fetch to move the
+# window. Needs A12 in data/raw and, without WINDOW=, the Zillow files.
+set-year:
+	$(PYTHON) tools/set_bah_year.py --year $(YEAR) $(WINDOW_ARG) $(SET_YEAR_ARGS)
+	$(PYTHON) pipeline/check_config.py
 
 # Validate the authored config nodes A12 (profiles), A13 (classification) and A14 (standards).
 check-config:
@@ -104,7 +134,7 @@ basemap:
 land-masks:
 	$(PYTHON) pipeline/tiles/build_land_masks.py
 
-# A14 evidence: the housing standards table reproduces the 2026 BAH rates (D18).
+# A14 evidence: the housing standards table reproduces the year's BAH rates (D18).
 # Reads B4 (`make ingest`); stops if any cell's share disagrees with the rates.
 standards:
 	$(PYTHON) pipeline/benchmarks/standards_check.py --bah-rates $(INTERIM)/bah_rates.csv --out $(BENCH)
@@ -129,6 +159,7 @@ zhvi:
 # A5 -> B10: 0-4 bedroom SAFMRs at MHA.
 safmr:
 	$(PYTHON) pipeline/benchmarks/safmr_to_mha.py --xlsx $(SAFMR_XLSX) \
+		--vintage "$(SAFMR_VINTAGE)" --effective "$(SAFMR_EFFECTIVE)" \
 		--crosswalk $(INTERIM)/zip_mha.csv --out $(BENCH)
 
 # A9 ACS + A8 FIO -> per-MHA property tax rate and homeowners premium for B11

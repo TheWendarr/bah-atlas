@@ -12,6 +12,7 @@ qa_report.code_unchanged_since, which have tests of their own. Stdlib only.
 from __future__ import annotations
 
 import csv
+import os
 import sys
 import tempfile
 import unittest
@@ -99,7 +100,7 @@ class TestDeliverCopy(tq.QAFixture):
         from unittest import mock
         argv = ["deliver_handoff.py", "--year", str(Y), "--handoff", str(self.out),
                 "--qa", str(self.data / "processed" / "qa"), "--dest", str(self.dest), *extra]
-        with mock.patch.object(sys, "argv", argv), \
+        with mock.patch.object(sys, "argv", argv), mock.patch.dict(os.environ, th.CONFIG_ENV), \
              mock.patch.object(dh, "gate_tracker", return_value=(True, "ok")), \
              mock.patch.object(dh, "gate_writeup", return_value=(True, "ok")), \
              mock.patch.object(dh.qa, "run", return_value=(0, "ok")), \

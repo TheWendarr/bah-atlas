@@ -83,6 +83,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 TOOL = "ownership_cost"
 MIN_WEEKS = 4
 
@@ -241,9 +243,9 @@ def main() -> None:
     ap.add_argument("--tax-insurance", type=Path, required=True,
                     help="mha_tax_insurance.csv (A8 rollup: per-MHA tax rate and premium)")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
-    ap.add_argument("--config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--config", type=Path, default=config_file("ownership.json"))
     ap.add_argument("--window", help="YYYY-MM:YYYY-MM (default: the B9 window)")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     args = ap.parse_args()
 
     cfg = load_config(args.config)

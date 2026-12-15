@@ -123,6 +123,8 @@ import warnings as pywarnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
@@ -391,7 +393,7 @@ def main() -> None:
     ap.add_argument("--crosswalk", type=Path, required=True, help="B1 zip_mha.csv")
     ap.add_argument("--density", type=Path, required=True, help="B24 mha_density.csv")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     ap.add_argument("--growth-years", type=int, default=5)
     ap.add_argument("--sensitivity-growth-years", type=int, default=3,
                     help="rent-growth window for the sensitivity run of the primary profile (0 = none)")

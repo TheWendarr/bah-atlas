@@ -49,6 +49,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mha_agg as agg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 TOOL = "standards_check"
 ANCHORS = {"th2": ("E5", "with"), "th3": ("E6", "with"), "sfh3": ("W3", "with"), "sfh4": ("O5", "with"),
            "apt1": ("E4", "without"), "apt2": ("O1", "without")}
@@ -83,7 +85,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bah-rates", type=Path, required=True, help="B4 bah_rates.csv")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
-    ap.add_argument("--standards", type=Path, default=ROOT / "config" / "housing_standards.json")
+    ap.add_argument("--standards", type=Path, default=config_file("housing_standards.json"))
     args = ap.parse_args()
 
     cfg = json.loads(args.standards.read_text(encoding="utf-8"))

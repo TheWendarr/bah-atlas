@@ -13,6 +13,19 @@ Pipeline stages record the SHA-256 of each config they read:
 
 Keeping prose here means a wording fix touches only this page. `make check-config` enforces the split: it fails on `_about`, `rationale`, `note` or `*_note` fields, and on a missing `_doc` pointer.
 
+## A new BAH year
+
+`make set-year YEAR=<year>` (`tools/set_bah_year.py`) writes every value that changes with the
+year, from the files in `data/raw/`: `bah_year` in A12 and A14, every cost share (read from
+DTMO's out-of-pocket PDF, A12 in the fetch registry) and its citation, `benchmark_window`, and
+the year in A13's source titles. The year's four sources (A1, A5, A6, A12) are registered in
+`YEAR_SOURCES` in `pipeline/fetch/fetch_sources.py`. The steps are in
+[REPRODUCING.md, section 10](REPRODUCING.md#10-roll-to-a-new-bah-year).
+
+`CONFIG_DIR=<folder>` on any `make` command makes each config file that folder holds replace
+`config/`'s file of the same name for that run (`pipeline/configpath.py`). The tests use it to
+keep the 2026 profiles and standards (`tests/fixtures/config_2026/`) after `config/` moves on.
+
 ## Changing a value
 
 1. Edit the value in `config/`, then update the matching section below.
@@ -33,7 +46,8 @@ Each profile selects one BAH cell (pay grade × dependency status from B4) and t
 |---|---|
 | `_doc` | Pointer to this page. |
 | `version` | Schema version of this file. Version 2 (18 Oct 2026) moved the explanations to this page. |
-| `bah_year` | BAH rate year the profiles apply to. |
+| `bah_year` | BAH rate year the profiles apply to. The Makefile's default `YEAR`. |
+| `benchmark_window` | Optional, `YYYY-MM:YYYY-MM`: the months every Zillow benchmark (B8, B9, B29, B30, B33, B34) averages. Absent in the 2026 build, which used the BAH calendar year. From 2027 (decision of 14 Dec 2026) it is the twelve months ending at the latest month every Zillow file contains, written by `make set-year`, so a rebuild after Zillow publishes another month still describes the same months. `make ... WINDOW=` overrides it for one run. |
 | `coverage_target` | 0.95. **A reference value for the sensitivity check only**; it is not the test target (see below). Must equal A13's `coverage_target`. |
 | `default_profile` | Profile shown first on the map and used for the primary spatial test. |
 | `profiles[].id`, `label` | Stable key and display name. |

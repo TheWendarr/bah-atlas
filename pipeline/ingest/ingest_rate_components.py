@@ -36,7 +36,8 @@ Validation (loud)
     source (2026: MS168) is merged and recorded as a warning, while a repeated
     code with different values stops the run
   * rent_pct + utilities_pct is within 100 +/- 1 (the source rounds to 1%)
-  * row count equals --expect (default 299, the 2026 MHA count)
+  * row count equals --expect (default: the real MHAs in --mha-names, the year's
+    own B3; 299 without it, the 2026 count)
   * with --mha-names (B3), every parsed code must be a real MHA in that list,
     and every real MHA must appear in the PDF
 
@@ -149,7 +150,8 @@ def main() -> None:
     src.add_argument("--text", type=Path, help="pre-extracted text of the PDF")
     ap.add_argument("--out", type=Path, required=True, help="output folder")
     ap.add_argument("--year", type=int, default=None, help="BAH year (default: detected from filename)")
-    ap.add_argument("--expect", type=int, default=299, help="expected MHA rows (default 299)")
+    ap.add_argument("--expect", type=int, default=None,
+                    help="expected MHA rows (default: the real MHAs in --mha-names, else 299)")
     ap.add_argument("--mha-names", type=Path, help="B3 mha_names.csv to cross-check codes")
     args = ap.parse_args()
 
@@ -185,11 +187,12 @@ def main() -> None:
         r["rent_share"] = round(r["rent_pct"] / total, 4)
         r["utilities_share"] = round(1 - r["rent_share"], 4)
 
-    if len(rows) != args.expect:
-        problems.append(f"parsed {len(rows)} MHA rows; expected {args.expect}")
+    real = load_real_mhas(args.mha_names) if args.mha_names else None
+    expect = args.expect if args.expect is not None else (len(real) if real is not None else 299)
+    if len(rows) != expect:
+        problems.append(f"parsed {len(rows)} MHA rows; expected {expect}")
 
     if args.mha_names:
-        real = load_real_mhas(args.mha_names)
         parsed = {r["mha"] for r in rows}
         extra, missing = sorted(parsed - real), sorted(real - parsed)
         if extra:

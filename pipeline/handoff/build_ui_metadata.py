@@ -34,6 +34,8 @@ import contract as c
 
 TOOL = "build_ui_metadata"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 import home_types as ht  # noqa: E402
 METRIC_KEYS = ("label", "short_label", "role", "modes", "format", "neutral", "breaks", "colors", "class_labels",
@@ -51,9 +53,9 @@ def main() -> None:
     ap.add_argument("--spatial-manifest", type=Path, required=True, help="B17-B18 manifest (H1 finding)")
     ap.add_argument("--regression-manifest", type=Path, required=True, help="B19 manifest (H2 finding)")
     ap.add_argument("--build-manifest", type=Path, required=True, help="B22, whose hash is the build_id")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
-    ap.add_argument("--classification", type=Path, default=ROOT / "config" / "classification.json")
-    ap.add_argument("--ui-text", type=Path, default=ROOT / "config" / "ui_text.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
+    ap.add_argument("--classification", type=Path, default=config_file("classification.json"))
+    ap.add_argument("--ui-text", type=Path, default=config_file("ui_text.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -174,7 +176,8 @@ def main() -> None:
             "rent_zillow_zori": span(b8),
             "home_value_zillow_zhvi": span(win.get("B9") or []),
             "mortgage_rate_pmms": (win.get("B11_rate") or "").replace(":", " to ") or None,
-            "rent_crosscheck_hud_safmr": "FY2026 (revised)" if "2026" in str(win.get("B10", "")) else win.get("B10"),
+            "rent_crosscheck_hud_safmr": cov.get("safmr_vintage")
+            or ("FY2026 (revised)" if "2026" in str(win.get("B10", "")) else win.get("B10")),
             "property_tax_acs": tax.get("property_tax", {}).get("acs_period"),
             "insurance_fio": str(tax.get("insurance", {}).get("data_year")),
         },

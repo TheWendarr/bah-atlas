@@ -23,12 +23,15 @@ import argparse
 import json
 import platform
 import subprocess
+import sys
 from pathlib import Path
 
 import contract as c
 
 TOOL = "build_manifest"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_files  # noqa: E402
 
 
 def stage_paths(data: Path, year: int) -> list[tuple[str, Path]]:
@@ -73,7 +76,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--data", type=Path, default=ROOT / "data")
-    ap.add_argument("--config-dir", type=Path, default=ROOT / "config")
+    ap.add_argument("--config-dir", type=Path, default=None,
+                    help="default: config/ with BAH_CONFIG_DIR's files over it (pipeline/configpath.py)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -96,7 +100,8 @@ def main() -> None:
     fetch = manifests["A1-A9 A12 A15 A16"]
     raw_inputs = {node: {k: rec.get(k) for k in ("filename", "sha256", "bytes", "source_url", "retrieved_at")}
                   for node, rec in sorted(fetch.items()) if isinstance(rec, dict) and rec.get("sha256")}
-    configs = {p.name: c.sha256(p) for p in sorted(args.config_dir.glob("*.json"))}
+    paths = sorted(args.config_dir.glob("*.json")) if args.config_dir else config_files()
+    configs = {p.name: c.sha256(p) for p in paths}
 
     cov, tax = manifests["B12-B15"], manifests["A8"]
     b7, b35 = manifests["B7"], manifests["B35"]

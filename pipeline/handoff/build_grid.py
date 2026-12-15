@@ -41,6 +41,8 @@ from build_payload import INSURANCE_CAVEAT_YEAR, buy_caveats
 
 TOOL = "build_grid"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 import home_types as ht  # noqa: E402
 
@@ -55,7 +57,7 @@ def main() -> None:
     ap.add_argument("--ownership", type=Path, required=True, help="B11 mha_ownership.csv (tax/insurance flags)")
     ap.add_argument("--build-manifest", type=Path, required=True, help="B22, whose hash is the build_id")
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
-    ap.add_argument("--ownership-config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--ownership-config", type=Path, default=config_file("ownership.json"))
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 

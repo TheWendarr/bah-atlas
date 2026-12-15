@@ -23,6 +23,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HANDOFF = ROOT / "pipeline" / "handoff"
 YEAR = 2026
+# The worked numbers below are 2026's, so the builders read the 2026 profiles and housing
+# standards from a fixture folder, whatever year config/ has been rolled to (pipeline/configpath.py).
+CONFIG_ENV = {"BAH_CONFIG_DIR": str(ROOT / "tests" / "fixtures" / "config_2026")}
 RENT_FIELDS = ["profile", "mha", "pay_grade", "has_dependents", "bah_monthly", "cost_share_monthly",
                "cost_monthly", "coverage_ratio", "design_coverage", "adequacy_ratio", "adequacy_gap",
                "surplus_usd", "design_gap_usd", "flat95_gap", "zori_zip_coverage", "safmr_bedrooms",
@@ -262,7 +266,8 @@ class Fixture(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_py(self, script: str, *args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, str(HANDOFF / script), *args], capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(HANDOFF / script), *args], capture_output=True, text=True,
+                              env={**os.environ, **CONFIG_ENV})
 
     def build(self, ui_text: Path | None = None) -> None:
         d, y, o = self.data, str(YEAR), self.out

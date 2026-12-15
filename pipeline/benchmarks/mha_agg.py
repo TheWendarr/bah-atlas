@@ -78,14 +78,25 @@ def parse_window(spec: str) -> tuple[str, str]:
 
 
 def default_window(profiles_path: Path) -> str:
-    """The calendar year of the BAH release in config/profiles.json (A12).
+    """The benchmark window in config/profiles.json (A12).
 
-    Raises ValueError when the file cannot give that year. It used to fall back to the
+    `benchmark_window` when the config sets one (from 2027: the twelve months up to the
+    latest month in the Zillow files, written by `make set-year`), else the calendar year
+    of the BAH release (`bah_year`, the 2026 build's rule).
+
+    Raises ValueError when the file cannot give either. It used to fall back to the
     year on the clock, so a missing or broken config moved the benchmark window to the
     current year without a word once the BAH year had passed.
     """
     try:
-        year = json.loads(profiles_path.read_text(encoding="utf-8"))["bah_year"]
+        cfg = json.loads(profiles_path.read_text(encoding="utf-8"))
+        if isinstance(cfg, dict) and cfg.get("benchmark_window") is not None:
+            window = cfg["benchmark_window"]
+            if not isinstance(window, str):
+                raise ValueError(f"benchmark_window in {profiles_path} is {window!r}, not YYYY-MM:YYYY-MM")
+            parse_window(window)
+            return window
+        year = cfg["bah_year"]
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
         raise ValueError(f"no bah_year in {profiles_path} ({type(e).__name__}: {e}); pass --window "
                          "YYYY-MM:YYYY-MM or fix the config (make check-config)") from None

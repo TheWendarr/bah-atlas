@@ -33,6 +33,8 @@ import contract as c
 
 TOOL = "validate_handoff"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
 import home_types as ht  # noqa: E402
 
@@ -358,7 +360,7 @@ def main() -> None:
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--handoff", type=Path, required=True, help="folder holding the delivered files")
     ap.add_argument("--data", type=Path, default=ROOT / "data")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--no-sums", action="store_true", help="skip check 8 (before SHA256SUMS is written)")
     args = ap.parse_args()

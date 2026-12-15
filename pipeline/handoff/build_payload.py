@@ -28,12 +28,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import contract as c
 
 TOOL = "build_payload"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from configpath import config_file  # noqa: E402
 INSURANCE_CAVEAT_YEAR = 2022   # the year in the caveat id insurance_2022_dollars
 
 
@@ -74,8 +77,8 @@ def main() -> None:
     ap.add_argument("--ownership", type=Path, required=True, help="B11 mha_ownership.csv (tax/insurance flags)")
     ap.add_argument("--spatial-manifest", type=Path, required=True, help="B17/B18 manifest (cluster scope)")
     ap.add_argument("--build-manifest", type=Path, required=True, help="B22, whose hash is the build_id")
-    ap.add_argument("--profiles", type=Path, default=ROOT / "config" / "profiles.json")
-    ap.add_argument("--ownership-config", type=Path, default=ROOT / "config" / "ownership.json")
+    ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
+    ap.add_argument("--ownership-config", type=Path, default=config_file("ownership.json"))
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
