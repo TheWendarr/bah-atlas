@@ -1,4 +1,4 @@
-// C21: the About page in a real browser. Run after `node build.mjs --dev`, or set SITE_URL
+// C21: the Methodology page (the old About page's method and results) in a real browser. Run after `node build.mjs --dev`, or set SITE_URL
 // to test the deployed site.
 
 import assert from "node:assert/strict";
@@ -44,7 +44,7 @@ async function about(context = {}, route = null) {
     errors.push(message.text());
   });
   if (route) await page.route(route.pattern, route.handler);
-  await page.goto(`${origin}/about.html`);
+  await page.goto(`${origin}/methodology.html`);
   await page.waitForFunction(() => document.documentElement.dataset.state, null, { timeout: 30_000 });
   return { page, errors };
 }
@@ -161,14 +161,17 @@ test("if B21 cannot be loaded the page says so and shows no results tables", asy
   await page.close();
 });
 
-test("the map's footer links to the About page (C21)", async () => {
+test("the header links reach About and Methodology and lead back to the map (C21)", async () => {
   const page = await browser.newPage();
   await page.goto(origin);
   await page.waitForFunction(() => document.documentElement.dataset.state === "ready", null, { timeout: 60_000 });
-  await page.getByRole("link", { name: "About this map" }).click();
+  const nav = page.getByRole("navigation", { name: "Site", exact: true });
+  await nav.getByRole("link", { name: "Methodology" }).click();
   await page.waitForFunction(() => document.documentElement.dataset.state === "ready", null, { timeout: 30_000 });
-  assert.match(page.url(), /about(\.html)?$/);
-  await page.getByRole("link", { name: "Back to the map" }).click();
+  assert.match(page.url(), /methodology(\.html)?$/);
+  await nav.getByRole("link", { name: "About" }).click();
+  await page.waitForURL(/about(\.html)?$/);
+  await nav.getByRole("link", { name: "Map" }).click();
   await page.waitForURL((url) => !/about/.test(url.pathname));
   await page.close();
 });

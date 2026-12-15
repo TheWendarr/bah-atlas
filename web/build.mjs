@@ -156,7 +156,14 @@ const SITE = {
 
 const result = await build({
   absWorkingDir: WEB,
-  entryPoints: { app: "src/main.js", about: "src/about.js" },
+  entryPoints: {
+    app: "src/main.js",
+    about: "src/about.js",
+    historical: "src/historical.js",
+    methodology: "src/methodology.js",
+    sources: "src/sources-page.js",
+    contact: "src/contact.js",
+  },
   bundle: true,
   format: "esm",
   target: "es2022",
@@ -169,16 +176,41 @@ const result = await build({
 });
 
 const outputs = Object.keys(result.metafile.outputs);
-// Each page gets the script built from its entry point and that script's stylesheet.
-function page(name, entry) {
+
+// The site's pages, in menu order. Every page's header and phone menu are written from
+// this list, so a page added here appears in the navigation everywhere at once.
+const PAGES = [
+  { file: "index.html", href: "./", label: "Map", entry: "src/main.js", hint: `${year} rates` },
+  { file: "historical.html", href: "historical.html", label: "Historical", entry: "src/historical.js", hint: "Compare years" },
+  { file: "about.html", href: "about.html", label: "About", entry: "src/about.js" },
+  { file: "methodology.html", href: "methodology.html", label: "Methodology", entry: "src/methodology.js" },
+  { file: "sources.html", href: "sources.html", label: "Sources", entry: "src/sources-page.js" },
+  { file: "contact.html", href: "contact.html", label: "Contact", entry: "src/contact.js" },
+];
+
+const current = (page, here) => (page.file === here ? ' aria-current="page"' : "");
+const navLinks = (here) =>
+  PAGES.map((page) => `<a href="${page.href}"${current(page, here)}>${page.label}</a>`).join("\n    ");
+const menuLinks = (here) =>
+  PAGES.map(
+    (page) =>
+      `<a href="${page.href}"${current(page, here)}><span>${page.label}</span>${page.hint ? `<span class="menu-hint">${page.hint}</span>` : ""}</a>`,
+  ).join("\n    ");
+
+// Each page gets the script built from its entry point and that script's stylesheet, the
+// site navigation with its own page marked, and the BAH year of the delivered build.
+function page({ file, entry }) {
   const [js, meta] = Object.entries(result.metafile.outputs).find(([, out]) => out.entryPoint === entry);
-  const html = readFileSync(join(WEB, name), "utf8")
+  const html = readFileSync(join(WEB, file), "utf8")
     .replace("{{CSS}}", `assets/${basename(meta.cssBundle)}`)
-    .replace("{{JS}}", `assets/${basename(js)}`);
-  writeFileSync(join(DIST, name), html);
+    .replace("{{JS}}", `assets/${basename(js)}`)
+    .replace("{{NAV}}", navLinks(file))
+    .replace("{{MENU}}", menuLinks(file))
+    .replaceAll("{{YEAR}}", String(year));
+  if (/\{\{[A-Z]+\}\}/.test(html)) die(`${file} has a placeholder the build does not fill`);
+  writeFileSync(join(DIST, file), html);
 }
-page("index.html", "src/main.js");
-page("about.html", "src/about.js");
+for (const entry of PAGES) page(entry);
 writeFileSync(join(DIST, "_headers"), headersFile());
 
 const size = (file) => `${(statSync(join(WEB, file)).size / 1024).toFixed(0)} KB`;

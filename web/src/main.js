@@ -17,6 +17,7 @@ import {
   addZipLayers,
   applyClasses,
   applyZipClasses,
+  BASEMAP_ATTRIBUTION,
   basemapStyle,
   createMap,
   jumpTo,
@@ -30,9 +31,41 @@ import {
 import { renderDetail } from "./panel.js";
 import { computeView } from "./render.js";
 import { areaAttribution, renderFooterBuild, renderSources } from "./sources.js";
+import { initSite } from "./site.js";
 import { MAX_COMPARE, createStore, initialState, isZip } from "./state.js";
 
 const SITE = __SITE__;
+const site = initSite();
+
+// Interface wording that describes no data (D29).
+const NOTICE_TEXT = { more: "What's this?", less: "Show less" };
+const COPY_TEXT = { copied: "Link copied", failed: "Copy the address from the browser bar" };
+
+// C25: the notice's first sentence names the standard. On a phone the rest opens from a
+// button; on a wider screen the whole notice shows and the button is hidden.
+function renderNotice(el, text) {
+  const cut = text.indexOf(". ");
+  const lead = cut < 0 ? text : text.slice(0, cut + 1);
+  const rest = cut < 0 ? "" : text.slice(cut + 2);
+  const expanded = el.classList.contains("expanded");
+  const leadSpan = document.createElement("span");
+  leadSpan.textContent = lead;
+  const parts = [leadSpan];
+  if (rest) {
+    const restSpan = document.createElement("span");
+    restSpan.className = "notice-rest";
+    restSpan.id = "notice-rest";
+    restSpan.textContent = ` ${rest}`;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "notice-more";
+    more.setAttribute("aria-controls", "notice-rest");
+    more.setAttribute("aria-expanded", String(expanded));
+    more.textContent = expanded ? NOTICE_TEXT.less : NOTICE_TEXT.more;
+    parts.push(restSpan, more);
+  }
+  el.replaceChildren(...parts);
+}
 
 // C27: interface wording for the ZIP view that describes no data (D29).
 const ZIP_TEXT = {
@@ -46,7 +79,7 @@ const ZIP_TEXT = {
 // builds (ICD 9, must 6), and anything else that stops the map, such as a file that did
 // not load or a browser without WebGL.
 function showError(detail, cause = "load") {
-  for (const id of ["map", "map-problem", "jump", "controls", "notice", "legend", "panel", "search"]) {
+  for (const id of ["map", "map-problem", "jump", "controls", "notice", "map-card", "panel", "search"]) {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
   }
@@ -100,7 +133,17 @@ async function start() {
   const updateControls = createControls(controlsRoot, ui, store);
   controlsRoot.hidden = false;
   noticeEl.hidden = false;
-  legendEl.hidden = false;
+  document.getElementById("map-card").hidden = false;
+  // C20: the credits sit in the map card, in place of MapLibre's attribution box. Both
+  // strings are this site's own (map.js, sources.js), with every B21 value escaped.
+  document.getElementById("credits").innerHTML = `${BASEMAP_ATTRIBUTION} · ${areaAttribution(ui)}`;
+  noticeEl.addEventListener("click", (event) => {
+    const more = event.target.closest(".notice-more");
+    if (!more) return;
+    const open = noticeEl.classList.toggle("expanded");
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? NOTICE_TEXT.less : NOTICE_TEXT.more;
+  });
 
   let classes = new Map();
   let zipClasses = new Map();
@@ -183,7 +226,7 @@ async function start() {
     setLayers(map, { geography: view.zipClasses ? "zip" : "mha" });
     updateZipHint();
     updateControls(state, view.standardView);
-    noticeEl.textContent = view.notice;
+    renderNotice(noticeEl, view.notice);
     noticeEl.classList.toggle("off-standard", !view.standardView);
     renderLegend(legendEl, ui, view.scale);
     // One panel holds the selected area's detail (C11) above the comparison (C12), so an
@@ -237,6 +280,13 @@ async function start() {
     },
   });
   searchEl.hidden = false;
+  // On a phone the search opens from the header's search button.
+  const searchToggle = document.getElementById("search-toggle");
+  searchToggle.addEventListener("click", () => {
+    const open = searchEl.closest("header").classList.toggle("search-open");
+    searchToggle.setAttribute("aria-expanded", String(open));
+    if (open) searchEl.querySelector("input")?.focus();
+  });
 
   onAreaClick(map, (code, point) => {
     store.set({ selected: code });
@@ -257,8 +307,8 @@ async function start() {
     else if (action === "clear-compare") store.set({ compare: [] });
   });
   document.addEventListener("keydown", (event) => {
-    // The open sources dialog handles its own Escape.
-    if (document.getElementById("sources").open) return;
+    // The open sources dialog and the phone menu handle their own Escape.
+    if (document.getElementById("sources").open || site.isOpen()) return;
     if (event.key === "Escape" && store.get().selected !== null) store.set({ selected: null });
   });
 
@@ -274,14 +324,31 @@ async function start() {
   exportButton.dataset.action = "export-csv";
   exportButton.textContent = EXPORT_LABEL;
   footerBuild.querySelector(".footer-about").after(exportButton);
+  async function exportCsv() {
+    // The ZIP view's file needs B36, which may not have loaded at a national zoom.
+    if (store.get().geography === "zip") await ensureZipGrid();
+    // Without B36 (it did not load) the file holds the areas, and is named for them.
+    const state = files.zipgrid ? store.get() : { ...store.get(), geography: "mha" };
+    download(toCsv(files, state), fileName(ui, state));
+  }
   footerBuild.addEventListener("click", async (event) => {
     if (event.target.closest("[data-action=open-sources]")) sourcesDialog.showModal();
-    if (event.target.closest("[data-action=export-csv]")) {
-      // The ZIP view's file needs B36, which may not have loaded at a national zoom.
-      if (store.get().geography === "zip") await ensureZipGrid();
-      // Without B36 (it did not load) the file holds the areas, and is named for them.
-      const state = files.zipgrid ? store.get() : { ...store.get(), geography: "mha" };
-      download(toCsv(files, state), fileName(ui, state));
+    if (event.target.closest("[data-action=export-csv]")) await exportCsv();
+  });
+  // The phone menu's actions for the current view.
+  document.getElementById("site-menu").addEventListener("click", async (event) => {
+    if (event.target.closest("[data-action=export-csv]")) await exportCsv();
+    const copy = event.target.closest("[data-action=copy-link]");
+    if (copy) {
+      const label = copy.querySelector("[data-copy-label]");
+      const before = label.textContent;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        label.textContent = COPY_TEXT.copied;
+      } catch {
+        label.textContent = COPY_TEXT.failed;
+      }
+      setTimeout(() => (label.textContent = before), 2500);
     }
   });
   sourcesDialog.addEventListener("click", (event) => {
@@ -323,7 +390,7 @@ async function start() {
     renderedAreas: () => map.queryRenderedFeatures({ layers: ["area-fill"] }).length,
     layerOrder: () => map.getLayersOrder(),
     basemapFeatures: (sourceLayer) => map.querySourceFeatures("basemap", { sourceLayer }).length,
-    attribution: () => document.querySelector(".maplibregl-ctrl-attrib-inner")?.textContent ?? "",
+    attribution: () => document.getElementById("credits").textContent,
   };
 }
 

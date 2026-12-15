@@ -13,6 +13,10 @@ const sources = [
   ...readdirSync(new URL("src/", WEB)).map((name) => `src/${name}`),
   "index.html",
   "about.html",
+  "historical.html",
+  "methodology.html",
+  "sources.html",
+  "contact.html",
 ].map((path) => ({ path, text: readFileSync(new URL(path, WEB), "utf8") }));
 
 // Every string in B21 a reader sees, gathered from the fields that hold them. Short strings
@@ -63,11 +67,17 @@ function breakPairs() {
   return pairs;
 }
 
+// A B21 address counts only as the whole address: a link to a deeper page on the same site
+// (DoD's rate lookup under the BAH page) is the page's own link, not B21 text.
+const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const holds = (text, value) =>
+  /^https?:\/\//.test(value) ? new RegExp(`${escape(value)}(?![\\w%-])`).test(text) : text.includes(value);
+
 test("no B21 text is written into web/src or the pages (X7)", () => {
   const list = texts();
   assert.ok(list.length > 50, `only ${list.length} texts gathered`);
   for (const { path, text } of sources) {
-    for (const value of list) assert.ok(!text.includes(value), `${path} holds B21 text: ${value.slice(0, 60)}`);
+    for (const value of list) assert.ok(!holds(text, value), `${path} holds B21 text: ${value.slice(0, 60)}`);
   }
 });
 

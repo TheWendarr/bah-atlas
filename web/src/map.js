@@ -23,7 +23,7 @@ const MIN_ZOOM = 2;
 
 // The PMTiles protocol passes no attribution from the archive, so the credit OpenStreetMap's
 // licence requires is set on the source here, where it cannot drop out with a new extract.
-const BASEMAP_ATTRIBUTION =
+export const BASEMAP_ATTRIBUTION =
   '<a href="https://protomaps.com">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 // C4: public/basemap/style.json holds relative addresses, and the tile address changes
@@ -106,6 +106,9 @@ export async function createMap({
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,
     fitBoundsOptions: { padding: 16 },
+    // C20: the credits are drawn in the map card (main.js), where they cannot cover the
+    // legend on a phone.
+    attributionControl: false,
   });
   await new Promise((resolve) => map.once("load", resolve));
 

@@ -1,11 +1,11 @@
-// C21: every number about.html quotes by hand from an evidence file must equal that file.
+// C21: every number methodology.html quotes by hand from an evidence file must equal that file.
 // A new delivery that changes one fails here until the page is updated.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const PAGE = readFileSync(new URL("../about.html", import.meta.url), "utf8");
+const PAGE = readFileSync(new URL("../methodology.html", import.meta.url), "utf8");
 const QA = readFileSync(new URL("../../delivery/2026/qa_2026.md", import.meta.url), "utf8");
 
 // The body of one numbered section of the QA report.
@@ -50,13 +50,13 @@ const EVIDENCE = { ...crossCheck(), ...sampleSelection() };
 // Every data-evidence="qa_2026.md#key" element and the text it holds.
 const quoted = [...PAGE.matchAll(/data-evidence="qa_2026\.md#([^"]+)">([^<]*)</g)].map(([, key, text]) => ({ key, text }));
 
-test("about.html quotes numbers from the QA report", () => {
+test("methodology.html quotes numbers from the QA report", () => {
   assert.ok(quoted.length >= 15, `found ${quoted.length}`);
 });
 
-test("every number about.html quotes equals the QA report (C21)", () => {
+test("every number methodology.html quotes equals the QA report (C21)", () => {
   for (const { key, text } of quoted) {
-    assert.ok(key in EVIDENCE, `about.html quotes ${key}, which this test does not read from qa_2026.md`);
+    assert.ok(key in EVIDENCE, `methodology.html quotes ${key}, which this test does not read from qa_2026.md`);
     assert.equal(text.trim(), EVIDENCE[key], key);
   }
 });

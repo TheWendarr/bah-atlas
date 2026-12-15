@@ -208,6 +208,9 @@ test("the CSV download holds the current view, equal to the export of gridView (
 
 test("search and the legend fit a phone with no sideways scroll (C15, X10)", async () => {
   const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio", { viewport: { width: 360, height: 640 } });
+  // On a phone the search opens from the header's search button.
+  assert.equal(await page.isVisible("#zip"), false);
+  await page.getByRole("button", { name: "Find a ZIP code" }).click();
   assert.equal(await page.isVisible("#zip"), true);
   // On a phone the metric legend shows its short title over the ramp.
   assert.equal(await page.isVisible(".legend-title-short"), true);

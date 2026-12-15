@@ -418,7 +418,8 @@ test("pinning keeps keyboard focus on the pin button (C12, X10)", async () => {
 test("the map credits OpenStreetMap, Protomaps, Zillow and Freddie Mac on a laptop and a phone (C20)", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 360, height: 640 }]) {
     const { page } = await open({ viewport });
-    const credit = page.locator(".maplibregl-ctrl-attrib-inner");
+    // The credits sit in the map card, with the legend (C20, D41).
+    const credit = page.locator("#credits");
     assert.equal(await credit.isVisible(), true, `${viewport.width} px`);
     const text = await credit.textContent();
     for (const name of ["OpenStreetMap", "Protomaps", "Zillow Group", "Freddie Mac"]) assert.ok(text.includes(name), `${viewport.width} px: ${name}`);

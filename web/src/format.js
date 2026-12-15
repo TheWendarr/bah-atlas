@@ -29,3 +29,13 @@ export function percent(value) {
 export function formatMetric(value, format) {
   return format === "usd" ? signedUsd(value) : percent(value);
 }
+
+// A B21 data window ("2025-11 to 2026-10") in words ("November 2025 to October 2026").
+// Anything else, such as a fiscal year or a single year, is returned as it is.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function formatWindow(text) {
+  return String(text).replace(/(\d{4})-(\d{2})(?!\d)/g, (whole, year, month) => {
+    const name = MONTHS[Number(month) - 1];
+    return name ? `${name} ${year}` : whole;
+  });
+}
