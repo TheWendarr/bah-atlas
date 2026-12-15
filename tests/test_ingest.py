@@ -33,13 +33,15 @@ def rate_line(code: str, grades: int = GRADES, start: int = 1000) -> str:
     return ",".join([code, *[str(start + 10 * i) for i in range(grades)]])
 
 
-def release(path: Path, with_deps: str, without: str, yy: str = "26", rates_yy: str | None = None) -> Path:
-    """A minimal BAH-ASCII zip: two MHAs, one County Cost Group and the territory bucket."""
+def release(path: Path, with_deps: str, without: str, yy: str = "26", rates_yy: str | None = None,
+            rates_sep: str = "") -> Path:
+    """A minimal BAH-ASCII zip: two MHAs, one County Cost Group and the territory bucket.
+    rates_sep="_" names the rate members as the 2027 release does (bahw_27.txt)."""
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr(f"sorted_zipmha{yy}.txt", "00501 AA001\r\n00502 AA001\r\n10001 AA002\r\n30001 ZZ001\r\n00901 XX001\r\n")
         zf.writestr(f"mhanames{yy}.txt", "AA001;ALPHA, NY\r\nAA002;BETA, NY\r\nZZ001;COUNTY COST GROUP 001\r\nXX001;UNKNOWN, NA\r\n")
-        zf.writestr(f"bahw{rates_yy or yy}.txt", with_deps)
-        zf.writestr(f"bahwo{rates_yy or yy}.txt", without)
+        zf.writestr(f"bahw{rates_sep}{rates_yy or yy}.txt", with_deps)
+        zf.writestr(f"bahwo{rates_sep}{rates_yy or yy}.txt", without)
         zf.writestr(f"bahw{yy} - old.txt", "superseded")       # never read
     return path
 
@@ -102,6 +104,19 @@ class ReleaseTest(unittest.TestCase):
         e5 = [r for r in rows if (r["mha"], r["pay_grade"], r["has_dependents"]) == ("AA002", "E5", "True")]
         self.assertEqual([r["monthly_rate"] for r in e5], ["2040"])
         self.assertEqual(set(m["output_sha256"]), {"zip_mha.csv", "zip_mha_geo.csv", "mha_names.csv", "bah_rates.csv"})
+
+    def test_the_2027_member_names_are_read(self) -> None:
+        # The 2027 release names the rate files bahw_27.txt and bahwo_27.txt, beside .dat
+        # copies; the .dat members are still ignored.
+        path = release(self.dir / "BAH-ASCII-2027.zip", self.rates, self.rates, yy="27", rates_sep="_")
+        with zipfile.ZipFile(path, "a") as zf:
+            zf.writestr("bahw_27.dat", "not read")
+            zf.writestr("bahwo_27.dat", "not read")
+        p = self.ingest(path)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        m = json.loads((self.dir / "out" / "manifest.json").read_text())
+        self.assertEqual(m["source_year"], 2027)
+        self.assertEqual(m["counts"]["rate_rows"], 2 * 3 * GRADES)
 
     def test_a_release_with_a_grade_added_writes_nothing(self) -> None:
         wide = "".join(rate_line(c, GRADES + 1) + "\r\n" for c in ("AA001", "AA002", "ZZ001"))

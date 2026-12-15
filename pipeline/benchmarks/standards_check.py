@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-standards_check.py  (A14 evidence: the housing standards table against the 2026 BAH rates)
+standards_check.py  (A14 evidence: the housing standards table against the year's BAH rates)
 
 DoD sets BAH for a pay grade as the local cost of the grade's housing standard
 minus the grade's member cost share. Six grade-and-dependency cells are anchors
@@ -89,6 +89,7 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = json.loads(args.standards.read_text(encoding="utf-8"))
+    year = cfg["bah_year"]
     shares = cfg["cost_share_monthly"]
     rates = load_rates(args.bah_rates)
     mhas = sorted({m for m, _, _ in rates if agg.MHA_CODE.match(m) and not m.startswith(("ZZ", "XX"))})
@@ -134,14 +135,14 @@ def main() -> None:
                 diff = entry["implied_share_median"] - cell["share"]
                 entry["difference"] = round(diff, 4)
                 if abs(diff) > tol:
-                    problems.append(f"{g} {d}: A14 share {cell['share']} but the 2026 rates imply "
+                    problems.append(f"{g} {d}: A14 share {cell['share']} but the {year} rates imply "
                                     f"{entry['implied_share_median']} (tolerance {tol})")
             cells.append(entry)
 
     noted = [e for e in cells if e.get("difference") is not None and abs(e["difference"]) >= 0.02]
     manifest = {
         "node": "A14",
-        "check": "housing standards table reproduces the 2026 BAH rates",
+        "check": f"housing standards table reproduces the {year} BAH rates",
         "generated_at": agg.now_utc(),
         "inputs": {"B4": args.bah_rates.name, "A14": args.standards.name},
         "input_sha256": {"B4": agg.sha256(args.bah_rates), "A14": agg.sha256(args.standards)},
@@ -162,7 +163,7 @@ def main() -> None:
     }
     agg.write_manifest(args.out / "standards_check_manifest.json", manifest)
 
-    print(f"A14 standards check: {len(cells)} cells x {len(mhas)} MHAs against the 2026 rates")
+    print(f"A14 standards check: {len(cells)} cells x {len(mhas)} MHAs against the {year} rates")
     worst = max((e for e in cells if e.get("difference") is not None), key=lambda e: abs(e["difference"]),
                 default=None)
     if worst:

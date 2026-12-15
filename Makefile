@@ -10,6 +10,12 @@ endif
 ifndef YEAR
 YEAR := $(shell $(PYTHON) pipeline/configpath.py bah_year)
 endif
+# SITE_YEAR: the delivery the site is built from (web/site.config.json), which stays on the
+# last published year while YEAR (the config) is rolled forward to build the next one. The
+# web tests, golden files and host check read the delivered files, so they follow the site.
+ifndef SITE_YEAR
+SITE_YEAR := $(shell $(PYTHON) -c "import json; print(json.load(open('web/site.config.json'))['year'])")
+endif
 BAH_ZIP  ?= data/raw/BAH-ASCII-$(YEAR).zip
 # geopandas reads the zipped shapefile directly. (The note sits on its own line: a comment
 # after a value leaves the spaces before it in the value.)
@@ -415,7 +421,7 @@ evidence:
 
 # C1, C4, C24: check that a host serves a PMTiles archive correctly by range.
 #   make host-check URL=https://tiles.bah-atlas.com/areas_2026.c79d3723.pmtiles
-HOST_LOCAL ?= delivery/$(YEAR)/areas_$(YEAR).pmtiles
+HOST_LOCAL ?= delivery/$(SITE_YEAR)/areas_$(SITE_YEAR).pmtiles
 HOST_ORIGIN ?= https://bah-atlas.com
 host-check:
 	$(PYTHON) tools/check_host.py --url $(URL) --local $(HOST_LOCAL) --origin $(HOST_ORIGIN)
@@ -457,7 +463,7 @@ web-style:
 	rm -rf .tmp-basemap-assets
 
 web-golden:
-	$(PYTHON) tools/grid_golden.py --year $(YEAR)
+	$(PYTHON) tools/grid_golden.py --year $(SITE_YEAR)
 
 web-test: web-golden
 	cd web && node --test test/*.test.mjs

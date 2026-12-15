@@ -149,7 +149,9 @@ class YearRegistryTest(unittest.TestCase):
                          ("BAH-ASCII-2027.zip", "dod_bah_rate_components_2027.pdf", "2027-BAH_OOP_Amounts.pdf",
                           "FY27_safmrs.xlsx"))
         self.assertTrue(later["A5"].url.endswith(later["A5"].filename))
-        self.assertIsNone(later["A12"].expected_sha256)          # 2026's pin must not carry over
+        self.assertNotEqual(later["A12"].expected_sha256, base["A12"].expected_sha256)  # 2026's pin must not carry over
+        self.assertEqual(later["A1"].expected_sha256,
+                         "3a614de79ecb337c058c693619eec4023111b4cadab44a3b1c28c3a14dcefea7")  # the file committed 14 Dec
         self.assertEqual((base["A5"].vintage, later["A5"].vintage), ("FY2026 (revised)", "FY2027"))
 
     def test_an_unregistered_year_is_refused(self) -> None:

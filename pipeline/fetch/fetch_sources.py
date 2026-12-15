@@ -390,7 +390,7 @@ YEAR_SOURCES: dict[int, dict[str, dict]] = {
         "A1": dict(
             name="DTMO BAH ASCII 2027",
             filename="BAH-ASCII-2027.zip",
-            expected_sha256=None,
+            expected_sha256="3a614de79ecb337c058c693619eec4023111b4cadab44a3b1c28c3a14dcefea7",
             notes="2027 rates, effective 1 Jan 2027 (released 10 Dec 2026). Save the ASCII "
                   "zip from the BAH rate files page under this name.",
         ),
@@ -409,7 +409,7 @@ YEAR_SOURCES: dict[int, dict[str, dict]] = {
             name="DoD BAH Rate Component Breakdown 2027",
             filename="dod_bah_rate_components_2027.pdf",
             url=f"{DTMO_DOCS}/PDF_BAH-Rate-Component-Breakdown/2027-BAH-Rate-Component-Breakdown.pdf",
-            expected_sha256=None,
+            expected_sha256="5c468f5d0ab7573f257b1ed63ce09f01ac1a8a6607530c5193c835ac5acf304f",
             notes="Address follows the 2026 pattern (unverified: travel.dod.mil refuses scripts); "
                   "if it moved, save the PDF from the BAH page under this name.",
         ),
@@ -417,7 +417,7 @@ YEAR_SOURCES: dict[int, dict[str, dict]] = {
             name="DTMO 2027 BAH Out-of-Pocket Amounts (A12 cost_share_monthly)",
             filename="2027-BAH_OOP_Amounts.pdf",
             url=f"{DTMO_DOCS}/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
-            expected_sha256=None,
+            expected_sha256="6d7edf325ff3510d9882bef823521bc6d0ddf40fbe00110a6f761f824625d3b1",
             notes="Member cost share by pay grade, with and without dependents. "
                   "`make set-year` reads every cell from this PDF into config/profiles.json "
                   "and config/housing_standards.json.",
