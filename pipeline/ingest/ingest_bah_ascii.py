@@ -73,8 +73,8 @@ SOURCE = "U.S. DoD Defense Travel Management Office (DTMO), BAH ASCII release"
 MEMBER_PATTERNS = {
     "crosswalk": re.compile(r"^sorted_zipmha(\d{2})\.txt$", re.I),
     "names":     re.compile(r"^mhanames(\d{2})\.txt$", re.I),
-    "rates_w":   re.compile(r"^bahw(\d{2})\.txt$", re.I),
-    "rates_wo":  re.compile(r"^bahwo(\d{2})\.txt$", re.I),
+    "rates_w":   re.compile(r"^bahw_?(\d{2})\.txt$", re.I),
+    "rates_wo":  re.compile(r"^bahwo_?(\d{2})\.txt$", re.I),
 }
 
 
