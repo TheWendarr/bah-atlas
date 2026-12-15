@@ -125,12 +125,23 @@ class RolloverTest(unittest.TestCase):
         fixture = json.loads((FIXTURE / "profiles.json").read_text())
         self.assertEqual({k: v for k, v in prof.items() if k != "benchmark_window"}, fixture)
 
+    def test_a_file_that_differs_from_the_pinned_pdf_is_refused(self) -> None:
+        oop = self.d / "2027-BAH_OOP_Amounts.pdf"
+        oop.write_bytes(b"stand-in")
+        with self.assertRaises(sy.YearError) as cm:
+            sy.main(["--year", "2027", "--oop", str(oop), "--window", "2025-12:2026-11"])
+        self.assertIn("differs from the registry", str(cm.exception))
+        self.assertEqual(self.load("profiles.json")["bah_year"], 2026)    # nothing written
+
     def test_a_new_year_rewrites_every_yearly_value(self) -> None:
         text = sy.pdf_text(PDF_2026).replace("2026 Basic Allowance", "2027 Basic Allowance") \
             .replace("E05 $126 $110", "E05 $131 $114")
         oop = self.d / "2027-BAH_OOP_Amounts.pdf"
         oop.write_bytes(b"stand-in")
-        with mock.patch.object(sy, "pdf_text", return_value=text):
+        # The registry pins the real 2027 PDF; the stand-in is let through by lifting the pin.
+        unpinned = {**sy.fs.YEAR_SOURCES[2027]["A12"], "expected_sha256": None}
+        with mock.patch.object(sy, "pdf_text", return_value=text), \
+                mock.patch.dict(sy.fs.YEAR_SOURCES[2027], {"A12": unpinned}):
             sy.main(["--year", "2027", "--oop", str(oop), "--window", "2025-12:2026-11", "--verified", "2026-12-15"])
         prof, std, ui = self.load("profiles.json"), self.load("housing_standards.json"), self.load("ui_text.json")
         self.assertEqual((prof["bah_year"], std["bah_year"], prof["benchmark_window"]), (2027, 2027, "2025-12:2026-11"))
