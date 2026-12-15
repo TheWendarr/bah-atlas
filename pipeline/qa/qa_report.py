@@ -366,7 +366,7 @@ def main() -> None:
                          f"{ins.get('mhas_locality')} locality; state fallback: {ins.get('mhas_state_fallback') or 'none'}"])
     a14 = man.get("A14") or {}
     if a14:
-        cov_rows.append(["A14 standards vs the 2026 rates", f"{len(a14.get('cells') or [])} cells x {a14.get('mhas')} MHAs; "
+        cov_rows.append([f"A14 standards vs the {y} rates", f"{len(a14.get('cells') or [])} cells x {a14.get('mhas')} MHAs; "
                          f"{a14.get('cells_at_75pct_floor')} MHA cells set by the 75% floor",
                          f"{a14.get('verdict')}; noted: {'; '.join(a14.get('differences_of_0_02_or_more') or []) or 'none'}"])
     b29 = man.get("B29") or {}
