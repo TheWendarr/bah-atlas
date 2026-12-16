@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology · BAH Atlas</title>
+<meta name="description" content="How BAH Atlas measures the Basic Allowance for Housing against local housing cost, how years are compared, what the research found, and the limits of the results.">
+<link rel="stylesheet" href="{{CSS}}">
+</head>
+<body>
+<!--
+  C21: the methodology page (the About page's method and results until December 2026).
+
+  Two kinds of content live here.
+
+  1. Prose slots: <div class="prose" data-prose="..."> elements, written as ordinary HTML
+     paragraphs. An empty slot is hidden, so a new slot can deploy before it is written.
+     Prose must not repeat B21 text word for word (test/scan.test.mjs, X7): name a home
+     as "two-bedroom townhouse", not in B21's wording.
+
+  2. Data: elements with data-render="..." are filled by src/methodology.js from B21
+     (ui_metadata), so the results, the rank table and the caveats always match the
+     delivered build.
+
+  Numbers quoted by hand from evidence files carry data-evidence="<file>#<key>".
+  test/about.test.mjs checks each one against that file, so a new delivery that
+  changes a number fails the tests until this page is updated.
+-->
+<header class="site-header">
+  <p class="site-title"><a href="./">BAH Atlas</a></p>
+  <nav class="site-nav" aria-label="Site">
+    {{NAV}}
+  </nav>
+  <div class="header-tools">
+    <button id="menu-button" class="icon-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+<div id="site-menu" class="site-menu" hidden>
+  <nav aria-label="Site menu">
+    {{MENU}}
+  </nav>
+  <p class="menu-note">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates. {{YEAR}} BAH rates.</p>
+</div>
+
+<div class="page with-toc">
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#measure">The measure</a></li>
+      <li><a href="#areas">Areas</a></li>
+      <li><a href="#costs">Local housing cost</a></li>
+      <li><a href="#standards">Housing standards</a></li>
+      <li><a href="#window">Time window</a></li>
+      <li><a href="#comparing-years">Comparing years</a></li>
+      <li><a href="#results">Research findings</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#caveats">Caveats on the map</a></li>
+      <li><a href="#checks">How the data is checked</a></li>
+    </ol>
+  </nav>
+
+<main class="toc-body">
+  <h1>Methodology</h1>
+  <p class="lead">How BAH Atlas turns public data into the figures on the map.</p>
+  <p id="about-error" class="box warm" hidden></p>
+
+  <section id="measure" aria-labelledby="measure-title">
+    <h2 id="measure-title">The measure</h2>
+    <div class="formula">
+      <p class="equation">Adequacy = (BAH + member cost share) ÷ local housing cost</p>
+      <p class="note">100% means BAH pays exactly what its design calls for. Each rank, dependency status, home type and place has its own figure.</p>
+    </div>
+    <div class="prose" data-prose="measure">
+      <p style="margin-top: 14px">By law, BAH is the local cost of adequate housing for a member's pay grade and
+        dependency status, less a member cost share of 5% of the national average cost, set
+        each year by DoD's travel office. BAH is reduced by it on purpose, so the map adds it
+        back before comparing.</p>
+    </div>
+  </section>
+
+  <section id="areas" aria-labelledby="areas-title">
+    <h2 id="areas-title">Areas</h2>
+    <div class="prose" data-prose="areas">
+      <p>DoD publishes BAH by ZIP code but publishes no map of its housing areas. Each
+        Military Housing Area (MHA) is rebuilt by joining the Census ZIP Code Tabulation
+        Areas of the ZIP codes DTMO assigns to it. BAH is one rate for a whole MHA, so the
+        ZIP view keeps each ZIP code separate and shows where inside an area it goes further
+        or falls short.</p>
+    </div>
+  </section>
+
+  <section id="costs" aria-labelledby="costs-title">
+    <h2 id="costs-title">Local housing cost</h2>
+    <div class="prose" data-prose="costs">
+      <p><strong>Renting.</strong> Local rent is Zillow's Observed Rent Index, taken as the median
+        across each MHA's ZIP codes. BAH covers rent and utilities, but Zillow's index is rent
+        only, so the rent is raised to include utilities using DoD's own rent and utilities
+        split for that MHA.</p>
+      <p><strong>Home types.</strong> Zillow's typical rent stands for a two-bedroom
+        townhouse. Other bedroom counts are scaled with each area's HUD Fair Market Rent
+        bedroom ratios, and apartments and single-family homes are priced from Zillow's rent
+        series for those building types.</p>
+      <p><strong>Buying.</strong> The monthly cost of owning is principal, interest, property
+        tax and insurance on a 30-year VA loan with no down payment and the funding fee
+        financed, at Freddie Mac's average 30-year mortgage rate, plus utilities. Home values
+        come from Zillow's Home Value Index.</p>
+      <p><strong>Cross-check.</strong> Every rent result is also computed against HUD's Small
+        Area Fair Market Rents, which sit lower by design. The research findings below show
+        how much the verdict depends on that choice.</p>
+    </div>
+  </section>
+
+  <section id="standards" aria-labelledby="standards-title">
+    <h2 id="standards-title">Housing standards</h2>
+    <div class="prose" data-prose="standards">
+      <p>BAH is not one rate per place. DoD sets a separate rate for every pay grade, with
+        and without dependents, and prices each rate from a particular kind of home: the
+        housing standard for that grade. In every MHA, DoD prices six homes, from a
+        one-bedroom apartment up to a four-bedroom single-family home.</p>
+      <p>Six grades are tied directly to one of those homes: E-4 and O-1 without dependents,
+        and E-5, E-6, W-3 and O-5 with dependents. Every other grade sits part of the way
+        between two of them. "50% of the way" means the rate is priced from a cost halfway
+        between the local costs of the two homes. The most senior grades get a small markup
+        on the largest home.</p>
+      <p>When the map's home type is left at the DoD standard, it compares BAH with the local
+        cost of that grade's standard home. This is the test the law sets. Any other home
+        type shows how far BAH goes toward that home instead. DoD does not promise to cover
+        it, so those views are not the statutory test.</p>
+    </div>
+    <div class="table-wrap"><table class="about-table standards" data-render="standards" aria-labelledby="standards-title"></table></div>
+    <ul class="about-notes">
+      <li>Source: DoD's travel office (DTMO),
+        <a href="https://www.barksdale.af.mil/Portals/52/Library/Forms%20and%20Documents/BAH-Primer2022.pdf"><cite>A Primer on the Basic Allowance for Housing (BAH) for the Uniformed Services</cite></a>
+        (January 2022). Each standard was checked against the published {{YEAR}} rates in every
+        MHA (<a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/configuration.md#a14-housing-standards-confighousing_standardsjson">configuration notes, A14</a>).</li>
+      <li>BAH stops rising at O-7, so O-8 and O-9 take O-7's standard.</li>
+      <li>A rate without dependents cannot fall below 75% of the rate with dependents. Where
+        that floor sets the rate, the rate is higher than the standard alone would give.</li>
+      <li>The standard is the measuring stick for the rate, not a rule about where a member
+        must live. Members may rent or buy any home and pay the difference or keep it.</li>
+    </ul>
+    <div class="prose" data-prose="choices">
+      <h3 id="choices-title">Most members live in more house than their standard</h3>
+      <p>A 2026 CNA study for the Department, based on DoD's 2025 BAH adequacy survey, found
+        that 84% of BAH recipients living off base do not live at their standard. Recipients
+        choose homes with more bedrooms than their standard allows, and they are more likely
+        to live in single-family homes than their standard indicates. They spend more on rent
+        and mortgages than comparable civilians. More than half of the members who spend
+        beyond their BAH live in homes above their standard, and nearly half of off-base
+        recipients own rather than rent.</p>
+      <p>This is why the map lets you pick a larger home than the standard: those views show
+        how far BAH goes toward the homes members often choose. They answer a different
+        question from the statutory test, because the law prices BAH from the standard home
+        and not from the one a member chooses.</p>
+      <p class="about-cite">Pikulin, L., Cheng, S. L., &amp; Rosenquist, J. (2026).
+        <a href="https://www.cna.org/reports/2026/An-Evaluation-of-Basic-Allowance-for-Housing-Adequacy-Standards-and-Recipient-Housing-Choices.pdf"><cite>An Evaluation of Basic Allowance for Housing (BAH) Adequacy Standards and Recipient Housing Choices</cite></a>
+        (DRM-2025-U-043778-1Rev). CNA.
+        <a href="https://cna.org/analyses/2026/04/an-evaluation-of-basic-allowance-for-housing-adequacy-standards">Summary</a>.</p>
+    </div>
+  </section>
+
+  <section id="window" aria-labelledby="window-title">
+    <h2 id="window-title">Time window</h2>
+    <div class="prose" data-prose="window">
+      <p>Rents, home values and mortgage rates are averaged over the twelve most recent months
+        that every source has published when the site is built. The
+        <a href="sources.html">Sources page</a> lists the period each source covers.</p>
+    </div>
+    <p data-render="window"></p>
+  </section>
+
+  <section id="comparing-years" aria-labelledby="comparing-title">
+    <h2 id="comparing-title">Comparing years</h2>
+    <div class="prose" data-prose="comparing">
+      <p>The Historical page compares two years like for like. The earlier year is recomputed
+        from the same downloads with the window moved back twelve months, on the later year's
+        areas, at the earlier year's BAH and cost share. That way Zillow's later revisions
+        cannot show up as a change.</p>
+      <div class="formula left">
+        <p><strong>Change in adequacy</strong> = rate effect + market effect</p>
+        <p class="mono">rate effect = (BAH₂ + share₂ − BAH₁ − share₁) ÷ cost₂</p>
+        <p class="mono">market effect = (BAH₁ + share₁) × (1 ÷ cost₂ − 1 ÷ cost₁)</p>
+      </div>
+      <p style="margin-top: 10px">The rate effect is what the new rates did. The market effect is what local prices did.</p>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">Research findings</h2>
+    <div class="prose" data-prose="research-intro">
+      <p>The research was first run on the 2026 rates. The tables below are recomputed with
+        every build; the counts quoted in the text are from the 2026 build.</p>
+    </div>
+    <h3 id="question-title">The research question</h3>
+    <div class="prose" data-prose="question">
+      <p>To what degree do 2026 BAH rates meet their statutory design when they are measured
+        against an independent housing-cost benchmark? And are the gaps between BAH and local
+        cost clustered in space across Military Housing Areas, or spread at random?</p>
+      <p>Two hypotheses follow from the question:</p>
+      <ul>
+        <li><strong>H1:</strong> the adequacy gap is spatially clustered: areas where BAH
+          falls short sit near other such areas, and so do areas where it pays more.</li>
+        <li><strong>H2:</strong> the size of the gap is associated with an area's rent level,
+          its rent growth over the last five years and its population density.</li>
+      </ul>
+      <p>Both tests use an E-5 with dependents renting at the DoD standard. O-3 with
+        dependents is the comparison profile. The tests cover MHAs in the
+        continental United States.</p>
+    </div>
+    <h3 id="results-subtitle">Results</h3>
+    <p class="about-scope" data-render="scope"></p>
+
+    <h3 id="h1-title">H1: is adequacy clustered in space?</h3>
+    <div class="table-wrap"><table class="about-table" data-render="h1" aria-labelledby="h1-title"></table></div>
+    <div class="table-wrap"><table class="about-table" data-render="h1-clusters" aria-describedby="h1-title"></table></div>
+    <div class="prose" data-prose="h1">
+      <p>H1 is supported. Moran's I is positive, and its pseudo p-value is the smallest the
+        permutation test can produce, so how well BAH covers rent is not spread at random.
+        Areas tend to resemble their neighbours.</p>
+      <p>The local clusters are exploratory. Each area is tested separately, so at p &lt; 0.05
+        some clusters are expected by chance, and the table above shows how few remain
+        significant after the false-discovery-rate correction. With that caution, the areas
+        where BAH goes furthest cluster around the Great Lakes and in the Northeast. The areas
+        where it covers least cluster in parts of the South, in North Carolina, Oklahoma,
+        Alabama and Texas. Maps of the local clusters for
+        <a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/evidence/mha_lisa_e5_dep_rent_map.png">E-5</a>
+        and <a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/evidence/mha_lisa_o3_dep_rent_map.png">O-3</a>
+        with dependents are in the project's evidence files.</p>
+    </div>
+
+    <h3 id="h2-title">H2: what is associated with the adequacy gap?</h3>
+    <div class="table-wrap"><table class="about-table" data-render="h2-model" aria-labelledby="h2-title"></table></div>
+    <div class="table-wrap"><table class="about-table" data-render="h2" aria-describedby="h2-title"></table></div>
+    <ul class="about-notes">
+      <li data-required="shared-denominator">
+        Part of the negative <code>ln_rent</code> coefficient is mechanical: <code>adequacy_gap</code>
+        divides by utilities-inclusive ZORI, and <code>ln_rent</code> is the log of ZORI, so
+        rent sits on both sides of the model.
+        <a data-evidence-source="qa_2026.md#shared-denominator" href="https://github.com/TheWendarr/bah-atlas/blob/main/delivery/2026/qa_2026.md#11-statistical-caveats">B23 QA report, section 11</a>
+      </li>
+      <li data-required="sample-selection">
+        <span data-evidence="qa_2026.md#modelled">201</span> of
+        <span data-evidence="qa_2026.md#eligible">283</span> eligible MHAs have a rent-growth
+        series and enter the model. The <span data-evidence="qa_2026.md#unmodelled">82</span>
+        without one differ from those modelled: their median adequacy gap is
+        <span data-evidence="qa_2026.md#unmodelled-gap">0.0543</span> against
+        <span data-evidence="qa_2026.md#modelled-gap">0.1563</span>, and they are less dense.
+        <a href="https://github.com/TheWendarr/bah-atlas/blob/main/delivery/2026/qa_2026.md#11-statistical-caveats">B23 QA report, section 11</a>
+      </li>
+    </ul>
+    <div class="prose" data-prose="h2">
+      <p>H2 is partly supported. Holding the other predictors fixed, BAH covers less of the
+        local cost where rent is higher and more where population is denser. Rent growth
+        depends on the model: with the spatial lag model, faster growth goes with lower
+        coverage, but with the spatial error model, which fits slightly better, it falls just
+        short of significance.</p>
+      <p>Two cautions apply. Part of the rent result is built into the measure, as the first
+        note above explains. And the model covers only the MHAs with a rent-growth series,
+        which differ from the rest, as the second note shows. These are associations, not
+        causes: the model does not show that rent levels or density set how well BAH
+        covers housing.</p>
+    </div>
+
+    <h3 id="benchmark-title">Does the verdict depend on the rent benchmark?</h3>
+    <div class="table-wrap">
+      <table class="about-table" aria-labelledby="benchmark-title">
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">MHAs</th>
+            <th scope="col">Below design on ZORI</th>
+            <th scope="col">Below design on SAFMR</th>
+            <th scope="col">Same verdict</th>
+            <th scope="col">Median ZORI ÷ SAFMR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-profile="e5_dep">
+            <th scope="row" data-render="profile-label">e5_dep</th>
+            <td data-evidence="qa_2026.md#e5_dep/mhas">289</td>
+            <td data-evidence="qa_2026.md#e5_dep/below_zori">44</td>
+            <td data-evidence="qa_2026.md#e5_dep/below_safmr">1</td>
+            <td data-evidence="qa_2026.md#e5_dep/same_verdict">84.4%</td>
+            <td data-evidence="qa_2026.md#e5_dep/median_ratio">1.318</td>
+          </tr>
+          <tr data-profile="o3_dep">
+            <th scope="row" data-render="profile-label">o3_dep</th>
+            <td data-evidence="qa_2026.md#o3_dep/mhas">289</td>
+            <td data-evidence="qa_2026.md#o3_dep/below_zori">88</td>
+            <td data-evidence="qa_2026.md#o3_dep/below_safmr">2</td>
+            <td data-evidence="qa_2026.md#o3_dep/same_verdict">68.9%</td>
+            <td data-evidence="qa_2026.md#o3_dep/median_ratio">1.339</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="about-notes">
+      <li data-required="benchmark">
+        HUD's Small Area Fair Market Rent is gross rent at the 40th percentile, so it is
+        expected to sit below Zillow's typical rent. The verdict for O-3 depends on which
+        benchmark is used far more than the verdict for E-5 does.
+        <a href="https://github.com/TheWendarr/bah-atlas/blob/main/delivery/2026/qa_2026.md#10-zori-against-safmr-rent-cross-check">B23 QA report, section 10</a>
+      </li>
+    </ul>
+    <div class="prose" data-prose="benchmark">
+      <p>For an E-5 with dependents, the two benchmarks reach the same verdict in most MHAs,
+        so the E-5 map can be read with some confidence. For an O-3 with dependents they
+        disagree far more often, so read the O-3 map beside its HUD-based (SAFMR) layers before concluding
+        that BAH falls short in a given area.</p>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">Limits of these results</h2>
+    <div class="prose" data-prose="limits">
+      <ul>
+        <li><strong>Market rents, not DoD's survey.</strong> DoD sets BAH from its own survey of
+          specific homes for each grade. This project uses Zillow's index of typical asking
+          rents, which is a different measure, so a gap on the map is a gap against market
+          rents, not proof that DoD mispriced an area.</li>
+        <li><strong>Timing.</strong> The BAH rates are for {{YEAR}}, while each benchmark covers its
+          own months and years. The <a href="sources.html">Sources page</a> lists them.</li>
+        <li><strong>Utilities are estimated.</strong> Zillow's rents exclude utilities, so the
+          utilities share comes from DoD's rent and utilities split rather than from local
+          bills.</li>
+        <li><strong>Approximate boundaries.</strong> The areas are rebuilt from ZIP code
+          tabulation areas. Some ZIP codes have none, and unpopulated land is left blank.</li>
+        <li><strong>Insurance premiums from 2022.</strong> The latest published premiums are from
+          2022 and are not adjusted, so ownership costs are understated.</li>
+        <li><strong>County Cost Groups.</strong> These rural areas have no local benchmark here,
+          so the map shows only their BAH rate.</li>
+        <li><strong>Alaska and Hawaii.</strong> Their MHAs are mapped with their values but left
+          out of the cluster analysis, which needs neighbouring areas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="caveats" aria-labelledby="caveats-title">
+    <h2 id="caveats-title">Caveats on the map</h2>
+    <div data-render="global-caveats"></div>
+  </section>
+
+  <section id="checks" aria-labelledby="checks-title">
+    <h2 id="checks-title">How the data is checked</h2>
+    <div class="prose" data-prose="checks">
+      <p>Every build is checked before it goes live: each file against the data contract,
+        every recorded file hash, three areas traced from raw inputs to the map, and the
+        formula in the browser against the pipeline. Any failure stops the update, and the
+        site stays on the last good build.</p>
+    </div>
+    <ul class="about-links">
+      <li><a href="https://github.com/TheWendarr/bah-atlas/blob/main/delivery/2026/qa_2026.md">B23 QA report</a>: every delivered file checked against the data contract, three MHAs traced from raw inputs, and the browser formula checked against the pipeline.</li>
+      <li><a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/layer2-writeup.md">Layer 2 write-up (W1)</a>: every processing step and decision.</li>
+      <li><a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/data-contract.md">Data contract</a>: the files the map reads and the rules it follows.</li>
+      <li><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></li>
+    </ul>
+    <p class="about-build" data-render="build"></p>
+    <p class="about-build">The text on this page was drafted with help from Claude (Anthropic) from the project's documents and evidence files.</p>
+  </section>
+</main>
+</div>
+
+<footer class="page-footer">
+  <p>BAH Atlas · {{YEAR}} BAH rates</p>
+  <nav aria-label="Footer"><a href="sources.html">Sources</a><a href="contact.html">Contact</a><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></nav>
+</footer>
+<script type="module" src="{{JS}}"></script>
+</body>
+</html>

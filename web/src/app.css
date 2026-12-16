@@ -1,4 +1,5 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
+@import "./site.css";
 
 :root {
   --ink: #1b2327;
@@ -19,19 +20,6 @@ body {
   color: var(--ink);
   background: var(--ground);
 }
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.site-title { margin: 0; font-size: 18px; font-weight: 600; }
-
-.site-tagline { margin: 0; font-size: 13px; color: var(--ink-muted); }
 
 .site-main { position: relative; flex: 1 1 0; min-height: 0; }
 
@@ -57,27 +45,47 @@ body {
 
 .map-problem[hidden] { display: none; }
 
-/* C27: a note over the map in the ZIP view: zoom in, loading, or did not load. */
-.zip-hint {
+/* C10, C20, C27: one card at the bottom left holds the legend, the ZIP view's status
+   line (zoom in, loading, or did not load) and the map credits, so none can cover another. */
+.map-card {
   position: absolute;
-  bottom: 34px;
-  left: 50%;
+  left: 12px;
+  bottom: 12px;
   z-index: 2;
-  width: max-content;
-  max-width: min(460px, calc(100% - 20px));
-  margin: 0;
-  padding: 6px 12px;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.94);
+  width: 290px;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: var(--ground);
   border: 1px solid var(--rule);
-  border-radius: 6px;
-  transform: translateX(-50%);
-  pointer-events: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.zip-hint[hidden] { display: none; }
+.zip-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-top: 9px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  border-top: 1px solid #e6e9ea;
+}
+
+.zip-hint::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: no-repeat center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d575c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4M11 8v6M8 11h6'/%3E%3C/svg%3E");
+}
+
+.credits { margin: 8px 0 0; font-size: 10.5px; line-height: 1.35; color: #5b6569; }
+
+.credits a { color: inherit; }
 
 .error { max-width: 520px; margin: 0 auto; padding: 48px 24px; font-size: 16px; line-height: 1.5; }
 
@@ -98,7 +106,7 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 
-.controls[hidden], .notice[hidden], .legend[hidden], .panel[hidden] { display: none; }
+.controls[hidden], .notice[hidden], .map-card[hidden], .panel[hidden] { display: none; }
 
 .controls-chip { display: none; }
 
@@ -180,22 +188,19 @@ body {
 
 .notice.off-standard { background: #fff4e0; border-left: 4px solid #d08a1e; padding-left: 16px; }
 
-/* C10: the legend. */
-.legend {
-  position: absolute;
-  left: 10px;
-  bottom: 28px;
-  z-index: 1;
-  max-width: 290px;
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 1.35;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+.notice-more {
+  display: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
-.legend-title { margin: 0 0 6px; font-weight: 600; }
+/* C10: the legend, inside the map card. */
+.legend-title { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
 
 .legend-title-short { display: none; }
 
@@ -407,11 +412,16 @@ body {
 
   .mode-option { flex: 1; justify-content: center; min-height: 42px; }
 
-  .notice { padding: 6px 12px; font-size: 12px; }
+  .notice { padding: 6px 14px 8px; font-size: 12px; }
+
+  /* The first sentence names the standard; the rest opens from the button. */
+  .notice:not(.expanded) .notice-rest { display: none; }
+
+  .notice-more { display: inline; min-height: 24px; margin-left: 4px; }
 
   .notice.off-standard { padding-left: 8px; }
 
-  .legend { left: 8px; bottom: 48px; max-width: 200px; padding: 6px 8px; }
+  .map-card { left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; padding: 10px 12px 8px; }
 
   .legend-title, .legend-scale { display: none; }
 
@@ -426,13 +436,15 @@ body {
     white-space: nowrap;
   }
 
-  .legend-title-short { display: block; margin: 0 0 4px; font-weight: 600; }
+  .legend-title-short { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 700; }
 
   .legend-ramp { display: block; }
 
   .legend-bar { display: flex; }
 
-  .legend-bar .legend-swatch { width: 26px; height: 10px; border: 0; }
+  .legend-bar { height: 12px; overflow: hidden; border-radius: 3px; }
+
+  .legend-bar .legend-swatch { flex: 1; width: auto; height: 12px; border: 0; }
 
   .legend-ends { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; font-size: 11px; }
 
@@ -446,9 +458,13 @@ body {
     border-radius: 14px 14px 0 0;
   }
 
-  body.panel-open .legend { display: none; }
+  body.panel-open .map-card { display: none; }
 
-  nav.jump button { min-height: 32px; padding: 0 9px; font-size: 12px; }
+  .jump { top: 8px; left: 8px; gap: 0; overflow: hidden; background: var(--ground); border: 1px solid var(--rule); border-radius: 10px; }
+
+  nav.jump button { min-height: 44px; padding: 0 14px; font-size: 13px; border: 0; border-radius: 0; }
+
+  nav.jump button + button { border-left: 1px solid var(--rule); }
 }
 
 .jump {
@@ -492,6 +508,8 @@ body {
 }
 
 .disclaimer { margin: 0; }
+
+.disclaimer-short { display: none; }
 
 .footer-build-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 
@@ -591,23 +609,27 @@ body {
 @media (max-width: 640px) {
   /* One flowing line on phones: the disclaimer, then the dialog link. The build id and
      date stay in the dialog. */
-  .site-footer { display: block; padding: 5px 12px; font-size: 11px; line-height: 1.4; }
+  /* One line on phones: the short disclaimer and the About link. The full disclaimer stays
+     for screen readers; the sources, the build and the CSV download are in the menu and on
+     the Sources page. */
+  .site-footer { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 14px; font-size: 11px; line-height: 1.4; }
 
-  .disclaimer, .footer-build-line { display: inline; }
-
-  .footer-sources {
-    display: inline-block;
-    min-height: 24px;
-    margin-left: 4px;
-    padding: 0 2px;
-    text-decoration: underline;
-    background: none;
-    border: 0;
+  .disclaimer-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .footer-build { display: none; }
+  .disclaimer-short { display: inline; }
 
-  .footer-about { display: inline-block; min-height: 24px; margin-left: 6px; }
+  .footer-build-line { flex: none; }
+
+  .footer-sources, .footer-build, .footer-export { display: none !important; }
+
+  .footer-about { display: inline-flex; align-items: center; min-height: 32px; }
 
   .sources { width: calc(100% - 16px); max-height: calc(100% - 24px); padding: 0 14px 14px; }
 
@@ -660,9 +682,23 @@ body {
 .zip-result:empty { display: none; }
 
 @media (max-width: 640px) {
-  .site-tagline { display: none; }
+  /* On phones the search sits behind the header's search button. */
+  .search { display: none; }
 
-  .search { flex: 1 1 auto; }
+  .site-title { flex: none; white-space: nowrap; }
+
+  /* Open, the search takes a full line under the title and the buttons. */
+  .site-header.search-open { flex-wrap: wrap; }
+
+  .site-header.search-open .header-tools { display: contents; }
+
+  .site-header.search-open #search-toggle { margin-left: auto; }
+
+  .site-header.search-open .search { display: block; order: 10; flex: 1 0 100%; margin: 0 8px 6px 0; }
+
+  .site-header.search-open .zip-search { justify-content: flex-start; }
+
+  .site-header.search-open .zip-search input { flex: 1 1 auto; }
 
   .zip-search { justify-content: flex-end; }
 
@@ -672,13 +708,4 @@ body {
 
   .zip-result { text-align: left; }
 
-  .footer-export {
-    display: inline-block;
-    min-height: 24px;
-    margin-left: 6px;
-    padding: 0 2px;
-    text-decoration: underline;
-    background: none;
-    border: 0;
-  }
 }

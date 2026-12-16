@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical · BAH Atlas</title>
+<meta name="description" content="How BAH rates and their adequacy change from one year to the next.">
+<link rel="stylesheet" href="{{CSS}}">
+</head>
+<body>
+<header class="site-header">
+  <p class="site-title"><a href="./">BAH Atlas</a></p>
+  <nav class="site-nav" aria-label="Site">
+    {{NAV}}
+  </nav>
+  <div class="header-tools">
+    <button id="menu-button" class="icon-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+<div id="site-menu" class="site-menu" hidden>
+  <nav aria-label="Site menu">
+    {{MENU}}
+  </nav>
+  <p class="menu-note">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates. {{YEAR}} BAH rates.</p>
+</div>
+
+<main class="page soon">
+  <h1>How BAH changed</h1>
+  <p class="lead">This page will compare two years of BAH: the rates, and how far they go against local housing cost.</p>
+
+  <!-- P4.9 replaces this page with the comparison. Until then the dates are written out:
+       the page went live on the 2026 build, before the 2027 rates took effect. -->
+  <section class="box" style="margin-top: 24px">
+    <h2>Coming in mid-January 2027</h2>
+    <p>DoD's 2027 rates take effect on 1 January 2027, and the map moves to them that day. The comparison of 2026 and 2027 is built from the same data and arrives in mid-January.</p>
+  </section>
+
+  <h2>What it will show</h2>
+  <ul>
+    <li>The change in BAH from one year to the next, in dollars and in percent, for every rank, with and without dependents.</li>
+    <li>How much of the local housing cost BAH covers in each year, for any home type, renting or buying.</li>
+    <li>How much of that change came from the new rates and how much from local prices.</li>
+    <li>Every Military Housing Area and every ZIP code, with a note wherever a ZIP code moved to another area.</li>
+  </ul>
+  <p>A lower rate in a new year applies only to members who arrive on or after 1 January. Members who stay at the same location keep the rate they had. The <a href="methodology.html#comparing-years">Methodology page</a> explains how the two years are compared.</p>
+  <div class="actions"><a class="button primary" href="./">Open the {{YEAR}} map</a></div>
+</main>
+
+<footer class="page-footer">
+  <p>BAH Atlas · {{YEAR}} BAH rates</p>
+  <nav aria-label="Footer"><a href="sources.html">Sources</a><a href="contact.html">Contact</a><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></nav>
+</footer>
+<script type="module" src="{{JS}}"></script>
+</body>
+</html>

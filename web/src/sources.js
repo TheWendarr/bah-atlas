@@ -9,7 +9,7 @@ import { element } from "./panel.js";
 // Interface wording that describes no data (D29).
 const UI = {
   open: "Sources and method",
-  about: "About this map",
+  about: "About",
   title: "Sources and method",
   close: "Close",
   geometry: "How the areas are drawn",
@@ -39,6 +39,25 @@ export const WINDOW_SOURCE = {
   property_tax_acs: "A9",
   insurance_fio: "A8",
 };
+
+// Which group each B21 source sits in. Ids only, no wording from B21; a test fails if B21
+// gains a source that is not placed here.
+export const SOURCE_GROUPS = [
+  { title: "Department of Defense", ids: ["A1", "A12", "A6", "A14"] },
+  { title: "Housing market", ids: ["A3", "A15", "A4", "A16", "A7"] },
+  { title: "Other federal data", ids: ["A5", "A9", "A8", "A2"] },
+  { title: "Map", ids: ["A11"] },
+];
+
+// The period each B21 source covers in this build, by source id, from B21's windows.
+export function sourcePeriods(ui) {
+  const periods = {};
+  for (const [key, period] of Object.entries(ui.windows)) {
+    const id = WINDOW_SOURCE[key];
+    if (id) periods[id] = periods[id] ? `${periods[id]}; ${period}` : period;
+  }
+  return periods;
+}
 
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -91,11 +110,7 @@ export function renderSources(dialog, ui, manifest) {
     element("p", "", ui.geometry.authority),
   );
 
-  const periods = {};
-  for (const [key, period] of Object.entries(ui.windows)) {
-    const id = WINDOW_SOURCE[key];
-    if (id) periods[id] = periods[id] ? `${periods[id]}; ${period}` : period;
-  }
+  const periods = sourcePeriods(ui);
   const list = element("ul", "sources-list");
   for (const source of ui.sources) {
     const item = element("li", "sources-item");

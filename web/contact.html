@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · BAH Atlas</title>
+<meta name="description" content="Report a data problem or ask a question about BAH Atlas.">
+<link rel="stylesheet" href="{{CSS}}">
+</head>
+<body>
+<header class="site-header">
+  <p class="site-title"><a href="./">BAH Atlas</a></p>
+  <nav class="site-nav" aria-label="Site">
+    {{NAV}}
+  </nav>
+  <div class="header-tools">
+    <button id="menu-button" class="icon-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+<div id="site-menu" class="site-menu" hidden>
+  <nav aria-label="Site menu">
+    {{MENU}}
+  </nav>
+  <p class="menu-note">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates. {{YEAR}} BAH rates.</p>
+</div>
+
+<main class="page">
+  <h1>Contact</h1>
+  <p class="lead" style="max-width: 680px; margin-bottom: 28px">Found a number that looks wrong, or have a question about the method? Send it in. Messages are read by the person who builds the site.</p>
+
+  <div class="contact-cards">
+    <section class="contact-card">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>
+      <h2>Report a data problem</h2>
+      <p>A rate, a boundary or a cost that doesn't match what you see. Public reports help others who see the same thing.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/TheWendarr/bah-atlas/issues/new">Open an issue on GitHub</a>
+        <a class="button" hidden data-mail-user="wmcgowan" data-mail-domain="bah-atlas.com" data-mail-subject="Data problem">Email instead</a>
+      </div>
+    </section>
+
+    <section class="contact-card">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <h2>Questions and press</h2>
+      <p>The method, using the figures in your own work, or anything else about the project.</p>
+      <div class="actions">
+        <a class="button" hidden data-mail-user="wmcgowan" data-mail-domain="bah-atlas.com" data-mail-show>Email</a>
+        <noscript><p>wmcgowan at bah-atlas dot com</p></noscript>
+      </div>
+    </section>
+
+    <section class="contact-card tint">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
+      <h2>About your own BAH</h2>
+      <p>BAH Atlas can't answer questions about a member's entitlement or pay. Your finance office or personnel office can.</p>
+      <div class="actions">
+        <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600">DoD's BAH rate lookup</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="contact-more">
+    <section>
+      <h2>What to include in a report</h2>
+      <ol>
+        <li>The ZIP code or area name</li>
+        <li>Rank, dependents, home type, and rent or buy</li>
+        <li>What the map shows and what you expected</li>
+        <li>Where your figure comes from, if you have a source</li>
+      </ol>
+      <p class="small muted">Copying the page address works too: it records every choice on the map.</p>
+    </section>
+    <section>
+      <h2>Privacy</h2>
+      <p>The site runs no analytics and sets no tracking cookies. An email you send is used only to reply. Issues on GitHub are public, so leave out anything personal.</p>
+    </section>
+  </div>
+
+  <section class="learn" aria-label="Learn geospatial analysis">
+    <img src="img/dsu-git-logo.png" width="88" height="120" alt="Delta State University, Center for Interdisciplinary Geospatial Information Technologies">
+    <div>
+      <p class="learn-title">Want to learn how to do this yourself?</p>
+      <p>Enroll at Delta State University</p>
+      <a href="https://www.deltastate.edu/academics/undergraduate-programs/bas-geospatial-analysis-intelligence/">B.A.S. in Geospatial Analysis and Intelligence</a>
+    </div>
+  </section>
+</main>
+
+<footer class="page-footer">
+  <p>BAH Atlas · {{YEAR}} BAH rates</p>
+  <nav aria-label="Footer"><a href="sources.html">Sources</a><a href="contact.html">Contact</a><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></nav>
+</footer>
+<script type="module" src="{{JS}}"></script>
+</body>
+</html>

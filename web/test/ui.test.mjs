@@ -7,7 +7,8 @@ import test from "node:test";
 import { scaleFor } from "../src/classify.js";
 import { noticeText } from "../src/notice.js";
 import { gridView, zipMetricValues, zipView } from "../src/grid.js";
-import { WINDOW_SOURCE, areaAttribution } from "../src/sources.js";
+import { SOURCE_GROUPS, WINDOW_SOURCE, areaAttribution } from "../src/sources.js";
+import { formatWindow } from "../src/format.js";
 import { computeView } from "../src/render.js";
 import { createStore, initialState, validate } from "../src/state.js";
 
@@ -148,6 +149,19 @@ test("every B21 data window belongs to a B21 source (C20)", () => {
     assert.ok(key in WINDOW_SOURCE, `window ${key} has no source in sources.js`);
     assert.ok(ids.has(WINDOW_SOURCE[key]), `window ${key}: unknown source ${WINDOW_SOURCE[key]}`);
   }
+});
+
+test("the Sources page places every B21 source in exactly one group (C20)", () => {
+  const placed = SOURCE_GROUPS.flatMap((group) => group.ids);
+  assert.equal(new Set(placed).size, placed.length, "a source is in two groups");
+  assert.deepEqual([...placed].sort(), ui.sources.map((source) => source.id).sort());
+});
+
+test("a data window reads in words, and other periods are left as they are", () => {
+  assert.equal(formatWindow("2025-11 to 2026-10"), "November 2025 to October 2026");
+  assert.equal(formatWindow("FY2026 (revised)"), "FY2026 (revised)");
+  assert.equal(formatWindow("2020-2024"), "2020-2024");
+  assert.equal(formatWindow("2026"), "2026");
 });
 
 test("the map credits each provider whose licence asks for attribution, once (C20)", () => {

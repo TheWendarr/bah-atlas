@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · BAH Atlas</title>
+<meta name="description" content="Every dataset behind BAH Atlas, what it is used for, the period it covers and its licence.">
+<link rel="stylesheet" href="{{CSS}}">
+</head>
+<body>
+<header class="site-header">
+  <p class="site-title"><a href="./">BAH Atlas</a></p>
+  <nav class="site-nav" aria-label="Site">
+    {{NAV}}
+  </nav>
+  <div class="header-tools">
+    <button id="menu-button" class="icon-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+<div id="site-menu" class="site-menu" hidden>
+  <nav aria-label="Site menu">
+    {{MENU}}
+  </nav>
+  <p class="menu-note">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates. {{YEAR}} BAH rates.</p>
+</div>
+
+<main class="page">
+  <h1>Sources</h1>
+  <p class="lead">Every dataset behind the map, what it is used for and the period it covers in this build.</p>
+  <p class="sources-build" data-render="build"></p>
+  <p id="sources-error" class="box warm" hidden></p>
+
+  <div class="table-wrap">
+    <table class="plain-table sources-table" data-render="sources" aria-label="Data sources"></table>
+  </div>
+
+  <h2>How the areas are drawn</h2>
+  <div data-render="geometry"></div>
+
+  <div class="boxes">
+    <section class="box">
+      <h2>Getting the files</h2>
+      <p>The government files are kept in the project's <a href="https://github.com/TheWendarr/bah-atlas">repository</a> exactly as downloaded. Zillow and Freddie Mac files are not re-posted; the repository lists their addresses and checksums.</p>
+    </section>
+    <section class="box">
+      <h2>Citing BAH Atlas</h2>
+      <p class="citation" data-render="citation"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="page-footer">
+  <p>BAH Atlas · {{YEAR}} BAH rates</p>
+  <nav aria-label="Footer"><a href="sources.html">Sources</a><a href="contact.html">Contact</a><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></nav>
+</footer>
+<script type="module" src="{{JS}}"></script>
+</body>
+</html>
