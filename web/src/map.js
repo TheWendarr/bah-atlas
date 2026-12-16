@@ -26,6 +26,21 @@ const MIN_ZOOM = 2;
 export const BASEMAP_ATTRIBUTION =
   '<a href="https://protomaps.com">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
+// D40: the reader's colour scheme. The basemap style draws its ground, water, borders and
+// the names on them from the global state `theme`; the area fills and outlines are the
+// same in both themes, because their colours come from B21 and carry meaning.
+const DARK_SCHEME = "(prefers-color-scheme: dark)";
+export const currentTheme = () => (globalThis.matchMedia?.(DARK_SCHEME).matches ? "dark" : "light");
+
+// Follows a change of colour scheme while the page is open. Only paint values change, so
+// the areas keep their feature-state (classes, selection, pins) and nothing reloads.
+export function followTheme(map) {
+  if (!map.getStyle().state?.theme) return;
+  const apply = () => map.setGlobalStateProperty("theme", currentTheme());
+  apply(); // the scheme may have changed while the map was loading
+  globalThis.matchMedia?.(DARK_SCHEME).addEventListener("change", apply);
+}
+
 // C4: public/basemap/style.json holds relative addresses, and the tile address changes
 // with the extract, so both are set here. MapLibre needs absolute addresses for these.
 // The U.S. land polygons load alongside the style, because the label tests need them.
@@ -42,6 +57,8 @@ export async function basemapStyle(basemapPath, basemapUrl) {
   style.sprite = `${base}${style.sprite}`;
   style.sources.basemap.url = `pmtiles://${new URL(basemapUrl, location.href).href}`;
   style.sources.basemap.attribution = BASEMAP_ATTRIBUTION;
+  // D40: the first frame is drawn in the reader's theme, so a dark page never flashes light.
+  if (style.state?.theme) style.state.theme.default = currentTheme();
   // A style without the land sources (one from before D39) has no marked labels either:
   // draw it as it is rather than fail.
   if (!style.sources["land-foreign"] || !style.sources["land-us"]) return style;

@@ -34,6 +34,23 @@ const FOREIGN_GROUND = "#6b7074";
 const FOREIGN_TEXT = "#dfe2e4"; // country and province names on the dark ground
 const WATER = "#c9d1d6"; // a step darker than the U.S., so the U.S. stays the lightest ground
 
+// D40: the dark theme, for readers whose system asks for it. The order of D39 holds: the
+// U.S. is still the lightest ground, water a step below it and foreign land the darkest.
+// Only the ground, water, borders and the names drawn on them change. The choropleth's
+// class and no-data colours come from B21 and are the same in both themes, and so are the
+// labels drawn over them in the U.S.
+const DARK = {
+  usGround: "#454d52",
+  foreignGround: "#15191b",
+  foreignText: "#c3cacd",
+  water: "#2b3337",
+  waterText: "#8d989e",
+  boundary: "#8b9498",
+};
+// The global state the map sets from the reader's colour scheme (src/map.js).
+const THEME = "theme";
+const themed = (light, dark) => ["case", ["==", ["global-state", THEME], "dark"], dark, light];
+
 const flavor = { ...namedFlavor(FLAVOR), background: WATER, earth: FOREIGN_GROUND, water: WATER };
 const all = layers("basemap", flavor, { lang: "en" });
 
@@ -89,9 +106,41 @@ for (const file of Object.values(LAND_FILES)) {
   if (!existsSync(join(LAND, file))) throw new Error(`data/processed/${file} is missing; run \`make land-masks\``);
 }
 
+// D40: each colour that changes with the theme, by layer and paint property. A value must
+// still be the plain colour the light theme draws, so a change in the flavor is caught here.
+const DARK_PAINT = {
+  background: { "background-color": DARK.water },
+  "land-foreign": { "fill-color": DARK.foreignGround },
+  earth: { "fill-color": DARK.foreignGround },
+  "land-us": { "fill-color": DARK.usGround },
+  water: { "fill-color": DARK.water },
+  water_stream: { "line-color": DARK.water },
+  water_river: { "line-color": DARK.water },
+  boundaries_country: { "line-color": DARK.boundary },
+  boundaries: { "line-color": DARK.boundary },
+  water_waterway_label: { "text-color": DARK.waterText, "text-halo-color": DARK.water },
+  water_label_ocean: { "text-color": DARK.waterText, "text-halo-color": DARK.water },
+  water_label_lakes: { "text-color": DARK.waterText, "text-halo-color": DARK.water },
+  places_country: { "text-halo-color": DARK.foreignGround },
+  places_country_foreign: { "text-color": DARK.foreignText, "text-halo-color": DARK.foreignGround },
+  places_region_foreign: { "text-color": DARK.foreignText, "text-halo-color": DARK.foreignGround },
+};
+const styleLayers = [...below, ...above];
+for (const [id, paint] of Object.entries(DARK_PAINT)) {
+  const target = styleLayers.find((candidate) => candidate.id === id);
+  if (!target) throw new Error(`D40: the style has no layer ${id}`);
+  for (const [property, dark] of Object.entries(paint)) {
+    const light = target.paint?.[property];
+    if (typeof light !== "string" || !light.startsWith("#")) throw new Error(`D40: ${id} ${property} is not a plain colour`);
+    target.paint[property] = themed(light, dark);
+  }
+}
+
 const style = {
   version: 8,
   metadata: { "bah-atlas:areas-before": above[0].id },
+  // D40: light unless the map sets the theme from the reader's colour scheme.
+  state: { [THEME]: { default: "light" } },
   glyphs: "fonts/{fontstack}/{range}.pbf",
   sprite: `sprites/${FLAVOR}`,
   sources: {
@@ -101,7 +150,7 @@ const style = {
     "land-foreign": { type: "geojson", data: "land_foreign.json" },
     "land-us": { type: "geojson", data: "land_us.json" },
   },
-  layers: [...below, ...above],
+  layers: styleLayers,
 };
 
 rmSync(OUT, { recursive: true, force: true });

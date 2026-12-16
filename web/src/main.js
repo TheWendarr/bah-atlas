@@ -20,6 +20,7 @@ import {
   BASEMAP_ATTRIBUTION,
   basemapStyle,
   createMap,
+  followTheme,
   jumpTo,
   onAreaClick,
   reveal,
@@ -121,6 +122,7 @@ async function start() {
       document.documentElement.dataset.state = "areas-unavailable";
     },
   });
+  followTheme(map);
   // Both colour scales share one set of colours (D27), so the paint never changes.
   addAreaLayers(map, { colors: ui.metrics[ui.default_metric].colors, noDataColor: ui.no_data_color });
   addSelectionLayer(map);
@@ -391,6 +393,7 @@ async function start() {
     layerOrder: () => map.getLayersOrder(),
     basemapFeatures: (sourceLayer) => map.querySourceFeatures("basemap", { sourceLayer }).length,
     attribution: () => document.getElementById("credits").textContent,
+    theme: () => map.getGlobalState().theme,
   };
 }
 
