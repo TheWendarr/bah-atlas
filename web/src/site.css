@@ -2,11 +2,55 @@
    footer's base. The map (app.css) and the reading pages (pages.css) add their own. */
 
 :root {
+  /* D40: every colour of the site's own interface is a token here, set twice: light, and
+     dark for readers whose system asks for it. The data colours (classes, no data) come
+     from B21 and are the same in both themes (X7). */
+  color-scheme: light dark;
   --ink: #1b2327;
   --ink-muted: #4d575c;
+  --ink-soft: #3a4448;
   --rule: #d9dddf;
+  --rule-soft: #e6e9ea;
   --ground: #ffffff;
   --tint: #f4f6f7;
+  --hover: #f1f3f4;
+  --field-edge: #b9c0c3;
+  --primary-hover: #2e3a40;
+  --credits: #5b6569;
+  --warm: #fff4e0;
+  --warm-edge: #d08a1e;
+  --alert: #fdecea;
+  --alert-edge: #a4262c;
+  --swatch-edge: rgb(0 0 0 / 0.15);
+  --shadow-k: 1;
+  --backdrop: rgb(27 35 39 / 0.4);
+  --logo-plate: transparent;
+  --water: #c9d1d6; /* the basemap's water (tools/basemap_style.mjs), shown until the style draws */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e3e8ea;
+    --ink-muted: #a3adb2;
+    --ink-soft: #c6ced2;
+    --rule: #30393d;
+    --rule-soft: #283034;
+    --ground: #13181a;
+    --tint: #1c2326;
+    --hover: #222a2e;
+    --field-edge: #56636a;
+    --primary-hover: #c4ccd0;
+    --credits: #9aa4a9;
+    --warm: #33280f;
+    --warm-edge: #d9962e;
+    --alert: #3a1d1f;
+    --alert-edge: #e5636a;
+    --swatch-edge: rgb(255 255 255 / 0.25);
+    --shadow-k: 3;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --logo-plate: #f4f6f7;
+    --water: #2b3337;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -61,7 +105,7 @@
   cursor: pointer;
 }
 
-.icon-button:hover { background: #f1f3f4; }
+.icon-button:hover { background: var(--hover); }
 
 .site-nav a:focus-visible,
 .site-title a:focus-visible,
@@ -117,7 +161,7 @@
   font-size: 15px;
   color: var(--ink);
   background: var(--ground);
-  border: 1px solid #b9c0c3;
+  border: 1px solid var(--field-edge);
   border-radius: 8px;
   cursor: pointer;
 }

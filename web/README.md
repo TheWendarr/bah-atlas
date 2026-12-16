@@ -9,7 +9,7 @@ It reads only `delivery/<year>/` and follows the
 | `make web-deps` | Installs the pinned packages from `package-lock.json` |
 | `make web-dev` | Builds with the tiles copied in and serves http://localhost:8000 |
 | `make web-build` | Builds the production site in `web/dist` |
-| `make web-test` | Formula parity on all 218,316 views and on the reference ZIP views, the class rule, the contract gate, the three optional features and the ZIP view, and the X7 scan for B21 colours, breaks and texts in this folder |
+| `make web-test` | Formula parity on all 218,316 views and on the reference ZIP views, the class rule, the contract gate, the three optional features and the ZIP view, both themes (D40), and the X7 scan for B21 colours, breaks and texts in this folder |
 | `make web-e2e` | The built site in a real browser (first run: `cd web && npx playwright install chromium`) |
 | `make web-perf` | X9 on a throttled connection and processor: bytes before the basemap, time to a usable map, repaint time by MHA and by ZIP code; writes `docs/evidence/web_perf.json`. Not run in CI, because the timings depend on the machine |
 | `make site-check` | The deployed site against `web/dist`: files, types and security headers, allowing Cloudflare's Bot Fight Mode script and nothing else (D33). Every page is checked before any other file, so a new asset is never asked for while a page is still the old one. If it reports an asset as `text/html` all the same, the edge cached the home page at that address: purge that URL in Cloudflare (Caching, Custom Purge) and re-run the failed job |
@@ -133,6 +133,26 @@ points along every land border, and that 30 border towns fall on the right side.
 **Projection.** An equal-area projection (Albers) was considered and deferred: MapLibre GL JS
 6 draws only Web Mercator and the globe, so Albers would mean re-projecting every tile set,
 basemap included, ahead of time.
+
+## Light and dark (decision D40)
+
+The site follows the reader's system colour scheme (`prefers-color-scheme`). There is no
+switch on the page; the browser's or the system's setting decides.
+
+| Part | How it changes |
+|---|---|
+| Interface | Every colour is a token on `:root` in `src/site.css`, set again under `@media (prefers-color-scheme: dark)`. `color-scheme: light dark` and the `color-scheme` meta tag on each page give native selects, inputs and scrollbars the same theme; two `theme-color` tags colour the phone browser bar |
+| Basemap | One style. Each colour that changes reads the global state `theme`: `["case", ["==", ["global-state", "theme"], "dark"], dark, light]`. The dark values are `DARK` and `DARK_PAINT` in `tools/basemap_style.mjs`; D39's order holds in both (U.S. lightest, water a step darker, foreign land darkest) |
+| First frame | `basemapStyle` in `src/map.js` sets the state's default from `matchMedia` before the map is created, so a dark page never draws a light map first |
+| A change while open | `followTheme` calls `map.setGlobalStateProperty`. Only paint values change: no `setStyle`, no reload, and every area keeps its feature-state (class, selection, pins) |
+| Data colours | Unchanged. The class colours and `no_data_color` come from B21 and mean the same in both themes, so the legend always matches the map (X7). The selection and pin outlines and the MHA edges are drawn on those fills, so they stay the same too |
+| Logo (Contact) | Black lettering on a transparent image, so it sits on a light plate in the dark theme |
+
+`test/theme.test.mjs` checks that every token has a dark value, 4.5:1 text contrast in
+both themes (X10), D39's order in both, that the map's CSS `--water` is the style's water,
+and the meta tags on every page. `test/e2e/theme.test.mjs` opens every page dark, compares
+the map's classes in both themes, and switches the scheme with a selected and a pinned area
+open, checking their state and the ground's pixels.
 
 ## The ZIP view (C26–C28, decision D36)
 
