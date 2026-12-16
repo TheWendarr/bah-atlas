@@ -160,3 +160,117 @@ test("a change of colour scheme repaints the ground and keeps every area's state
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+// D41: the theme switch. A context keeps localStorage across reloads and tabs, as a
+// browser does.
+async function openIn(context, path = "") {
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    if (LIVE && BLOCKED_INLINE_SCRIPT.test(message.text())) return;
+    errors.push(message.text());
+  });
+  await page.goto(new URL(path, `${origin}/`).href);
+  if (path === "") await page.waitForFunction(() => document.documentElement.dataset.state, null, { timeout: 60_000 });
+  return { page, errors };
+}
+const dataTheme = (page) => page.evaluate(() => document.documentElement.dataset.theme ?? "system");
+const LIGHT_GROUND = "rgb(255, 255, 255)";
+const DARK_GROUND = "rgb(19, 24, 26)";
+
+test("the header switch picks Dark, keeps it on reload, and System follows the system again", async () => {
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1280, height: 800 } });
+  const { page, errors } = await openIn(context);
+  await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));
+  const before = await page.evaluate(() => window.bahAtlas.featureState("CO046"));
+  const button = page.locator("#theme-button");
+  assert.equal(await button.getAttribute("aria-label"), "Theme: System");
+
+  await button.click();
+  assert.equal(await page.locator("#theme-menu").isVisible(), true);
+  await page.locator('#theme-menu [data-theme-choice="dark"]').click();
+  assert.equal(await page.locator("#theme-menu").isVisible(), false);
+  assert.equal(await dataTheme(page), "dark");
+  assert.equal(await background(page), DARK_GROUND);
+  await page.waitForFunction(() => window.bahAtlas.theme() === "dark");
+  assert.deepEqual(await page.evaluate(() => window.bahAtlas.featureState("CO046")), before);
+  assert.equal(await button.getAttribute("aria-label"), "Theme: Dark");
+  assert.equal(await page.locator('#theme-menu [data-theme-choice="dark"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator('meta[name="theme-color"]').first().getAttribute("content"), "#13181a");
+
+  // The early script puts the choice on <html> before the page's own scripts run.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  assert.equal(await dataTheme(page), "dark");
+  await page.waitForFunction(() => document.documentElement.dataset.state === "ready", null, { timeout: 60_000 });
+  assert.equal(await page.evaluate(() => window.bahAtlas.theme()), "dark");
+
+  await button.click();
+  await page.locator('#theme-menu [data-theme-choice="system"]').click();
+  assert.equal(await dataTheme(page), "system");
+  await page.waitForFunction(() => window.bahAtlas.theme() === "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForFunction(() => window.bahAtlas.theme() === "dark");
+  assert.equal(await background(page), DARK_GROUND);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("a reader who chose Light keeps it when the system is dark", async () => {
+  const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 1280, height: 800 } });
+  const { page, errors } = await openIn(context, "about.html");
+  assert.equal(await background(page), DARK_GROUND);
+  await page.locator("#theme-button").click();
+  await page.locator('#theme-menu [data-theme-choice="light"]').click();
+  assert.equal(await background(page), LIGHT_GROUND);
+  const { page: map } = await openIn(context);
+  assert.equal(await map.evaluate(() => window.bahAtlas.theme()), "light");
+  assert.equal(await background(map), LIGHT_GROUND);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("a choice in one tab changes every open tab of the site", async () => {
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1280, height: 800 } });
+  const { page: map } = await openIn(context);
+  const { page: about } = await openIn(context, "about.html");
+  await about.locator("#theme-button").click();
+  await about.locator('#theme-menu [data-theme-choice="dark"]').click();
+  await map.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await map.waitForFunction(() => window.bahAtlas.theme() === "dark");
+  assert.equal(await map.locator("#theme-button").getAttribute("aria-label"), "Theme: Dark");
+  await context.close();
+});
+
+test("Escape closes the theme list and leaves the open area alone", async () => {
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1280, height: 800 } });
+  const { page } = await openIn(context);
+  await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));
+  await page.locator("#theme-button").click();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#theme-menu").isVisible(), false);
+  assert.equal(await page.evaluate(() => window.bahAtlas.state().selected), "CO046");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "theme-button");
+  await page.locator("#theme-button").click();
+  await page.locator("#notice").click({ position: { x: 5, y: 5 } });
+  assert.equal(await page.locator("#theme-menu").isVisible(), false);
+  await context.close();
+});
+
+test("on a phone the choices are in the menu under Appearance", async () => {
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 360, height: 640 } });
+  const { page, errors } = await openIn(context);
+  assert.equal(await page.locator("#theme-button").isVisible(), false);
+  await page.locator("#menu-button").click();
+  const dark = page.locator('.menu-appearance [data-theme-choice="dark"]');
+  await dark.click();
+  assert.equal(await dataTheme(page), "dark");
+  assert.equal(await dark.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#site-menu").isVisible(), true); // the menu stays open
+  await page.waitForFunction(() => window.bahAtlas.theme() === "dark");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.equal(overflow, 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

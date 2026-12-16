@@ -177,6 +177,38 @@ const result = await build({
 
 const outputs = Object.keys(result.metafile.outputs);
 
+// D41: the theme. A small classic script in each page's <head> puts a stored Light or Dark
+// choice on <html> before the first paint (the policy allows no inline script, so it is a
+// named file like the others). The switch's markup is written into every page here, like
+// the navigation, so it is in place before any script runs.
+const themeScript = readFileSync(join(WEB, "src", "theme-early.js"), "utf8");
+const themeScriptName = `theme-early-${sha256(themeScript).slice(0, 8)}.js`;
+writeFileSync(join(DIST, "assets", themeScriptName), themeScript);
+const THEME_SCRIPT = `<script src="assets/${themeScriptName}"></script>`;
+const ICON = (name, path) =>
+  `<svg data-icon="${name}"${name === "system" ? "" : " hidden"} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+const THEME_ICONS = [
+  ICON("system", '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
+  ICON("light", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  ICON("dark", '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+].join("");
+const THEME_CHOICES = [
+  ["system", "System"],
+  ["light", "Light"],
+  ["dark", "Dark"],
+];
+const choiceButtons = THEME_CHOICES.map(
+  ([value, label]) => `<button type="button" data-theme-choice="${value}" aria-pressed="${value === "system"}">${label}</button>`,
+).join("");
+const THEME = `<div class="theme-switch">
+    <button id="theme-button" class="theme-button" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Theme: System">${THEME_ICONS}</button>
+    <div id="theme-menu" class="theme-menu" role="group" aria-label="Theme" hidden>${choiceButtons}</div>
+  </div>`;
+const APPEARANCE = `<div class="menu-appearance">
+    <p class="menu-actions-title" id="appearance-title">Appearance</p>
+    <div class="segmented" role="group" aria-labelledby="appearance-title">${choiceButtons}</div>
+  </div>`;
+
 // The site's pages, in menu order. Every page's header and phone menu are written from
 // this list, so a page added here appears in the navigation everywhere at once.
 const PAGES = [
@@ -206,8 +238,11 @@ function page({ file, entry }) {
     .replace("{{JS}}", `assets/${basename(js)}`)
     .replace("{{NAV}}", navLinks(file))
     .replace("{{MENU}}", menuLinks(file))
+    .replace("{{THEME_SCRIPT}}", THEME_SCRIPT)
+    .replace("{{THEME}}", THEME)
+    .replace("{{APPEARANCE}}", APPEARANCE)
     .replaceAll("{{YEAR}}", String(year));
-  if (/\{\{[A-Z]+\}\}/.test(html)) die(`${file} has a placeholder the build does not fill`);
+  if (/\{\{[A-Z_]+\}\}/.test(html)) die(`${file} has a placeholder the build does not fill`);
   writeFileSync(join(DIST, file), html);
 }
 for (const entry of PAGES) page(entry);

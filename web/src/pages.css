@@ -194,11 +194,16 @@ details.more > .more-body { padding: 0 14px 6px; }
 
 .learn { display: flex; align-items: center; gap: 16px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
 
-.learn img { flex: none; width: 88px; height: 120px; object-fit: contain; }
-
-/* D40: the logo's black lettering needs a light plate on the dark page. */
-@media (prefers-color-scheme: dark) {
-  .learn img { padding: 4px; background: var(--logo-plate); border-radius: 8px; }
+/* D40: the logo's black lettering needs a light plate on the dark page. The plate is
+   transparent in the light theme; the outline widens it without moving the layout. */
+.learn img {
+  flex: none;
+  width: 88px;
+  height: 120px;
+  object-fit: contain;
+  background: var(--logo-plate);
+  border-radius: 8px;
+  outline: 4px solid var(--logo-plate);
 }
 
 .learn div { flex: 1 1 0; min-width: 0; }

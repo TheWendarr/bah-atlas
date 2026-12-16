@@ -134,25 +134,33 @@ points along every land border, and that 30 border towns fall on the right side.
 6 draws only Web Mercator and the globe, so Albers would mean re-projecting every tile set,
 basemap included, ahead of time.
 
-## Light and dark (decision D40)
+## Light and dark (decisions D40, D41)
 
-The site follows the reader's system colour scheme (`prefers-color-scheme`). There is no
-switch on the page; the browser's or the system's setting decides.
+The site opens in the reader's system colour scheme (`prefers-color-scheme`) and follows
+it. A reader can pick Light or Dark instead (D41): the header's theme button on wider
+screens, the Appearance row in the menu on phones. The choice is kept in that browser
+(`localStorage`, key `bah-atlas:theme`) and every open tab of the site follows it;
+System removes it, and the site follows the system again.
 
 | Part | How it changes |
 |---|---|
-| Interface | Every colour is a token on `:root` in `src/site.css`, set again under `@media (prefers-color-scheme: dark)`. `color-scheme: light dark` and the `color-scheme` meta tag on each page give native selects, inputs and scrollbars the same theme; two `theme-color` tags colour the phone browser bar |
+| Interface | Every colour is a token on `:root` in `src/site.css`. The dark set applies under `@media (prefers-color-scheme: dark)` unless `<html data-theme="light">`, and under `<html data-theme="dark">`; the two copies must match (tested). `color-scheme: light dark` and the `color-scheme` meta tag on each page give native selects, inputs and scrollbars the same theme; two `theme-color` tags colour the phone browser bar |
 | Basemap | One style. Each colour that changes reads the global state `theme`: `["case", ["==", ["global-state", "theme"], "dark"], dark, light]`. The dark values are `DARK` and `DARK_PAINT` in `tools/basemap_style.mjs`; D39's order holds in both (U.S. lightest, water a step darker, foreign land darkest) |
-| First frame | `basemapStyle` in `src/map.js` sets the state's default from `matchMedia` before the map is created, so a dark page never draws a light map first |
-| A change while open | `followTheme` calls `map.setGlobalStateProperty`. Only paint values change: no `setStyle`, no reload, and every area keeps its feature-state (class, selection, pins) |
+| The choice | `src/theme.js` keeps it, puts it on `<html data-theme>` and points the browser bar's `theme-color` at the page's ground. `src/theme-early.js` is a classic script the build names by its content and puts before each page's stylesheet, so a stored choice is on `<html>` before the first paint (the policy allows no inline script). `src/site.js` wires the buttons; the build writes their markup into every page (`{{THEME}}`, `{{APPEARANCE}}`, `{{THEME_SCRIPT}}`) |
+| First frame | `basemapStyle` in `src/map.js` sets the state's default from the theme now drawn before the map is created, so a dark page never draws a light map first |
+| A change while open | `followTheme` calls `map.setGlobalStateProperty` on a choice, a choice in another tab, or a change of the system's scheme. Only paint values change: no `setStyle`, no reload, and every area keeps its feature-state (class, selection, pins) |
 | Data colours | Unchanged. The class colours and `no_data_color` come from B21 and mean the same in both themes, so the legend always matches the map (X7). The selection and pin outlines and the MHA edges are drawn on those fills, so they stay the same too |
 | Logo (Contact) | Black lettering on a transparent image, so it sits on a light plate in the dark theme |
 
-`test/theme.test.mjs` checks that every token has a dark value, 4.5:1 text contrast in
+`test/theme.test.mjs` checks that every token has a dark value, that the two dark sets
+match, that every page loads the early script before its stylesheet, 4.5:1 text contrast in
 both themes (X10), D39's order in both, that the map's CSS `--water` is the style's water,
 and the meta tags on every page. `test/e2e/theme.test.mjs` opens every page dark, compares
 the map's classes in both themes, and switches the scheme with a selected and a pinned area
-open, checking their state and the ground's pixels.
+open, checking their state and the ground's pixels. For the switch it checks a choice
+on the map and on a reading page, that it survives a reload and reaches other tabs, that
+Light holds against a dark system, that System follows the system again, Escape, and the
+phone menu.
 
 ## The ZIP view (C26–C28, decision D36)
 

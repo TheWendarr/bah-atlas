@@ -15,7 +15,11 @@ function tokens(block) {
   return Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
 }
 const light = tokens(css.match(/^:root \{([\s\S]*?)^\}/m)[1]);
-const darkBlock = css.match(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}\s*\}/);
+// D41: the dark set is written twice, once for the system's dark scheme and once for a
+// reader who chose Dark.
+const systemDark = css.match(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{([\s\S]*?)\}\s*\}/);
+const chosenDark = css.match(/^:root\[data-theme="dark"\] \{([\s\S]*?)^\}/m);
+const darkBlock = systemDark;
 const dark = { ...light, ...tokens(darkBlock[1]) };
 const THEMES = { light, dark };
 
@@ -31,6 +35,32 @@ const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
+
+test("the system's dark set and the chosen dark set are the same (D41)", () => {
+  assert.ok(systemDark && chosenDark);
+  const norm = (block) => block.split("\n").map((line) => line.trim()).filter(Boolean);
+  assert.deepEqual(norm(chosenDark[1]), norm(systemDark[1]));
+  assert.match(systemDark[1], /color-scheme: dark;/);
+  assert.match(css, /:root\[data-theme="light"\] \{ color-scheme: light; \}/);
+});
+
+test("every page loads the early theme script before its stylesheet, and has the switch (D41)", () => {
+  for (const page of PAGES) {
+    const html = read(page);
+    const head = html.slice(0, html.indexOf("</head>"));
+    assert.ok(head.indexOf("{{THEME_SCRIPT}}") > 0 && head.indexOf("{{THEME_SCRIPT}}") < head.indexOf("{{CSS}}"), page);
+    assert.equal(html.split("{{THEME}}").length, 2, page);
+    assert.equal(html.split("{{APPEARANCE}}").length, 2, page);
+  }
+});
+
+test("the early script reads the same key and values as the theme module (D41)", async () => {
+  const early = read("src/theme-early.js");
+  const { THEME_KEY, CHOICES } = await import("../src/theme.js");
+  assert.ok(early.includes(`"${THEME_KEY}"`));
+  for (const choice of CHOICES.filter((c) => c !== "system")) assert.ok(early.includes(`"${choice}"`), choice);
+  assert.ok(!/^\s*(import|export)\b/m.test(early), "a classic script: no import or export");
+});
 
 test("the dark theme sets every colour token the light theme sets", () => {
   const set = tokens(darkBlock[1]);
