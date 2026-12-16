@@ -3,6 +3,7 @@
 import { MapLibreMap, addProtocol, setWorkerUrl } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { NO_CLASS } from "./classify.js";
+import { currentTheme, onThemeChange } from "./theme.js";
 
 const SOURCE = "areas";
 // C27 (D36, ICD 4b): the ZIP code tiles, one layer `zips` keyed on `zip`, from zoom 6.
@@ -26,19 +27,17 @@ const MIN_ZOOM = 2;
 export const BASEMAP_ATTRIBUTION =
   '<a href="https://protomaps.com">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// D40: the reader's colour scheme. The basemap style draws its ground, water, borders and
-// the names on them from the global state `theme`; the area fills and outlines are the
-// same in both themes, because their colours come from B21 and carry meaning.
-const DARK_SCHEME = "(prefers-color-scheme: dark)";
-export const currentTheme = () => (globalThis.matchMedia?.(DARK_SCHEME).matches ? "dark" : "light");
+// D40, D41: the basemap style draws its ground, water, borders and the names on them from
+// the global state `theme`; the area fills and outlines are the same in both themes,
+// because their colours come from B21 and carry meaning.
 
-// Follows a change of colour scheme while the page is open. Only paint values change, so
-// the areas keep their feature-state (classes, selection, pins) and nothing reloads.
+// Follows the theme while the page is open: the reader's choice, or the system's scheme.
+// Only paint values change, so the areas keep their feature-state and nothing reloads.
 export function followTheme(map) {
   if (!map.getStyle().state?.theme) return;
-  const apply = () => map.setGlobalStateProperty("theme", currentTheme());
-  apply(); // the scheme may have changed while the map was loading
-  globalThis.matchMedia?.(DARK_SCHEME).addEventListener("change", apply);
+  const apply = (theme) => map.setGlobalStateProperty("theme", theme);
+  apply(currentTheme()); // the theme may have changed while the map was loading
+  onThemeChange(apply);
 }
 
 // C4: public/basemap/style.json holds relative addresses, and the tile address changes

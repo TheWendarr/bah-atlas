@@ -28,8 +28,12 @@
   --water: #c9d1d6; /* the basemap's water (tools/basemap_style.mjs), shown until the style draws */
 }
 
+/* D41: the dark set applies when the system asks for dark and the reader has not chosen
+   Light, or when the reader has chosen Dark (data-theme on <html>, from the theme switch).
+   The two blocks must stay identical; test/theme.test.mjs checks it. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --ink: #e3e8ea;
     --ink-muted: #a3adb2;
     --ink-soft: #c6ced2;
@@ -52,6 +56,32 @@
     --water: #2b3337;
   }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e3e8ea;
+  --ink-muted: #a3adb2;
+  --ink-soft: #c6ced2;
+  --rule: #30393d;
+  --rule-soft: #283034;
+  --ground: #13181a;
+  --tint: #1c2326;
+  --hover: #222a2e;
+  --field-edge: #56636a;
+  --primary-hover: #c4ccd0;
+  --credits: #9aa4a9;
+  --warm: #33280f;
+  --warm-edge: #d9962e;
+  --alert: #3a1d1f;
+  --alert-edge: #e5636a;
+  --swatch-edge: rgb(255 255 255 / 0.25);
+  --shadow-k: 3;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --logo-plate: #f4f6f7;
+  --water: #2b3337;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -112,6 +142,92 @@
 .icon-button:focus-visible,
 .site-menu a:focus-visible,
 .site-menu button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* D41: the theme switch. A button in the header opens System, Light and Dark; on phones
+   the same choices sit in the menu under Appearance. */
+.theme-switch { position: relative; }
+
+.theme-button {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.theme-button:hover,
+.theme-button[aria-expanded="true"] { color: var(--ink); background: var(--hover); }
+
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  font-family: system-ui, sans-serif;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.12 * var(--shadow-k)));
+}
+
+.theme-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.theme-menu button::before { content: ""; width: 1em; }
+
+.theme-menu button[aria-pressed="true"] { font-weight: 600; }
+
+.theme-menu button[aria-pressed="true"]::before { content: "\2713"; }
+
+.theme-menu button:hover { background: var(--hover); }
+
+.theme-button:focus-visible,
+.theme-menu button:focus-visible,
+.segmented button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.menu-appearance { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 0; }
+
+.segmented { display: flex; border: 1px solid var(--field-edge); border-radius: 8px; overflow: hidden; }
+
+.segmented button {
+  flex: 1 1 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--ground);
+  border: 0;
+  cursor: pointer;
+}
+
+.segmented button + button { border-left: 1px solid var(--field-edge); }
+
+.segmented button[aria-pressed="true"] { font-weight: 600; color: var(--ground); background: var(--ink); }
+
+.segmented button:focus-visible { outline-offset: -3px; }
 
 /* The phone menu: a sheet under the header holding every page, and on the map page the
    actions for the current view. */
@@ -184,6 +300,8 @@ body.menu-open { overflow: hidden; }
   .site-nav { display: none; }
 
   .icon-button { display: flex; }
+
+  .theme-switch { display: none; }
 }
 
 /* The menu belongs to phones; a window widened while it is open goes back to the bar. */
