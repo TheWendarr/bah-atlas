@@ -3,6 +3,7 @@
 // feature-state. Run after `node build.mjs --dev`, or set SITE_URL for the deployed site.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -14,9 +15,23 @@ const LIVE = Boolean(process.env.SITE_URL);
 const BLOCKED_INLINE_SCRIPT = /^Executing inline script violates/;
 const WEBGL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 const PAGES = ["about.html", "historical.html", "methodology.html", "sources.html", "contact.html"];
-// Points with no area over them: northern Mexico (foreign land) and the Gulf of Mexico.
-const MEXICO = [-102, 26.5];
-const GULF = [-90, 26];
+// Views whose centre has no area and no overlay over it: open water in the Gulf of Mexico,
+// and northern Mexico (foreign land). The map's centre is clear of the panel, the legend
+// card and the jump buttons at every width these tests use.
+const GULF = { center: [-92, 25], zoom: 5 };
+const MEXICO = { center: [-103.5, 28.5], zoom: 6 };
+// The colours the style should draw there, light and dark (tools/basemap_style.mjs).
+const STYLE = JSON.parse(readFileSync(new URL("../../public/basemap/style.json", import.meta.url), "utf8"));
+function themedColour(layerId, property) {
+  const [, , dark, light] = STYLE.layers.find((layer) => layer.id === layerId).paint[property];
+  const rgb = (hex) => hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16));
+  return { light: rgb(light), dark: rgb(dark) };
+}
+const WATER = themedColour("background", "background-color");
+const FOREIGN = themedColour("land-foreign", "fill-color");
+// Within a few levels of the style's colour: the renderer may round.
+const near = (actual, expected, what) =>
+  assert.ok(actual.every((value, i) => Math.abs(value - expected[i]) <= 3), `${what}: drew ${actual}, expected ${expected}`);
 
 let browser;
 let site;
@@ -54,11 +69,28 @@ const settle = (page) =>
   page.waitForFunction(() => window.bahAtlas.idle(), null, { timeout: 30_000 }).then(() => page.waitForTimeout(300));
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-// The colour of one screen pixel, read from a 1x1 screenshot (an RGB or RGBA PNG).
-async function pixel(page, lngLat) {
-  const [x, y] = await page.evaluate((point) => window.bahAtlas.pointOf(point), lngLat);
+// Moves the map to a view and returns the colour of the pixel at the map's centre, read
+// from a 1x1 screenshot (an RGB or RGBA PNG). Each call must change the view, so the map
+// draws again and fires idle.
+async function centreColour(page, view) {
+  await page.evaluate(
+    ({ center, zoom }) =>
+      Promise.race([
+        new Promise((resolve) => {
+          window.bahAtlas.nextIdle().then(resolve);
+          window.bahAtlas.zoomTo(center, zoom);
+        }),
+        new Promise((resolve) => setTimeout(resolve, 15_000)),
+      ]),
+    view,
+  );
+  await page.waitForTimeout(200);
   const box = await page.locator("#map").boundingBox();
-  const png = await page.screenshot({ clip: { x: box.x + x, y: box.y + y, width: 1, height: 1 } });
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  const hit = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.tagName, [x, y]);
+  assert.equal(hit, "CANVAS", `something covers the map's centre at ${x},${y}`);
+  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
   let at = 8;
   let data = Buffer.alloc(0);
   let channels = 4;
@@ -73,7 +105,6 @@ async function pixel(page, lngLat) {
   const raw = inflateSync(data); // one filter byte, then the pixel
   return [...raw.subarray(1, 1 + channels)].slice(0, 3);
 }
-const brightness = ([r, g, b]) => (r + g + b) / 3;
 
 test("every reading page draws on the dark ground with no errors", async () => {
   for (const path of PAGES) {
@@ -103,26 +134,29 @@ test("a change of colour scheme repaints the ground and keeps every area's state
   const { page, errors } = await open("", "light");
   await page.evaluate(() => window.bahAtlas.set({ selected: "CO046", compare: ["NC182"] }));
   await settle(page);
-  const before = await page.evaluate(() => ["CO046", "NC182"].map((code) => window.bahAtlas.featureState(code)));
-  const lightGround = await pixel(page, MEXICO);
-  const lightWater = await pixel(page, GULF);
+  const states = () => page.evaluate(() => ["CO046", "NC182"].map((code) => window.bahAtlas.featureState(code)));
+  const before = await states();
+  assert.equal(before[0].selected, true);
+  assert.equal(before[1].pinned, true);
+  const lightWater = await centreColour(page, GULF);
+  const lightGround = await centreColour(page, MEXICO);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.waitForFunction(() => window.bahAtlas.theme() === "dark");
-  await settle(page);
-  assert.deepEqual(await page.evaluate(() => ["CO046", "NC182"].map((code) => window.bahAtlas.featureState(code))), before);
-  assert.equal(before[0].selected, true);
-  assert.equal(before[1].pinned, true);
-  const darkGround = await pixel(page, MEXICO);
-  const darkWater = await pixel(page, GULF);
-  assert.ok(brightness(darkGround) < brightness(lightGround) - 40, `foreign land ${lightGround} to ${darkGround}`);
-  assert.ok(brightness(darkWater) < brightness(lightWater) - 60, `water ${lightWater} to ${darkWater}`);
+  assert.deepEqual(await states(), before);
   assert.equal(await background(page), "rgb(19, 24, 26)");
+  const darkWater = await centreColour(page, GULF);
+  const darkGround = await centreColour(page, MEXICO);
+  near(lightWater, WATER.light, "water, light");
+  near(lightGround, FOREIGN.light, "foreign land, light");
+  near(darkWater, WATER.dark, "water, dark");
+  near(darkGround, FOREIGN.dark, "foreign land, dark");
 
   await page.emulateMedia({ colorScheme: "light" });
   await page.waitForFunction(() => window.bahAtlas.theme() === "light");
-  await settle(page);
-  assert.deepEqual(await pixel(page, MEXICO), lightGround);
+  const backWater = await centreColour(page, GULF);
+  near(backWater, WATER.light, "water, back to light");
+  assert.deepEqual(await states(), before);
   assert.deepEqual(errors, []);
   await page.close();
 });
