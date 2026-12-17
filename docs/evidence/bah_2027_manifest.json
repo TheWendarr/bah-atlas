@@ -1,0 +1,70 @@
+{
+  "nodes": [
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "source_node": "A1",
+  "source": "U.S. DoD Defense Travel Management Office (DTMO), BAH ASCII release",
+  "source_artifact": "BAH-ASCII-2027.zip",
+  "input_file": "BAH-ASCII-2027.zip",
+  "input_sha256": "3a614de79ecb337c058c693619eec4023111b4cadab44a3b1c28c3a14dcefea7",
+  "source_year": 2027,
+  "ingested_at_utc": "2026-12-17T19:59:37+00:00",
+  "pay_grade_schema": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "O1E",
+    "O2E",
+    "O3E",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5",
+    "O6",
+    "O7",
+    "O8",
+    "O9",
+    "O10"
+  ],
+  "counts": {
+    "crosswalk_zips": 40952,
+    "distinct_mha_codes": 339,
+    "real_mhas": 299,
+    "ccg_codes": 39,
+    "unknown_codes": 1,
+    "zips_by_class": {
+      "ccg": 20436,
+      "mha": 20302,
+      "unknown": 214
+    },
+    "rate_rows": 18252
+  },
+  "outputs": [
+    "zip_mha.csv",
+    "zip_mha_geo.csv",
+    "mha_names.csv",
+    "bah_rates.csv"
+  ],
+  "output_sha256": {
+    "zip_mha.csv": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "zip_mha_geo.csv": "fb550fa5bc14ac5d6a18d9897b99b635fd9aebb53298ba45e22b447c8280f564",
+    "mha_names.csv": "4d37b6aaa103bac8adbe9aa5abcda9c1dba77c9e4d0c42a81b4ece90d6d16513",
+    "bah_rates.csv": "20a0ae62e885de26f89a5077b56eee33e259530c6afbd9fa77375b3c5dc4d882"
+  },
+  "warnings": []
+}

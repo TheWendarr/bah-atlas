@@ -5,7 +5,7 @@
     "B14",
     "B15"
   ],
-  "generated_at": "2026-11-13T20:32:09+00:00",
+  "generated_at": "2026-12-17T20:00:18+00:00",
   "inputs": {
     "A12": "profiles.json",
     "A13": "classification.json",
@@ -18,29 +18,29 @@
     "B30": "mha_ownership_by_type.csv"
   },
   "input_sha256": {
-    "A12": "07b250f169d8c73c617b576f35bb9e3abb216415b793882732f53e4fd7bab5c6",
+    "A12": "186ce8a4da935ccecae94d4c9565c38454cea10492b42446cca2dfac75e8d188",
     "A13": "db6d31cc8daa7887bf6c1bc96f81f236fc551d6f3737ca501ce36dcb96bf7ab7",
-    "A14": "c3630ed699f8360f280a23e71a5274a2d9a327e7297206f171a61a647ba00805",
-    "B4": "f1912660e5752189f2d8642c956a24615f5c7f710b0e256fe6626b2e1e6ffbf3",
-    "B8": "e5f4031c76455fc146d8864ee2158839beadad67d9666e460d1aea2d1a31fdff",
-    "B10": "66df87450290c8306e19db85bc460ec2fa862d0500ce3a9ea4016a457bee345c",
-    "B29": "e8f5f52f70b11f4ffcb7354f5cda792b61fdbaea316e76c0f4bb4d0912b0035e",
-    "B11": "42fb22dea40ccfc73917e4cd8d5a408a3f691e95d2719860446f3632c1e7646d",
-    "B30": "d6258cb171950bfe1ff11653d67ec8e53568c96b366b0ef486f1214fc4233b63"
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07",
+    "B4": "20a0ae62e885de26f89a5077b56eee33e259530c6afbd9fa77375b3c5dc4d882",
+    "B8": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0",
+    "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
+    "B29": "e966a721268d1014d3c1bd5e0e9d6e074964978aec0595a2743d394e7162ffa8",
+    "B11": "ea4889ef8172857d353df79483905170ab95ded3bbf0d5d112701c6c7931eeb9",
+    "B30": "d709b4a6e93d86356cebb32698908d3157f0e86347decedaf8f71613cd37d37b"
   },
   "statutory_basis": "37 U.S.C. 403(b)(3): BAH = local cost of adequate housing - 5% of the national average cost for the pay grade and dependency status",
   "cost_share": {
     "method": "5% of the national mean BAH rate for the pay grade and dependency status (DTMO); statutory basis 37 U.S.C. 403(b)(3)(A)(ii) and (B)",
-    "year": 2026,
-    "source": "Defense Travel Management Office, 2026 BAH Out-of-Pocket Amounts",
-    "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2026-BAH_OOP_Amounts.pdf",
-    "artifact": "data/raw/2026-BAH_OOP_Amounts.pdf",
-    "sha256": "375ff25e5e8d0eb5d81f5d427534a672310c35bb745d40b31ceb7ba3c72520c3",
-    "values_read": "E05 with dependents $126 (without $110); O03 with dependents $151 (without $138); every cell in config/housing_standards.json",
-    "verified": "2026-10-17",
+    "year": 2027,
+    "source": "Defense Travel Management Office, 2027 BAH Out-of-Pocket Amounts",
+    "url": "https://www.travel.dod.mil/Portals/119/Documents/BAH/PDF_BAH_OOP_Amounts/2027-BAH_OOP_Amounts.pdf",
+    "artifact": "data/raw/2027-BAH_OOP_Amounts.pdf",
+    "sha256": "6d7edf325ff3510d9882bef823521bc6d0ddf40fbe00110a6f761f824625d3b1",
+    "values_read": "E05 with dependents $128 (without $111); O03 with dependents $154 (without $140); every cell in config/housing_standards.json",
+    "verified": "2026-12-17",
     "per_profile": {
-      "e5_dep": 126,
-      "o3_dep": 151
+      "e5_dep": 128,
+      "o3_dep": 154
     }
   },
   "flat_95_sensitivity_target": 0.95,
@@ -59,26 +59,37 @@
   },
   "windows": {
     "B8": [
+      "2025-12",
       "2026-01",
       "2026-02",
       "2026-03",
       "2026-04",
       "2026-05",
       "2026-06",
-      "2026-07"
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
     ],
     "B9": [
+      "2025-12",
       "2026-01",
       "2026-02",
       "2026-03",
       "2026-04",
       "2026-05",
       "2026-06",
-      "2026-07"
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
     ],
-    "B11_rate": "2026-01:2026-07",
-    "B10": "HUD FY2026 SAFMR (fixed vintage, no monthly window)"
+    "B11_rate": "2025-12:2026-11",
+    "B10": "HUD FY2027 SAFMR (fixed vintage, no monthly window)"
   },
+  "safmr_vintage": "FY2027",
   "mhas": 299,
   "profiles": {
     "e5_dep": {
@@ -90,163 +101,159 @@
         "share": 0
       },
       "anchor_bedrooms": 2,
-      "cost_share_monthly": 126,
+      "cost_share_monthly": 128,
       "rent": {
         "mhas": 299,
-        "mhas_with_value": 289,
+        "mhas_with_value": 290,
         "adequacy_ratio": {
-          "min": 0.6783,
-          "median": 1.1357,
-          "max": 1.6792
+          "min": 0.8068,
+          "median": 1.15,
+          "max": 1.7314
         },
         "coverage_ratio": {
-          "min": 0.6222,
-          "median": 1.0721,
-          "max": 1.6215
+          "min": 0.755,
+          "median": 1.0851,
+          "max": 1.6437
         },
         "design_coverage_median": 0.9355,
-        "design_gap_usd_median": 268.3,
-        "mhas_below_design": 44,
-        "mhas_at_or_above_full_cost": 208,
+        "design_gap_usd_median": 295.8,
+        "mhas_below_design": 36,
+        "mhas_at_or_above_full_cost": 223,
         "flat95_vs_design": {
-          "mhas_below_flat_95": 52,
+          "mhas_below_flat_95": 42,
           "short_under_flat_95_only": [
-            "AR012",
-            "ID084",
-            "KS101",
-            "MS168",
+            "IL088",
+            "MO164",
+            "MS171",
             "NC177",
-            "TX283",
-            "WA313",
-            "WV454"
+            "NC186",
+            "OK236",
+            "WI318"
           ],
-          "short_under_design_only": []
+          "short_under_design_only": [
+            "CA027"
+          ]
         },
         "adequacy_ratio_classes": {
-          "Below 85%: far below the statutory design": 11,
-          "85-92%: well below design": 9,
-          "92-97%: below design": 13,
-          "97-103%: at the statutory design point": 24,
-          "103-108%: above design": 35,
-          "108-115%: well above design": 66,
-          "115% and above: far above design": 131
+          "Below 85%: far below the statutory design": 5,
+          "85-92%: well below design": 7,
+          "92-97%: below design": 9,
+          "97-103%: at the statutory design point": 26,
+          "103-108%: above design": 27,
+          "108-115%: well above design": 71,
+          "115% and above: far above design": 145
         },
         "design_gap_usd_classes": {
-          "Short of design by over $500": 6,
-          "Short by $250-500": 6,
-          "Short by $50-250": 24,
-          "Within $50 of design": 21,
-          "Over by $50-250": 84,
-          "Over by $250-500": 74,
-          "Over by more than $500": 74
+          "Short of design by over $500": 0,
+          "Short by $250-500": 7,
+          "Short by $50-250": 16,
+          "Within $50 of design": 23,
+          "Over by $50-250": 83,
+          "Over by $250-500": 81,
+          "Over by more than $500": 80
         },
         "coverage_ratio_classes": {
-          "Below 85%: severe shortfall": 19,
-          "85-90%: shortfall": 15,
-          "90-94%: below target": 13,
-          "94-96%: at the 95% target": 8,
-          "96-100%: above target": 26,
-          "100-105%: full coverage": 43,
+          "Below 85%: severe shortfall": 10,
+          "85-90%: shortfall": 10,
+          "90-94%: below target": 18,
+          "94-96%: at the 95% target": 7,
+          "96-100%: above target": 22,
+          "100-105%: full coverage": 58,
           "105% and above: surplus": 165
         },
         "surplus_usd_classes": {
-          "Gap over $500": 8,
-          "Gap $250-500": 18,
-          "Gap $50-250": 38,
-          "Within $50 of full cost": 45,
-          "Surplus $50-250": 79,
-          "Surplus $250-500": 46,
-          "Surplus over $500": 55
+          "Gap over $500": 2,
+          "Gap $250-500": 13,
+          "Gap $50-250": 39,
+          "Within $50 of full cost": 40,
+          "Surplus $50-250": 78,
+          "Surplus $250-500": 60,
+          "Surplus over $500": 58
         },
         "status_counts": {
-          "ok": 289,
-          "no_zori": 10
+          "ok": 290,
+          "no_zori": 9
         }
       },
       "rent_safmr_crosscheck": {
         "mhas_with_value": 299,
         "adequacy_ratio": {
-          "min": 0.9489,
-          "median": 1.5057,
-          "max": 2.5266
+          "min": 0.9677,
+          "median": 1.5084,
+          "max": 2.3623
         },
         "mhas_below_design": 1,
-        "median_adequacy_diff_zori_minus_safmr": -0.3679
+        "median_adequacy_diff_zori_minus_safmr": -0.3358
       },
       "buy": {
         "mhas": 299,
-        "mhas_with_value": 289,
+        "mhas_with_value": 290,
         "adequacy_ratio": {
-          "min": 0.5458,
-          "median": 0.9874,
-          "max": 1.8692
+          "min": 0.6012,
+          "median": 0.9815,
+          "max": 1.9862
         },
         "coverage_ratio": {
-          "min": 0.5147,
-          "median": 0.9339,
-          "max": 1.7774
+          "min": 0.5693,
+          "median": 0.9297,
+          "max": 1.8615
         },
-        "design_coverage_median": 0.9431,
-        "design_gap_usd_median": -27.3,
-        "mhas_below_design": 150,
-        "mhas_at_or_above_full_cost": 102,
+        "design_coverage_median": 0.9435,
+        "design_gap_usd_median": -45.2,
+        "mhas_below_design": 159,
+        "mhas_at_or_above_full_cost": 105,
         "flat95_vs_design": {
-          "mhas_below_flat_95": 155,
+          "mhas_below_flat_95": 161,
           "short_under_flat_95_only": [
             "GA072",
-            "LA113",
-            "MS169",
-            "NC180",
-            "NM205",
-            "NV212",
-            "TX274",
+            "IL090",
+            "MO162",
             "TX286"
           ],
           "short_under_design_only": [
-            "CA036",
-            "NY219",
-            "RI257"
+            "CO045",
+            "MA377"
           ]
         },
         "adequacy_ratio_classes": {
-          "Below 85%: far below the statutory design": 62,
-          "85-92%: well below design": 36,
-          "92-97%: below design": 31,
-          "97-103%: at the statutory design point": 45,
-          "103-108%: above design": 18,
-          "108-115%: well above design": 31,
-          "115% and above: far above design": 66
+          "Below 85%: far below the statutory design": 68,
+          "85-92%: well below design": 28,
+          "92-97%: below design": 42,
+          "97-103%: at the statutory design point": 37,
+          "103-108%: above design": 19,
+          "108-115%: well above design": 33,
+          "115% and above: far above design": 63
         },
         "design_gap_usd_classes": {
-          "Short of design by over $500": 54,
+          "Short of design by over $500": 57,
           "Short by $250-500": 33,
-          "Short by $50-250": 49,
-          "Within $50 of design": 33,
-          "Over by $50-250": 45,
-          "Over by $250-500": 45,
-          "Over by more than $500": 30
+          "Short by $50-250": 53,
+          "Within $50 of design": 23,
+          "Over by $50-250": 51,
+          "Over by $250-500": 49,
+          "Over by more than $500": 24
         },
         "coverage_ratio_classes": {
-          "Below 85%: severe shortfall": 91,
-          "85-90%: shortfall": 26,
-          "90-94%: below target": 31,
-          "94-96%: at the 95% target": 18,
-          "96-100%: above target": 21,
-          "100-105%: full coverage": 20,
-          "105% and above: surplus": 82
+          "Below 85%: severe shortfall": 90,
+          "85-90%: shortfall": 31,
+          "90-94%: below target": 32,
+          "94-96%: at the 95% target": 13,
+          "96-100%: above target": 19,
+          "100-105%: full coverage": 27,
+          "105% and above: surplus": 78
         },
         "surplus_usd_classes": {
-          "Gap over $500": 71,
-          "Gap $250-500": 46,
-          "Gap $50-250": 62,
-          "Within $50 of full cost": 18,
-          "Surplus $50-250": 41,
-          "Surplus $250-500": 33,
-          "Surplus over $500": 18
+          "Gap over $500": 69,
+          "Gap $250-500": 51,
+          "Gap $50-250": 56,
+          "Within $50 of full cost": 24,
+          "Surplus $50-250": 42,
+          "Surplus $250-500": 34,
+          "Surplus over $500": 14
         },
         "status_counts": {
-          "ok": 289,
-          "piti_only_no_zori": 10,
+          "ok": 290,
+          "piti_only_no_zori": 9,
           "no_home_value": 0
         }
       }
@@ -260,166 +267,168 @@
         "share": 0.98
       },
       "anchor_bedrooms": 3,
-      "cost_share_monthly": 151,
+      "cost_share_monthly": 154,
       "rent": {
         "mhas": 299,
-        "mhas_with_value": 289,
+        "mhas_with_value": 290,
         "adequacy_ratio": {
-          "min": 0.7446,
-          "median": 1.0672,
-          "max": 1.5744
+          "min": 0.7842,
+          "median": 1.0877,
+          "max": 1.6742
         },
         "coverage_ratio": {
-          "min": 0.6991,
-          "median": 1.0049,
-          "max": 1.5033
+          "min": 0.734,
+          "median": 1.0251,
+          "max": 1.6004
         },
-        "design_coverage_median": 0.9427,
-        "design_gap_usd_median": 168.55,
-        "mhas_below_design": 88,
-        "mhas_at_or_above_full_cost": 153,
+        "design_coverage_median": 0.9411,
+        "design_gap_usd_median": 222.55,
+        "mhas_below_design": 68,
+        "mhas_at_or_above_full_cost": 177,
         "flat95_vs_design": {
-          "mhas_below_flat_95": 90,
+          "mhas_below_flat_95": 71,
           "short_under_flat_95_only": [
-            "AL006",
-            "MO160",
-            "ND188",
-            "TX285",
-            "UT357"
+            "AL004",
+            "CA021",
+            "GA074",
+            "MD432",
+            "MS168",
+            "MS169",
+            "NC186",
+            "VA298"
           ],
           "short_under_design_only": [
-            "CA037",
-            "CT051",
-            "MD133"
+            "CA035",
+            "CA044",
+            "FL069",
+            "MI155",
+            "NY217"
           ]
         },
         "adequacy_ratio_classes": {
-          "Below 85%: far below the statutory design": 12,
-          "85-92%: well below design": 15,
-          "92-97%: below design": 32,
-          "97-103%: at the statutory design point": 52,
-          "103-108%: above design": 43,
-          "108-115%: well above design": 52,
-          "115% and above: far above design": 83
+          "Below 85%: far below the statutory design": 3,
+          "85-92%: well below design": 19,
+          "92-97%: below design": 21,
+          "97-103%: at the statutory design point": 49,
+          "103-108%: above design": 49,
+          "108-115%: well above design": 51,
+          "115% and above: far above design": 98
         },
         "design_gap_usd_classes": {
-          "Short of design by over $500": 9,
-          "Short by $250-500": 19,
-          "Short by $50-250": 44,
-          "Within $50 of design": 31,
-          "Over by $50-250": 68,
-          "Over by $250-500": 67,
-          "Over by more than $500": 51
+          "Short of design by over $500": 3,
+          "Short by $250-500": 15,
+          "Short by $50-250": 34,
+          "Within $50 of design": 30,
+          "Over by $50-250": 74,
+          "Over by $250-500": 58,
+          "Over by more than $500": 76
         },
         "coverage_ratio_classes": {
-          "Below 85%: severe shortfall": 21,
-          "85-90%: shortfall": 29,
-          "90-94%: below target": 31,
-          "94-96%: at the 95% target": 17,
-          "96-100%: above target": 38,
-          "100-105%: full coverage": 44,
-          "105% and above: surplus": 109
+          "Below 85%: severe shortfall": 17,
+          "85-90%: shortfall": 14,
+          "90-94%: below target": 29,
+          "94-96%: at the 95% target": 22,
+          "96-100%: above target": 31,
+          "100-105%: full coverage": 61,
+          "105% and above: surplus": 116
         },
         "surplus_usd_classes": {
-          "Gap over $500": 17,
-          "Gap $250-500": 39,
-          "Gap $50-250": 66,
-          "Within $50 of full cost": 32,
-          "Surplus $50-250": 57,
+          "Gap over $500": 11,
+          "Gap $250-500": 26,
+          "Gap $50-250": 60,
+          "Within $50 of full cost": 36,
+          "Surplus $50-250": 69,
           "Surplus $250-500": 45,
-          "Surplus over $500": 33
+          "Surplus over $500": 43
         },
         "status_counts": {
-          "ok": 289,
-          "no_zori": 10
+          "ok": 290,
+          "no_zori": 9
         }
       },
       "rent_safmr_crosscheck": {
         "mhas_with_value": 299,
         "adequacy_ratio": {
-          "min": 0.9525,
-          "median": 1.478,
-          "max": 2.311
+          "min": 0.929,
+          "median": 1.4771,
+          "max": 2.1976
         },
         "mhas_below_design": 2,
-        "median_adequacy_diff_zori_minus_safmr": -0.3764
+        "median_adequacy_diff_zori_minus_safmr": -0.3493
       },
       "buy": {
         "mhas": 299,
-        "mhas_with_value": 289,
+        "mhas_with_value": 290,
         "adequacy_ratio": {
-          "min": 0.4294,
-          "median": 0.8988,
-          "max": 1.5887
+          "min": 0.4331,
+          "median": 0.9068,
+          "max": 1.7109
         },
         "coverage_ratio": {
-          "min": 0.4173,
-          "median": 0.8452,
-          "max": 1.4788
+          "min": 0.4208,
+          "median": 0.8559,
+          "max": 1.6001
         },
-        "design_coverage_median": 0.9517,
-        "design_gap_usd_median": -321.47,
-        "mhas_below_design": 219,
-        "mhas_at_or_above_full_cost": 45,
+        "design_coverage_median": 0.9513,
+        "design_gap_usd_median": -305.19,
+        "mhas_below_design": 217,
+        "mhas_at_or_above_full_cost": 49,
         "flat95_vs_design": {
-          "mhas_below_flat_95": 223,
+          "mhas_below_flat_95": 218,
           "short_under_flat_95_only": [
-            "IN097",
-            "KY339",
-            "ME390",
-            "OH231",
-            "OK236"
+            "IL335",
+            "KY339"
           ],
           "short_under_design_only": [
-            "FL056"
+            "ME139"
           ]
         },
         "adequacy_ratio_classes": {
-          "Below 85%: far below the statutory design": 105,
-          "85-92%: well below design": 62,
-          "92-97%: below design": 31,
-          "97-103%: at the statutory design point": 35,
-          "103-108%: above design": 16,
-          "108-115%: well above design": 19,
-          "115% and above: far above design": 21
+          "Below 85%: far below the statutory design": 106,
+          "85-92%: well below design": 52,
+          "92-97%: below design": 43,
+          "97-103%: at the statutory design point": 30,
+          "103-108%: above design": 13,
+          "108-115%: well above design": 21,
+          "115% and above: far above design": 25
         },
         "design_gap_usd_classes": {
-          "Short of design by over $500": 108,
-          "Short by $250-500": 50,
-          "Short by $50-250": 49,
-          "Within $50 of design": 24,
-          "Over by $50-250": 25,
-          "Over by $250-500": 24,
-          "Over by more than $500": 9
+          "Short of design by over $500": 111,
+          "Short by $250-500": 46,
+          "Short by $50-250": 54,
+          "Within $50 of design": 16,
+          "Over by $50-250": 23,
+          "Over by $250-500": 27,
+          "Over by more than $500": 13
         },
         "coverage_ratio_classes": {
-          "Below 85%: severe shortfall": 151,
-          "85-90%: shortfall": 31,
+          "Below 85%: severe shortfall": 137,
+          "85-90%: shortfall": 49,
           "90-94%: below target": 31,
-          "94-96%: at the 95% target": 19,
-          "96-100%: above target": 12,
+          "94-96%: at the 95% target": 7,
+          "96-100%: above target": 17,
           "100-105%: full coverage": 14,
-          "105% and above: surplus": 31
+          "105% and above: surplus": 35
         },
         "surplus_usd_classes": {
-          "Gap over $500": 137,
-          "Gap $250-500": 58,
-          "Gap $50-250": 41,
-          "Within $50 of full cost": 14,
+          "Gap over $500": 134,
+          "Gap $250-500": 66,
+          "Gap $50-250": 35,
+          "Within $50 of full cost": 9,
           "Surplus $50-250": 25,
-          "Surplus $250-500": 11,
-          "Surplus over $500": 3
+          "Surplus $250-500": 16,
+          "Surplus over $500": 5
         },
         "status_counts": {
-          "ok": 289,
-          "piti_only_no_zori": 10,
+          "ok": 290,
+          "piti_only_no_zori": 9,
           "no_home_value": 0
         }
       }
     }
   },
   "warnings": [
-    "1 buy primary coverage ratio(s) outside 0.3-2.5; check joins and units: o3_dep/MA119=0.2321"
+    "1 buy primary coverage ratio(s) outside 0.3-2.5; check joins and units: o3_dep/MA119=0.2425"
   ],
   "outputs": [
     "mha_rent_metrics.csv",

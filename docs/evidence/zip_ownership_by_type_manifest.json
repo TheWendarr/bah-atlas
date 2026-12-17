@@ -1,6 +1,6 @@
 {
   "node": "B34",
-  "generated_at": "2026-11-13T20:32:08+00:00",
+  "generated_at": "2026-12-17T20:00:18+00:00",
   "inputs": {
     "B9.zip": "zip_zhvi.csv",
     "B9": "mha_zhvi.csv",
@@ -13,23 +13,23 @@
     "A14": "housing_standards.json"
   },
   "input_sha256": {
-    "B9.zip": "7b9baeef461d9e0736bfc7d1176e750b12425c9f4b554d8d9f03990573fb9062",
-    "B9": "cdaba1cbcfd5b33bda73536532a05628e7e5635b5f103756b0fb5166c6b208b0",
-    "B30": "d6258cb171950bfe1ff11653d67ec8e53568c96b366b0ef486f1214fc4233b63",
-    "A8.rollup": "e3e84b027a8f094097573207980a96323f6c3de64771be93b977ac800960aacd",
+    "B9.zip": "a4f1bc1cca5fbf5055da3bee49821a478ad6b68183275a8b1924df1853de18ae",
+    "B9": "f87bbe4defbf5808c3120051f87a85b2c563e2fa67d57b489e4b59e3f4ba7bf4",
+    "B30": "d709b4a6e93d86356cebb32698908d3157f0e86347decedaf8f71613cd37d37b",
+    "A8.rollup": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
     "A9": "51455fa2249e07c0107b8972a844bbf725c52c062344b4af90f8f48129b70f30",
     "A8": "99ff8f67d930232d375d3813ffbacacd2a4a8d932d89c81fd8b17b5a6343672e",
-    "A7": "d91ae5ab2fea079a6111cf5eb835cea1734052d2a08b342f2d8c79c92bb3dc8f",
-    "B1": "eb731389fdc6d678d89eb458b24a965baa1d03bb883f2207d1a15d8d8c23cb2b",
-    "A14": "c3630ed699f8360f280a23e71a5274a2d9a327e7297206f171a61a647ba00805"
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
   },
   "config": "config/ownership.json",
   "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
-  "window_months": "2026-01:2026-07",
+  "window_months": "2025-12:2026-11",
   "rate": {
     "series": "pmms30",
-    "weeks": 30,
-    "mean_pct": 6.3137
+    "weeks": 52,
+    "mean_pct": 6.5365
   },
   "decision": "D36 (13 Nov 2026): ZIP view; the ZIP's ZHVI with the MHA's B30 home-type factors; ZIP tax rate and premium where published; MHA utilities; values outside the band left out",
   "method": {
@@ -41,29 +41,29 @@
   },
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
-    "real_mha_zips": 20280,
+    "real_mha_zips": 20302,
     "real_mhas": 299,
     "zips_skipped_by_class": {
       "unknown": 214,
-      "ccg": 20465
+      "ccg": 20436
     }
   },
   "coverage": {
-    "zips": 20280,
-    "zips_with_value": 12382,
-    "zips_tax_rate_from_zip": 7047,
-    "zips_premium_from_zip": 11813,
+    "zips": 20302,
+    "zips_with_value": 12684,
+    "zips_tax_rate_from_zip": 7149,
+    "zips_premium_from_zip": 11996,
     "rows_by_status": {
-      "zip_no_benchmark": 45924,
-      "ok": 73632,
-      "zip_outlier": 1464,
-      "piti_only_no_zori": 660
+      "zip_no_benchmark": 44184,
+      "ok": 75648,
+      "zip_outlier": 1524,
+      "piti_only_no_zori": 456
     }
   },
   "zhvi_ratio_summary": {
-    "min": 0.3335,
+    "min": 0.3346,
     "median": 1.0,
-    "max": 2.9962
+    "max": 2.9999
   },
   "model_identity": "the MHA's own value, tax rate and premium reproduce B30 in every MHA and home type (checked)",
   "limitations": [
@@ -71,7 +71,7 @@
     "a ZCTA's ACS tax estimate rests on a small sample in thinly populated ZIPs; rates outside (0, 5%) are not used"
   ],
   "warnings": [
-    "244 ZIP(s) have a ZHVI outside the band (status zip_outlier)"
+    "254 ZIP(s) have a ZHVI outside the band (status zip_outlier)"
   ],
   "outputs": [
     "zip_ownership_by_type.csv"

@@ -2,16 +2,16 @@
   "node": "B5",
   "source_node": "A6",
   "source": "U.S. DoD Defense Travel Management Office (DTMO), BAH Rate Component Breakdown",
-  "bah_year": 2026,
-  "input_file": "dod_bah_rate_components_2026.pdf",
-  "input_sha256": "a0cbf7f4dad787ffbb3605c151f69c61ee4e2dd7bb39e1bcff3646bed8b69800",
+  "bah_year": 2027,
+  "input_file": "dod_bah_rate_components_2027.pdf",
+  "input_sha256": "5c468f5d0ab7573f257b1ed63ce09f01ac1a8a6607530c5193c835ac5acf304f",
   "text_extractor": "pypdf",
-  "generated_at": "2026-11-13T20:31:43+00:00",
+  "generated_at": "2026-12-17T19:59:53+00:00",
   "rows": 299,
   "utilities_share": {
-    "min": 0.08,
-    "max": 0.27,
-    "mean": 0.1597
+    "min": 0.09,
+    "max": 0.29,
+    "mean": 0.1701
   },
   "precision_note": "Source percentages are rounded to 1%; shares renormalised to sum to 1.",
   "warnings": [

@@ -96,10 +96,16 @@ test("the three results the plan requires are stated plainly (C21)", async () =>
   assert.equal(await page.isVisible('[data-required="benchmark"]'), true);
   // 2. Part of the ln_rent coefficient is mechanical (the shared denominator).
   assert.match(await text(page, '[data-required="shared-denominator"]'), /mechanical/);
-  // 3. The rent-growth reading changes with model form, from B21.
-  const growth = UI.findings.h2.predictors.find((predictor) => predictor.id === "rent_growth_pct");
-  assert.equal(growth.model_form_agrees, false);
-  assert.match(await text(page, '[data-predictor="rent_growth_pct"] td.reading'), /depends on model form/);
+  // 3. Where the model form is ambiguous, a reading that changes with it says so, from B21.
+  //    2026: ambiguous, and rent_growth_pct depends on model form. A year whose LM tests pick
+  //    one model has no alternative fit, so no reading can differ (model_form_agrees null).
+  const { h2 } = UI.findings;
+  const differs = h2.predictors.filter((predictor) => predictor.model_form_agrees === false);
+  if (!h2.ambiguous_form) assert.deepEqual(differs, [], "no alternative model, so no reading can differ");
+  for (const predictor of differs) {
+    assert.match(await text(page, `[data-predictor="${predictor.id}"] td.reading`), /depends on model form/, predictor.id);
+  }
+  assert.equal(await page.locator(".about-alt.differs").count(), differs.length);
   assert.equal(await page.isVisible('[data-required="sample-selection"]'), true);
   await page.close();
 });

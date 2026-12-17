@@ -1,6 +1,6 @@
 {
   "node": "B29",
-  "generated_at": "2026-11-13T20:32:01+00:00",
+  "generated_at": "2026-12-17T20:00:11+00:00",
   "inputs": {
     "B8": "mha_zori.csv",
     "B10": "mha_safmr.csv",
@@ -12,16 +12,16 @@
     "A14": "housing_standards.json"
   },
   "input_sha256": {
-    "B8": "e5f4031c76455fc146d8864ee2158839beadad67d9666e460d1aea2d1a31fdff",
-    "B10": "66df87450290c8306e19db85bc460ec2fa862d0500ce3a9ea4016a457bee345c",
-    "A15.sfr": "8519d086e6ca4317a457d8575065408d1191063a303b1861a612c559ef0df5b6",
-    "A15.mfr": "b0c6483fd6677bde9c9d7ba025e0ddc39b2669d06fa1a129363f97cf778fd66d",
-    "A15.all": "1397d89685ad547c94771e6527fb58c5ff057e1c6c3c57b4637ff98de1f45c5a",
-    "A4": "50dce14cddd4e3cf27da5b84708fa79dd85e982bd8831c4c12e04f6b7c967719",
-    "B1": "eb731389fdc6d678d89eb458b24a965baa1d03bb883f2207d1a15d8d8c23cb2b",
-    "A14": "c3630ed699f8360f280a23e71a5274a2d9a327e7297206f171a61a647ba00805"
+    "B8": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0",
+    "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
+    "A15.sfr": "43e2cc68503959f7aae1478a40d5f8bfc7726afa2d571880a2d0994bdf9ed541",
+    "A15.mfr": "fc2469deca2e644b80ede0f84b744226b0da05eb7e29087f903fcac87d223246",
+    "A15.all": "20f90f3208765d9dde09a1710dfb2ba5bb885c2fa60c0422cdeedee83f110b60",
+    "A4": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
   },
-  "window_months": "2026-01:2026-07",
+  "window_months": "2025-12:2026-11",
   "decision": "D34 (7 Nov 2026): the Zillow type ratio is size-matched before the bedroom ratio is applied",
   "method": {
     "rent": "B8 zori_utilities_adjusted x applied_factor x bedroom_ratio",
@@ -39,27 +39,27 @@
   "single_family_not_below_townhouse": true,
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
-    "real_mha_zips": 20280,
+    "real_mha_zips": 20302,
     "real_mhas": 299,
     "zips_skipped_by_class": {
       "unknown": 214,
-      "ccg": 20465
+      "ccg": 20436
     }
   },
   "metros": {
-    "A15.all_with_value": 665,
+    "A15.all_with_value": 682,
     "A15.sfr": {
-      "metros_with_value": 529,
-      "rows": 608
+      "metros_with_value": 535,
+      "rows": 583
     },
     "A15.mfr": {
-      "metros_with_value": 549,
-      "rows": 630
+      "metros_with_value": 562,
+      "rows": 621
     },
-    "zip_metro_names": 379,
-    "zip_metro_names_matched": 351,
+    "zip_metro_names": 381,
+    "zip_metro_names_matched": 353,
     "matching": {
-      "matched_exact": 204,
+      "matched_exact": 206,
       "matched_by_principal_city": 147,
       "ambiguous": [],
       "unmatched": [
@@ -69,12 +69,12 @@
         "Cadillac, MI",
         "Cambridge, MD",
         "Eufaula, AL-GA",
-        "Fallon, NV",
         "Fremont, OH",
         "Grand Rapids, MN",
         "Ketchikan, AK",
         "Kill Devil Hills, NC",
         "Laurel, MS",
+        "Los Alamos, NM",
         "Ludington, MI",
         "Morgan City, LA",
         "Moultrie, GA",
@@ -84,8 +84,8 @@
         "Salem, OH",
         "Sault Ste. Marie, MI",
         "Scottsburg, IN",
+        "Sedalia, MO",
         "Shawano, WI",
-        "Spearfish, SD",
         "Sweetwater, TX",
         "Vicksburg, MS",
         "Vineyard Haven, MA",
@@ -93,125 +93,125 @@
         "West Point, MS"
       ]
     },
-    "mha_zips_with_metro": 12351,
-    "mha_zips_with_a15_metro": 12259
+    "mha_zips_with_metro": 12636,
+    "mha_zips_with_a15_metro": 12531
   },
   "building_factors": {
     "apartment": {
-      "median": 0.9128,
-      "min": 0.6754,
-      "max": 0.9897,
-      "national": 0.9131,
-      "mhas_national_fallback": 15,
+      "median": 0.9132,
+      "min": 0.7098,
+      "max": 1.0706,
+      "national": 0.9132,
+      "mhas_national_fallback": 13,
       "series_bedrooms": 2,
       "size_matched": {
-        "median": 0.9114,
-        "min": 0.6754,
-        "max": 0.9897
+        "median": 0.9128,
+        "min": 0.7098,
+        "max": 1.0706
       },
       "mhas_floored_to_townhouse": 0
     },
     "single_family": {
-      "median": 1.2356,
-      "min": 0.9932,
-      "max": 1.7923,
-      "national": 1.1741,
-      "mhas_national_fallback": 12,
+      "median": 1.222,
+      "min": 0.9163,
+      "max": 1.8451,
+      "national": 1.173,
+      "mhas_national_fallback": 13,
       "series_bedrooms": 3,
       "size_matched": {
-        "median": 0.9441,
-        "min": 0.7537,
-        "max": 1.2886
+        "median": 0.9473,
+        "min": 0.6993,
+        "max": 1.3604
       },
       "mhas_floored_to_townhouse": 192
     }
   },
   "coverage": {
     "apt1": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 0,
-        "metro": 284,
-        "national": 15
+        "metro": 286,
+        "national": 13
       },
       "rent_monthly": {
-        "min": 849.34,
-        "median": 1468.96,
-        "max": 3361.67
+        "min": 827.5,
+        "median": 1480.55,
+        "max": 3368.31
       }
     },
     "apt2": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 0,
-        "metro": 284,
-        "national": 15
+        "metro": 286,
+        "national": 13
       },
       "rent_monthly": {
-        "min": 1043.98,
-        "median": 1761.16,
-        "max": 3916.23
+        "min": 1044.49,
+        "median": 1764.03,
+        "max": 4138.05
       }
     },
     "th2": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 299,
         "metro": 0,
         "national": 0
       },
       "rent_monthly": {
-        "min": 1196.56,
-        "median": 1953.56,
-        "max": 4167.51
+        "min": 1181.0,
+        "median": 1984.5,
+        "max": 4464.05
       }
     },
     "th3": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 299,
         "metro": 0,
         "national": 0
       },
       "rent_monthly": {
-        "min": 1461.84,
-        "median": 2572.24,
-        "max": 5508.78
+        "min": 1568.37,
+        "median": 2545.0,
+        "max": 5837.6
       }
     },
     "sfh3": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 0,
-        "metro": 287,
-        "national": 12
+        "metro": 286,
+        "national": 13
       },
       "rent_monthly": {
-        "min": 1461.84,
-        "median": 2636.49,
-        "max": 5508.78
+        "min": 1568.37,
+        "median": 2618.63,
+        "max": 5837.6
       }
     },
     "sfh4": {
-      "mhas_with_value": 289,
+      "mhas_with_value": 290,
       "factor_source": {
         "reference": 0,
-        "metro": 287,
-        "national": 12
+        "metro": 286,
+        "national": 13
       },
       "rent_monthly": {
-        "min": 1693.25,
-        "median": 3115.84,
-        "max": 5999.78
+        "min": 1747.88,
+        "median": 3128.18,
+        "max": 6568.08
       }
     }
   },
   "reference_identity": "2 BR townhouse = B8 in every MHA (checked)",
   "mhas": 299,
   "warnings": [
-    "15 MHA(s) take the national apartment factor (0.9131): none of their ZIPs lies in a metro with the A15 series",
-    "12 MHA(s) take the national single_family factor (1.1741): none of their ZIPs lies in a metro with the A15 series",
-    "28 metro name(s) in the ZIP file have no A15 all-homes row, even by principal city (mostly micropolitan areas Zillow does not cover): Alexander City, AL, Alice, TX, Bluffton, IN, Cadillac, MI, Cambridge, MD, Eufaula, AL-GA, Fallon, NV, Fremont, OH"
+    "13 MHA(s) take the national apartment factor (0.9132): none of their ZIPs lies in a metro with the A15 series",
+    "13 MHA(s) take the national single_family factor (1.173): none of their ZIPs lies in a metro with the A15 series",
+    "28 metro name(s) in the ZIP file have no A15 all-homes row, even by principal city (mostly micropolitan areas Zillow does not cover): Alexander City, AL, Alice, TX, Bluffton, IN, Cadillac, MI, Cambridge, MD, Eufaula, AL-GA, Fremont, OH, Grand Rapids, MN"
   ],
   "outputs": [
     "mha_rent_by_type.csv"

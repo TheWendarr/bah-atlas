@@ -89,7 +89,11 @@ test("every delivered ZIP finds its area: an MHA, a County Cost Group, the terri
     }
   }
   assert.equal(index.size, count);
-  assert.equal(count, 40_959);
+  // Rows of DTMO's sorted_zipmhaYY.txt for the year (B1 ingest count). A new year must add its
+  // count here on purpose, so a ZIP lost between the ingest and B32 cannot pass unseen.
+  const ZIPS_IN_DTMO_FILE = { 2026: 40_959, 2027: 40_952 };
+  assert.ok(YEAR in ZIPS_IN_DTMO_FILE, `add the ${YEAR} ZIP count from sorted_zipmha${YEAR % 100}.txt`);
+  assert.equal(count, ZIPS_IN_DTMO_FILE[YEAR]);
   for (const [zip, code] of [["80913", "CO046"], ["23938", "ZZ510"], ["00601", "XX499"]]) {
     const found = findZip(index, ui, zip);
     assert.equal(found.code, code, zip);

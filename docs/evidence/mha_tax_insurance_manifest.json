@@ -3,7 +3,7 @@
     "A8"
   ],
   "role": "per-MHA property tax rate (A9 ACS) and homeowners premium (A8 FIO) for B11",
-  "generated_at": "2026-11-13T20:32:00+00:00",
+  "generated_at": "2026-12-17T20:00:10+00:00",
   "inputs": {
     "A9": "acs5_2024_zcta.json",
     "A8": "Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_of_US_Homeowners_Insurance_Markets_2018-2022.xlsx",
@@ -12,17 +12,17 @@
   "input_sha256": {
     "A9": "51455fa2249e07c0107b8972a844bbf725c52c062344b4af90f8f48129b70f30",
     "A8": "99ff8f67d930232d375d3813ffbacacd2a4a8d932d89c81fd8b17b5a6343672e",
-    "B1": "eb731389fdc6d678d89eb458b24a965baa1d03bb883f2207d1a15d8d8c23cb2b"
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848"
   },
   "config": "config/ownership.json",
   "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
-    "real_mha_zips": 20280,
+    "real_mha_zips": 20302,
     "real_mhas": 299,
     "zips_skipped_by_class": {
       "unknown": 214,
-      "ccg": 20465
+      "ccg": 20436
     }
   },
   "property_tax": {
@@ -66,7 +66,7 @@
       "max": 40718.99
     },
     "zips_above_10000": 94,
-    "zips_in_real_mhas": 12397,
+    "zips_in_real_mhas": 12422,
     "mhas_locality": 299,
     "mhas_state_fallback": [],
     "premium_summary": {
@@ -81,7 +81,7 @@
     "mha_tax_insurance.csv"
   ],
   "output_sha256": {
-    "mha_tax_insurance.csv": "e3e84b027a8f094097573207980a96323f6c3de64771be93b977ac800960aacd"
+    "mha_tax_insurance.csv": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e"
   },
   "warnings": []
 }

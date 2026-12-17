@@ -1,6 +1,6 @@
 {
   "node": "B30",
-  "generated_at": "2026-11-13T20:32:05+00:00",
+  "generated_at": "2026-12-17T20:00:15+00:00",
   "inputs": {
     "B9": "mha_zhvi.csv",
     "A4": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
@@ -18,28 +18,28 @@
     "A14": "housing_standards.json"
   },
   "input_sha256": {
-    "B9": "cdaba1cbcfd5b33bda73536532a05628e7e5635b5f103756b0fb5166c6b208b0",
-    "A4": "50dce14cddd4e3cf27da5b84708fa79dd85e982bd8831c4c12e04f6b7c967719",
-    "A16.sfr": "3d191e746bd7bbe97d1f7ecc1b9f94fb9890a04d6ba02a4358e0454f2d475639",
-    "A16.condo": "5070e78c72063848bb8cdd50168d161050728c67aa853aab38de310b44fc3892",
-    "A16.br1": "395fab16f06837335752c3dc1b3fa6d24315089e3f19d292110e74ce8571aa93",
-    "A16.br2": "06486cdcffe19f7b769165def75e760cd078f73bbe3529260a881d657f19b658",
-    "A16.br3": "14a4bcb7c544ea9bfff633d3fcbeb83fd0398fb822a3dad0f4f89a187edb1fe6",
-    "A16.br4": "463445dec0de9665f63503180a4fd39ce9cff9b1a50067c28d8df8fc070328d1",
-    "B1": "eb731389fdc6d678d89eb458b24a965baa1d03bb883f2207d1a15d8d8c23cb2b",
-    "B29": "e8f5f52f70b11f4ffcb7354f5cda792b61fdbaea316e76c0f4bb4d0912b0035e",
-    "A8": "e3e84b027a8f094097573207980a96323f6c3de64771be93b977ac800960aacd",
-    "A7": "d91ae5ab2fea079a6111cf5eb835cea1734052d2a08b342f2d8c79c92bb3dc8f",
-    "B11": "42fb22dea40ccfc73917e4cd8d5a408a3f691e95d2719860446f3632c1e7646d",
-    "A14": "c3630ed699f8360f280a23e71a5274a2d9a327e7297206f171a61a647ba00805"
+    "B9": "f87bbe4defbf5808c3120051f87a85b2c563e2fa67d57b489e4b59e3f4ba7bf4",
+    "A4": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
+    "A16.sfr": "2df6ef04fd0d0d7399267c05644904da66167c2641fb40804589323ebf99b000",
+    "A16.condo": "f1f6c8152b23f134c57abb6e9724a4cf7bb03fdb0386ebb49b2e10fae322c08e",
+    "A16.br1": "544fdcf6a17e6758d002c7a8c877aa1ba100524b6e672e2a0d237149f6d2ce88",
+    "A16.br2": "6c3f01dd150af4c6b04d6e492d4991f724f63cff9412385911c8eae491485ea0",
+    "A16.br3": "edaa8992f3f781f1c68264ec1860cba5693fe2e966fdd95a719a33f8afd17ef2",
+    "A16.br4": "dd0db07fca85d35e68f43ab0660bdb18833e6332703e13efa718b475e1b03cc1",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "B29": "e966a721268d1014d3c1bd5e0e9d6e074964978aec0595a2743d394e7162ffa8",
+    "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B11": "ea4889ef8172857d353df79483905170ab95ded3bbf0d5d112701c6c7931eeb9",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
   },
   "config": "config/ownership.json",
   "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
-  "window_months": "2026-01:2026-07",
+  "window_months": "2025-12:2026-11",
   "rate": {
     "series": "pmms30",
-    "weeks": 30,
-    "mean_pct": 6.3137
+    "weeks": 52,
+    "mean_pct": 6.5365
   },
   "decision": "D34 (7 Nov 2026): B9 and each Zillow type series are placed at their measured typical bedroom count before bedrooms are scaled",
   "series_bedrooms": {
@@ -56,87 +56,77 @@
   },
   "ratios": {
     "bedrooms_1": {
-      "zips_with_both": 4473,
-      "national_median": 0.6954,
-      "mhas_national_fallback": 47,
+      "zips_with_both": 5814,
+      "national_median": 0.6998,
+      "mhas_national_fallback": 28,
       "mhas_on_one_zip": [
         "AK400",
-        "AK402",
-        "AL003",
-        "AR411",
+        "AR010",
+        "AZ014",
         "CA021",
-        "CA023",
-        "CA026",
         "GA076",
-        "IN097",
-        "KS100",
         "KS102",
-        "KY106",
         "KY110",
-        "KY339",
+        "LA118",
+        "LA370",
         "MA119",
         "MD130",
+        "MD135",
         "ME390",
         "MO162",
-        "MS168",
+        "MS170",
+        "NC183",
         "ND188",
-        "NY222",
+        "ND189",
+        "NV211",
         "NY225",
         "OK235",
         "OK236",
-        "OR244",
-        "TN266",
-        "TX270",
-        "TX274",
+        "TX283",
         "TX286",
-        "UT357",
-        "VA368",
-        "WI359",
-        "WV322"
+        "WV322",
+        "WY324"
       ],
       "zips_outside_range": 0
     },
     "bedrooms_3": {
-      "zips_with_both": 15829,
-      "national_median": 1.3635,
-      "mhas_national_fallback": 6,
+      "zips_with_both": 18202,
+      "national_median": 1.3639,
+      "mhas_national_fallback": 1,
       "mhas_on_one_zip": [
         "AK400",
-        "LA326",
+        "AK403",
         "MA119",
-        "MS169",
-        "OK235",
         "TX278"
       ],
       "zips_outside_range": 2
     },
     "bedrooms_4": {
-      "zips_with_both": 13833,
-      "national_median": 1.7264,
-      "mhas_national_fallback": 7,
+      "zips_with_both": 16233,
+      "national_median": 1.7286,
+      "mhas_national_fallback": 1,
       "mhas_on_one_zip": [
         "AK400",
         "AK402",
+        "AK403",
         "CA021",
-        "LA118",
         "MA119",
-        "MS169",
-        "ND189",
-        "OK235",
+        "MI145",
         "TX278"
       ],
-      "zips_outside_range": 43
+      "zips_outside_range": 44
     },
     "building_apartment": {
-      "zips_with_both": 6479,
-      "national_median": 0.6551,
-      "mhas_national_fallback": 41,
+      "zips_with_both": 7390,
+      "national_median": 0.6733,
+      "mhas_national_fallback": 32,
       "mhas_on_one_zip": [
         "AK400",
+        "AR010",
+        "AR012",
         "AZ014",
         "CA021",
         "GA072",
-        "GA075",
         "GA081",
         "ID086",
         "KS100",
@@ -144,48 +134,41 @@
         "KY339",
         "KY430",
         "LA113",
-        "LA117",
         "MA119",
         "ME390",
-        "MO164",
-        "MT175",
-        "MT347",
-        "ND190",
+        "MI143",
+        "MN158",
         "OR242",
-        "PA252",
-        "SC263"
+        "SC263",
+        "TX283",
+        "VA368"
       ],
-      "zips_outside_range": 12,
-      "size_matched_median": 0.9079
+      "zips_outside_range": 14,
+      "size_matched_median": 0.9311
     },
     "building_single_family": {
-      "zips_with_both": 26129,
-      "national_median": 0.9869,
+      "zips_with_both": 27885,
+      "national_median": 1.0005,
       "mhas_national_fallback": 0,
       "mhas_on_one_zip": [
-        "AK403",
-        "MA119",
-        "TX278"
+        "MA119"
       ],
-      "zips_outside_range": 2,
-      "size_matched_median": 0.99
+      "zips_outside_range": 4,
+      "size_matched_median": 1.0015
     },
     "building_townhouse": {
       "method": "apartment factor + 0.5 x (single-family factor - apartment factor), per MHA, both at equal bedrooms (D34)",
       "townhouse_position": 0.5,
-      "median_factor": 0.9515,
-      "mhas_national_fallback": 42,
-      "mhas_condo_above_single_family": 94,
-      "mhas_floored_to_condo": 94
+      "median_factor": 0.9708,
+      "mhas_national_fallback": 32,
+      "mhas_condo_above_single_family": 98,
+      "mhas_floored_to_condo": 98
     }
   },
   "dod_order": {
     "rule": "home_value rises (or holds) from apt1 to sfh4 within each MHA",
     "mhas_out_of_order": {
-      "IL093": [
-        "apt1 > apt2"
-      ],
-      "IN097": [
+      "NC183": [
         "apt1 > apt2"
       ],
       "SC258": [
@@ -195,35 +178,35 @@
   },
   "reference_check": {
     "all_homes_over_2br": {
-      "zips": 15989,
-      "median": 1.3563
+      "zips": 18343,
+      "median": 1.3264
     },
     "all_homes_over_3br": {
-      "zips": 20431,
-      "median": 1.0029
+      "zips": 23076,
+      "median": 0.9779
     },
     "all_homes_over_4br": {
-      "zips": 15244,
-      "median": 0.8232
+      "zips": 17739,
+      "median": 0.8008
     },
     "series": {
       "all_homes": {
         "over_n_br": {
           "1": {
-            "zips": 4497,
-            "median": 1.9322
+            "zips": 5831,
+            "median": 1.8869
           },
           "2": {
-            "zips": 15989,
-            "median": 1.3563
+            "zips": 18343,
+            "median": 1.3264
           },
           "3": {
-            "zips": 20431,
-            "median": 1.0029
+            "zips": 23076,
+            "median": 0.9779
           },
           "4": {
-            "zips": 15244,
-            "median": 0.8232
+            "zips": 17739,
+            "median": 0.8008
           }
         },
         "nearest_bedrooms": 3,
@@ -232,20 +215,20 @@
       "condo": {
         "over_n_br": {
           "1": {
-            "zips": 3428,
-            "median": 1.3089
+            "zips": 4415,
+            "median": 1.3058
           },
           "2": {
-            "zips": 6337,
-            "median": 0.9255
+            "zips": 7298,
+            "median": 0.9311
           },
           "3": {
-            "zips": 6344,
-            "median": 0.6602
+            "zips": 7303,
+            "median": 0.6681
           },
           "4": {
-            "zips": 6112,
-            "median": 0.5174
+            "zips": 7133,
+            "median": 0.5248
           }
         },
         "nearest_bedrooms": 2,
@@ -254,20 +237,20 @@
       "single_family": {
         "over_n_br": {
           "1": {
-            "zips": 4435,
-            "median": 2.0574
+            "zips": 5776,
+            "median": 2.0169
           },
           "2": {
-            "zips": 15918,
-            "median": 1.3586
+            "zips": 18280,
+            "median": 1.3486
           },
           "3": {
-            "zips": 20401,
-            "median": 0.999
+            "zips": 23049,
+            "median": 0.9913
           },
           "4": {
-            "zips": 15242,
-            "median": 0.8256
+            "zips": 17734,
+            "median": 0.8176
           }
         },
         "nearest_bedrooms": 3,
@@ -284,107 +267,107 @@
   ],
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
-    "real_mha_zips": 20280,
+    "real_mha_zips": 20302,
     "real_mhas": 299,
     "zips_skipped_by_class": {
       "unknown": 214,
-      "ccg": 20465
+      "ccg": 20436
     }
   },
   "coverage": {
     "apt1": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 65,
+      "national_fallback": 46,
       "own_housing_monthly": {
-        "min": 424.75,
-        "median": 1344.78,
-        "max": 7982.66
+        "min": 425.78,
+        "median": 1404.53,
+        "max": 8328.17
       }
     },
     "apt2": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 42,
+      "national_fallback": 32,
       "own_housing_monthly": {
-        "min": 594.81,
-        "median": 1821.62,
-        "max": 9487.21
+        "min": 555.96,
+        "median": 1846.87,
+        "max": 9809.02
       }
     },
     "th2": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 42,
+      "national_fallback": 32,
       "own_housing_monthly": {
-        "min": 623.15,
-        "median": 1911.31,
-        "max": 13548.72
+        "min": 637.34,
+        "median": 1938.15,
+        "max": 13923.97
       }
     },
     "th3": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 42,
+      "national_fallback": 32,
       "own_housing_monthly": {
-        "min": 999.68,
-        "median": 2625.91,
-        "max": 18012.44
+        "min": 975.09,
+        "median": 2596.15,
+        "max": 18449.44
       }
     },
     "sfh3": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 18,
+      "national_fallback": 15,
       "own_housing_monthly": {
-        "min": 1004.0,
-        "median": 2719.16,
-        "max": 23554.44
+        "min": 989.79,
+        "median": 2708.26,
+        "max": 24039.9
       }
     },
     "sfh4": {
       "status": {
-        "ok": 289,
-        "piti_only_no_zori": 10,
+        "ok": 290,
+        "piti_only_no_zori": 9,
         "no_home_value": 0
       },
-      "national_fallback": 24,
+      "national_fallback": 16,
       "own_housing_monthly": {
-        "min": 1279.01,
-        "median": 3440.77,
-        "max": 34955.38
+        "min": 1246.53,
+        "median": 3412.88,
+        "max": 35529.03
       }
     }
   },
   "model_identity": "all-homes value (g = h = 1) reproduces B11 in every MHA (checked); since D22 the 2 BR townhouse is not B11",
   "mhas": 299,
   "warnings": [
-    "47 MHA(s) take the national bedrooms 1 ratio (0.6954)",
-    "6 MHA(s) take the national bedrooms 3 ratio (1.3635)",
-    "7 MHA(s) take the national bedrooms 4 ratio (1.7264)",
-    "41 MHA(s) take the national building apartment ratio (0.6551)",
-    "42 MHA(s) build the townhouse factor from at least one national ratio (caveat type_factor_national)",
-    "3 MHA(s) price a smaller or lower-ranked home above the next one in DoD's order, from the MHA's own bedroom ratios: IL093 (apt1 > apt2); IN097 (apt1 > apt2); SC258 (apt1 > apt2)",
-    "54 MHA(s) take at least one type or bedroom ratio from a single ZIP, where the MHA median limits nothing: AK400, AK402, AK403, AL003, AR411, AZ014, CA021, CA023, CA026, GA072, GA075, GA076, GA081, ID086, IN097 and 39 more (ratios.*.mhas_on_one_zip)",
+    "28 MHA(s) take the national bedrooms 1 ratio (0.6998)",
+    "1 MHA(s) take the national bedrooms 3 ratio (1.3639)",
+    "1 MHA(s) take the national bedrooms 4 ratio (1.7286)",
+    "32 MHA(s) take the national building apartment ratio (0.6733)",
+    "32 MHA(s) build the townhouse factor from at least one national ratio (caveat type_factor_national)",
+    "2 MHA(s) price a smaller or lower-ranked home above the next one in DoD's order, from the MHA's own bedroom ratios: NC183 (apt1 > apt2); SC258 (apt1 > apt2)",
+    "43 MHA(s) take at least one type or bedroom ratio from a single ZIP, where the MHA median limits nothing: AK400, AK402, AK403, AR010, AR012, AZ014, CA021, GA072, GA076, GA081, ID086, KS100, KS102, KY110, KY339 and 28 more (ratios.*.mhas_on_one_zip)",
     "2 ZIP bedrooms 3 ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
-    "43 ZIP bedrooms 4 ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
-    "12 ZIP building apartment ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
-    "2 ZIP building single family ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull"
+    "44 ZIP bedrooms 4 ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+    "14 ZIP building apartment ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+    "4 ZIP building single family ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull"
   ],
   "outputs": [
     "mha_ownership_by_type.csv"

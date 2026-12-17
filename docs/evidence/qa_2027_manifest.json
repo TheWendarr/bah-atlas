@@ -1,0 +1,564 @@
+{
+  "nodes": [
+    "B23"
+  ],
+  "generated_at": "2026-12-17T20:02:27+00:00",
+  "build_id": "70c90cf02d3f5121a2de2649e69affb25351a55f49e0a039feaaa39748b752df",
+  "schema_version": "1.3.1",
+  "inputs": {
+    "B7": "areas_2027.pmtiles",
+    "B20": "payload_2027.json",
+    "B21": "ui_metadata_2027.json",
+    "B27": "hotspots_2027.json",
+    "B31": "grid_2027.json",
+    "B32": "zips_2027.json",
+    "B35": "zipcodes_2027.pmtiles",
+    "B36": "zipgrid_2027.json",
+    "B22": "build_manifest_2027.json",
+    "B12": "mha_rent_metrics.csv",
+    "B14": "mha_buy_metrics.csv",
+    "B8": "mha_zori.csv",
+    "B11": "mha_ownership.csv",
+    "B29": "mha_rent_by_type.csv",
+    "B30": "mha_ownership_by_type.csv",
+    "B33": "zip_rent_by_type.csv",
+    "B34": "zip_ownership_by_type.csv",
+    "A14": "housing_standards.json"
+  },
+  "input_sha256": {
+    "B7": "d46f4f91f1b6429409211ae9c8d748ec755bcc34daed5dc435367f8b94b0587d",
+    "B20": "61d67b421f997b1b71381eeb1ef82ca43f4fa7d76841ecdf6912187ae5241cbe",
+    "B21": "d79bd205953e91fe8c0568871f20a8f2a5a425bb9a212ef6b82b16b2080ca74e",
+    "B27": "0408aa17c7ad3c528563a4a48128bb4041c397bf6ce2264a6af679086a5ed928",
+    "B31": "2643e384e69f228990607e7ea02d0fa90b39f43aab12c904af5a5a6b609703bb",
+    "B32": "199fff515b327b7155bf5e378dc157ddaa3f287eed8b5a3459ce3c8c8617e9d2",
+    "B35": "9b337292feeb962286e28a3b93274280319262b5f2d7948f3492bca96161c044",
+    "B36": "5351cdd9cd972913f5cce05e37df1443a03c048f952c2481dc5eaee620d3dfbf",
+    "B22": "70c90cf02d3f5121a2de2649e69affb25351a55f49e0a039feaaa39748b752df",
+    "B12": "f6c95cadc8d302c148a232f7e4d67494fb2eac2ec87f8d511bf1916d9aa76dac",
+    "B14": "7dc93e50cc2f4bab43afb71feb4a94c597fc248fcb35fe4c18bee28c6ddb1181",
+    "B8": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0",
+    "B11": "ea4889ef8172857d353df79483905170ab95ded3bbf0d5d112701c6c7931eeb9",
+    "B29": "e966a721268d1014d3c1bd5e0e9d6e074964978aec0595a2743d394e7162ffa8",
+    "B30": "d709b4a6e93d86356cebb32698908d3157f0e86347decedaf8f71613cd37d37b",
+    "B33": "59a4ce8988f42510164b410f459c32255b832c06d19fc551bb3b93e260e5f59c",
+    "B34": "2fcf8379f0f041c3718556862cfd19f61dd0e6f606cb35f2e706a85e621af4e0",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
+  },
+  "verdict": "PASS",
+  "checks": [
+    {
+      "check": "Contract checks 3-8 (validate_handoff.py)",
+      "result": "PASS",
+      "detail": "the handoff conforms to the data contract"
+    },
+    {
+      "check": "Check 2: recorded hashes (verify_hashes.py)",
+      "result": "PASS",
+      "detail": "verify_hashes: all recorded hashes agree"
+    },
+    {
+      "check": "Provenance: built from committed code",
+      "result": "PASS",
+      "detail": "B22 commit 2a976d0c9f14 is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
+    },
+    {
+      "check": "Check 9: file sizes recorded; SHA256SUMS matches",
+      "result": "PASS",
+      "detail": "B20 payload 44 KB gzipped (plan expectation: under 300 KB)"
+    },
+    {
+      "check": "Check 9: counts by status recorded",
+      "result": "PASS",
+      "detail": "339 areas: ccg 39, mha 299, unknown 1"
+    },
+    {
+      "check": "Check 9: classes that differ between rounded and unrounded values",
+      "result": "NOTE",
+      "detail": "5 value(s) change class; 14 sit within rounding of a break"
+    },
+    {
+      "check": "Check 4: B20 codes without a polygon listed",
+      "result": "PASS",
+      "detail": "0: none"
+    },
+    {
+      "check": "Every Layer 2 stage manifest present (B6-B19, B24, B28-B30, B33-B35, A14 check)",
+      "result": "PASS",
+      "detail": "all present"
+    },
+    {
+      "check": "Traces: three MHAs recomputed from inputs to B20",
+      "result": "PASS",
+      "detail": "OK235, MI146, MA119 agree at every step"
+    },
+    {
+      "check": "Grid: the browser formula on B31 reproduces B20 for the research profiles",
+      "result": "PASS",
+      "detail": "1356 of 1356 area x profile x mode views identical"
+    },
+    {
+      "check": "Grid traces: E-1 in a 4 BR single-family home and O-9 in a 1 BR apartment",
+      "result": "PASS",
+      "detail": "OK235: recomputed from B4, A14, B29 and B30"
+    },
+    {
+      "check": "ZIP view: the browser formula on B36 and B31 gives a value for every ZIP that has one",
+      "result": "PASS",
+      "detail": "58800 of 58800 ZIP x profile x mode views consistent"
+    },
+    {
+      "check": "ZIP view: spread of ZIP adequacy around the MHA's (primary profile, rent)",
+      "result": "NOTE",
+      "detail": "median ZIP ÷ MHA ratio 1.0049 over 290 MHAs"
+    },
+    {
+      "check": "B19: sample selection",
+      "result": "NOTE",
+      "detail": "204 of 284 modelled; dropped MHAs differ in adequacy_gap, ln_density, ln_rent"
+    }
+  ],
+  "provenance": {
+    "b22_commit": "2a976d0c9f147b9a0e3bf84728e041c69aa18ac6",
+    "b22_dirty": true,
+    "detail": "B22 commit 2a976d0c9f14 is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
+  },
+  "files": {
+    "areas_2027.pmtiles": {
+      "bytes": 17341699,
+      "gzip_bytes": 16949259,
+      "sha256": "d46f4f91f1b6429409211ae9c8d748ec755bcc34daed5dc435367f8b94b0587d"
+    },
+    "payload_2027.json": {
+      "bytes": 461814,
+      "gzip_bytes": 45092,
+      "sha256": "61d67b421f997b1b71381eeb1ef82ca43f4fa7d76841ecdf6912187ae5241cbe"
+    },
+    "ui_metadata_2027.json": {
+      "bytes": 53839,
+      "gzip_bytes": 12357,
+      "sha256": "d79bd205953e91fe8c0568871f20a8f2a5a425bb9a212ef6b82b16b2080ca74e"
+    },
+    "hotspots_2027.json": {
+      "bytes": 134315,
+      "gzip_bytes": 7418,
+      "sha256": "0408aa17c7ad3c528563a4a48128bb4041c397bf6ce2264a6af679086a5ed928"
+    },
+    "grid_2027.json": {
+      "bytes": 357553,
+      "gzip_bytes": 57777,
+      "sha256": "2643e384e69f228990607e7ea02d0fa90b39f43aab12c904af5a5a6b609703bb"
+    },
+    "zips_2027.json": {
+      "bytes": 331137,
+      "gzip_bytes": 101589,
+      "sha256": "199fff515b327b7155bf5e378dc157ddaa3f287eed8b5a3459ce3c8c8617e9d2"
+    },
+    "zipcodes_2027.pmtiles": {
+      "bytes": 16328104,
+      "gzip_bytes": 16141078,
+      "sha256": "9b337292feeb962286e28a3b93274280319262b5f2d7948f3492bca96161c044"
+    },
+    "zipgrid_2027.json": {
+      "bytes": 4521712,
+      "gzip_bytes": 651079,
+      "sha256": "5351cdd9cd972913f5cce05e37df1443a03c048f952c2481dc5eaee620d3dfbf"
+    },
+    "build_manifest_2027.json": {
+      "bytes": 17492,
+      "gzip_bytes": 5610,
+      "sha256": "70c90cf02d3f5121a2de2649e69affb25351a55f49e0a039feaaa39748b752df"
+    }
+  },
+  "areas_by_class": {
+    "mha": 299,
+    "unknown": 1,
+    "ccg": 39
+  },
+  "status_counts": {
+    "e5_dep": {
+      "rent": {
+        "no_zori": 9,
+        "ok": 290,
+        "no_rate": 1,
+        "ccg_no_benchmark": 39
+      },
+      "buy": {
+        "piti_only_no_zori": 9,
+        "ok": 290,
+        "no_rate": 1,
+        "ccg_no_benchmark": 39
+      }
+    },
+    "o3_dep": {
+      "rent": {
+        "no_zori": 9,
+        "ok": 290,
+        "no_rate": 1,
+        "ccg_no_benchmark": 39
+      },
+      "buy": {
+        "piti_only_no_zori": 9,
+        "ok": 290,
+        "no_rate": 1,
+        "ccg_no_benchmark": 39
+      }
+    }
+  },
+  "rounding_class_differences": [
+    {
+      "area": "TX275",
+      "profile": "e5_dep",
+      "mode": "buy",
+      "metric": "design_gap_usd",
+      "unrounded": 499.63,
+      "rounded": 500,
+      "class_unrounded": 5,
+      "class_rounded": 6
+    },
+    {
+      "area": "FL065",
+      "profile": "o3_dep",
+      "mode": "buy",
+      "metric": "surplus_usd",
+      "unrounded": -250.29,
+      "rounded": -250,
+      "class_unrounded": 1,
+      "class_rounded": 2
+    },
+    {
+      "area": "KS100",
+      "profile": "o3_dep",
+      "mode": "buy",
+      "metric": "surplus_usd",
+      "unrounded": -500.39,
+      "rounded": -500,
+      "class_unrounded": 0,
+      "class_rounded": 1
+    },
+    {
+      "area": "NM207",
+      "profile": "e5_dep",
+      "mode": "buy",
+      "metric": "surplus_usd",
+      "unrounded": 249.71,
+      "rounded": 250,
+      "class_unrounded": 4,
+      "class_rounded": 5
+    },
+    {
+      "area": "TX284",
+      "profile": "e5_dep",
+      "mode": "rent",
+      "metric": "surplus_usd",
+      "unrounded": -50.25,
+      "rounded": -50,
+      "class_unrounded": 2,
+      "class_rounded": 3
+    }
+  ],
+  "values_near_a_break": 14,
+  "codes_without_polygon": [],
+  "traces": [
+    {
+      "area": "OK235",
+      "why": "surplus: adequacy gap nearest the median of the positive gaps",
+      "rows": [
+        {
+          "profile": "e5_dep",
+          "mode": "rent",
+          "status": "ok",
+          "bah": 1305.0,
+          "cost_share": 128.0,
+          "cost": 1223.17,
+          "adequacy_recomputed": 1.1715460647334384,
+          "adequacy_b12_b14": 1.1715,
+          "adequacy_b20": 1.1715,
+          "agree": true,
+          "b27_cluster": "NS"
+        },
+        {
+          "profile": "e5_dep",
+          "mode": "buy",
+          "status": "ok",
+          "bah": 1305.0,
+          "cost_share": 128.0,
+          "cost": 1143.13,
+          "adequacy_recomputed": 1.253575708799524,
+          "adequacy_b12_b14": 1.2536,
+          "adequacy_b20": 1.2536,
+          "agree": true,
+          "b27_cluster": "NS"
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "rent",
+          "status": "ok",
+          "bah": 1878.0,
+          "cost_share": 154.0,
+          "cost": 1685.99,
+          "adequacy_recomputed": 1.2052266027675134,
+          "adequacy_b12_b14": 1.2052,
+          "adequacy_b20": 1.2052,
+          "agree": true,
+          "b27_cluster": "NS"
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "buy",
+          "status": "ok",
+          "bah": 1878.0,
+          "cost_share": 154.0,
+          "cost": 2101.14,
+          "adequacy_recomputed": 0.9670940537041797,
+          "adequacy_b12_b14": 0.9671,
+          "adequacy_b20": 0.9671,
+          "agree": true,
+          "b27_cluster": "NS"
+        }
+      ],
+      "zori_median_recomputed": 941.84,
+      "zori_median_b8": 941.84
+    },
+    {
+      "area": "MI146",
+      "why": "short of design: adequacy gap nearest the median of the negative gaps",
+      "rows": [
+        {
+          "profile": "e5_dep",
+          "mode": "rent",
+          "status": "ok",
+          "bah": 2253.0,
+          "cost_share": 128.0,
+          "cost": 2483.31,
+          "adequacy_recomputed": 0.9588009551767601,
+          "adequacy_b12_b14": 0.9588,
+          "adequacy_b20": 0.9588,
+          "agree": true,
+          "b27_cluster": "LH"
+        },
+        {
+          "profile": "e5_dep",
+          "mode": "buy",
+          "status": "ok",
+          "bah": 2253.0,
+          "cost_share": 128.0,
+          "cost": 2663.68,
+          "adequacy_recomputed": 0.8938761412782317,
+          "adequacy_b12_b14": 0.8939,
+          "adequacy_b20": 0.8939,
+          "agree": true,
+          "b27_cluster": "NS"
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "rent",
+          "status": "ok",
+          "bah": 3162.0,
+          "cost_share": 154.0,
+          "cost": 3024.78,
+          "adequacy_recomputed": 1.0962780764220867,
+          "adequacy_b12_b14": 1.0963,
+          "adequacy_b20": 1.0963,
+          "agree": true,
+          "b27_cluster": "LH"
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "buy",
+          "status": "ok",
+          "bah": 3162.0,
+          "cost_share": 154.0,
+          "cost": 3282.2,
+          "adequacy_recomputed": 1.010297970873195,
+          "adequacy_b12_b14": 1.0103,
+          "adequacy_b20": 1.0103,
+          "agree": true,
+          "b27_cluster": "NS"
+        }
+      ],
+      "zori_median_recomputed": 2110.81,
+      "zori_median_b8": 2110.81
+    },
+    {
+      "area": "MA119",
+      "why": "fallback: buy cost on PITI alone, no ZORI for utilities (decision 2.4)",
+      "rows": [
+        {
+          "profile": "e5_dep",
+          "mode": "rent",
+          "status": "no_zori",
+          "bah": 4632.0,
+          "cost_share": 128.0,
+          "cost": null,
+          "adequacy_recomputed": null,
+          "adequacy_b12_b14": null,
+          "adequacy_b20": null,
+          "agree": true,
+          "b27_cluster": null
+        },
+        {
+          "profile": "e5_dep",
+          "mode": "buy",
+          "status": "piti_only_no_zori",
+          "bah": 4632.0,
+          "cost_share": 128.0,
+          "cost": 13923.97,
+          "adequacy_recomputed": 0.34185652511460457,
+          "adequacy_b12_b14": 0.3419,
+          "adequacy_b20": 0.3419,
+          "agree": true,
+          "b27_cluster": null
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "rent",
+          "status": "no_zori",
+          "bah": 5802.0,
+          "cost_share": 154.0,
+          "cost": null,
+          "adequacy_recomputed": null,
+          "adequacy_b12_b14": null,
+          "adequacy_b20": null,
+          "agree": true,
+          "b27_cluster": null
+        },
+        {
+          "profile": "o3_dep",
+          "mode": "buy",
+          "status": "piti_only_no_zori",
+          "bah": 5802.0,
+          "cost_share": 154.0,
+          "cost": 23928.09,
+          "adequacy_recomputed": 0.24891247065687233,
+          "adequacy_b12_b14": 0.2489,
+          "adequacy_b20": 0.2489,
+          "agree": true,
+          "b27_cluster": null
+        }
+      ]
+    }
+  ],
+  "grid": {
+    "views_compared": 1356,
+    "views_identical": 1356,
+    "differences": [],
+    "traces": [
+      {
+        "area": "OK235",
+        "rank": "E1",
+        "dependents": "with",
+        "home_type": "sfh4",
+        "mode": "rent",
+        "bah": 1206.0,
+        "cost_share": 116,
+        "cost": 2029.8,
+        "adequacy_recomputed": 0.6512956941570598,
+        "adequacy_b31_formula": 0.6513,
+        "agree": true
+      },
+      {
+        "area": "OK235",
+        "rank": "E1",
+        "dependents": "with",
+        "home_type": "sfh4",
+        "mode": "buy",
+        "bah": 1206.0,
+        "cost_share": 116,
+        "cost": 3890.54,
+        "adequacy_recomputed": 0.33979858837076604,
+        "adequacy_b31_formula": 0.3398,
+        "agree": true
+      },
+      {
+        "area": "OK235",
+        "rank": "O9",
+        "dependents": "with",
+        "home_type": "apt1",
+        "mode": "rent",
+        "bah": 2502.0,
+        "cost_share": 215,
+        "cost": 857.41,
+        "adequacy_recomputed": 3.1688457097537936,
+        "adequacy_b31_formula": 3.1688,
+        "agree": true
+      },
+      {
+        "area": "OK235",
+        "rank": "O9",
+        "dependents": "with",
+        "home_type": "apt1",
+        "mode": "buy",
+        "bah": 2502.0,
+        "cost_share": 215,
+        "cost": 881.75,
+        "adequacy_recomputed": 3.0813722710518854,
+        "adequacy_b31_formula": 3.0814,
+        "agree": true
+      }
+    ]
+  },
+  "zip_view": {
+    "zips": 14700,
+    "views_checked": 58800,
+    "inconsistent": [],
+    "primary_status": {
+      "rent": {
+        "ok": 14556,
+        "no_zori": 144
+      },
+      "buy": {
+        "ok": 12598,
+        "zip_no_benchmark": 1772,
+        "zip_outlier": 254,
+        "piti_only_no_zori": 76
+      }
+    },
+    "b33_coverage": {
+      "zips": 20302,
+      "status": {
+        "zip_no_benchmark": 1810,
+        "ok": 18335,
+        "no_zori": 157
+      },
+      "base_source": {
+        "none": 1967,
+        "safmr_scaled": 11987,
+        "zori": 6348
+      }
+    },
+    "safmr_check": {
+      "zips_with_both": 6348,
+      "median_abs_pct_error": 10.5,
+      "share_within_10_pct": 0.479,
+      "share_within_20_pct": 0.7932,
+      "reading": "scaled SAFMR against the ZORI-based base in ZIPs that have both: how far the stand-in sits from the figure it replaces"
+    },
+    "b34_coverage": {
+      "zips": 20302,
+      "zips_with_value": 12684,
+      "zips_tax_rate_from_zip": 7149,
+      "zips_premium_from_zip": 11996,
+      "rows_by_status": {
+        "zip_no_benchmark": 44184,
+        "ok": 75648,
+        "zip_outlier": 1524,
+        "piti_only_no_zori": 456
+      }
+    },
+    "b35_features": 14700,
+    "primary_rent_zip_over_mha": {
+      "mhas": 290,
+      "median_of_mha_medians": 1.0049,
+      "median_p10": 0.8019,
+      "median_p90": 1.1931
+    }
+  },
+  "outputs": [
+    "qa_2027.md",
+    "qa_2027_manifest.json"
+  ],
+  "output_sha256": {
+    "qa_2027.md": "c21a8cf6a460210fb027cca98c12d75f14ed0c8b03e54b628e6b63847d7878ed"
+  }
+}

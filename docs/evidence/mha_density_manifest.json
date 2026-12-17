@@ -3,7 +3,7 @@
     "B24"
   ],
   "role": "population density per MHA (urbanicity) for the B19 spatial regression (reduced H2, D8)",
-  "generated_at": "2026-11-13T20:32:55+00:00",
+  "generated_at": "2026-12-17T20:01:05+00:00",
   "inputs": {
     "A9": "acs5_2024_zcta.json",
     "A2": "cb_2020_us_zcta520_500k.zip",
@@ -12,7 +12,7 @@
   "input_sha256": {
     "A9": "51455fa2249e07c0107b8972a844bbf725c52c062344b4af90f8f48129b70f30",
     "A2": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17",
-    "B1": "eb731389fdc6d678d89eb458b24a965baa1d03bb883f2207d1a15d8d8c23cb2b"
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848"
   },
   "acs_vintage": 2024,
   "acs_period": "2020-2024",
@@ -27,11 +27,11 @@
   },
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
-    "real_mha_zips": 20280,
+    "real_mha_zips": 20302,
     "real_mhas": 299,
     "zips_skipped_by_class": {
       "unknown": 214,
-      "ccg": 20465
+      "ccg": 20436
     }
   },
   "zctas_in_acs": 33772,
@@ -42,7 +42,7 @@
   "zctas_in_boundary_file": 33791,
   "zctas_with_land": 33791,
   "zctas_zero_land": 0,
-  "real_mha_zips_with_usable_zcta": 14669,
+  "real_mha_zips_with_usable_zcta": 14698,
   "mhas": 299,
   "mhas_with_data": 299,
   "mhas_without_data": [],
@@ -60,7 +60,7 @@
     "mha_density.csv"
   ],
   "output_sha256": {
-    "mha_density.csv": "1f5ff62a200db196a55bb554288a31d1bc974a9c2bcb4ef7e9154e4756139239"
+    "mha_density.csv": "4a46a7db4f2ff703b83e5183df743b4472c50ae3ab3f1482888e3bff3f8f0a3b"
   },
   "warnings": []
 }
