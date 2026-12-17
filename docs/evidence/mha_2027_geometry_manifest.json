@@ -1,0 +1,28 @@
+{
+  "node": "B6",
+  "generated_at": "2026-12-17T19:59:42+00:00",
+  "method": "ZCTA polygons dissolved to MHA through the DTMO ZIP-to-MHA crosswalk (direct zip == zcta match unless --zip-to-zcta is given); no DoD MHA polygons exist",
+  "inputs": {
+    "A2": "cb_2020_us_zcta520_500k.zip",
+    "B2": "zip_mha_geo.csv"
+  },
+  "input_sha256": {
+    "A2": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17",
+    "B2": "fb550fa5bc14ac5d6a18d9897b99b635fd9aebb53298ba45e22b447c8280f564"
+  },
+  "crs": "EPSG:4326",
+  "counts": {
+    "mhas": 299,
+    "multipolygon_mhas": 113,
+    "zips_dropped_non_mha": 0,
+    "zips_without_zcta": 5602
+  },
+  "outputs": [
+    "mha_2027.gpkg",
+    "mha_2027.geojson"
+  ],
+  "output_sha256": {
+    "mha_2027.gpkg": "b03e99b54034f503c32557d8c985d627ce86b8eedf66d45089be94cd47ee40c5",
+    "mha_2027.geojson": "8bf0b8f8a66e491bf1ac1e891fff13ebb4add2709d5dee1d989b100ff130b178"
+  }
+}

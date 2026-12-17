@@ -1,0 +1,37 @@
+{
+  "node": "B7",
+  "source_nodes": [
+    "B6",
+    "B28"
+  ],
+  "inputs": {
+    "B6": "mha_2027.geojson",
+    "B28": "non_mha_2027.geojson"
+  },
+  "input_sha256": {
+    "B6": "8bf0b8f8a66e491bf1ac1e891fff13ebb4add2709d5dee1d989b100ff130b178",
+    "B28": "4a90b5a0705d2512b93b5313ba68e71ac257d6249bbac627dfec95f151c5489f"
+  },
+  "features": 339,
+  "features_by_class": {
+    "mha": 299,
+    "ccg": 39,
+    "unknown": 1
+  },
+  "layer": "areas",
+  "id_property": "code",
+  "class_property": "class",
+  "maplibre_source_hint": {
+    "type": "vector",
+    "url": "pmtiles://areas_2027.pmtiles",
+    "promoteId": "code"
+  },
+  "contract": "docs/data-contract.md section 4 (decision D9)",
+  "minzoom": 2,
+  "maxzoom": 10,
+  "tippecanoe": "tippecanoe v2.82.0",
+  "output_file": "areas_2027.pmtiles",
+  "output_sha256": "d46f4f91f1b6429409211ae9c8d748ec755bcc34daed5dc435367f8b94b0587d",
+  "output_bytes": 17341699,
+  "generated_at": "2026-12-17T19:59:59+00:00"
+}

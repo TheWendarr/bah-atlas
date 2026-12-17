@@ -7,23 +7,23 @@
     "A8": "mha_tax_insurance.csv"
   },
   "input_sha256": {
-    "A7": "d91ae5ab2fea079a6111cf5eb835cea1734052d2a08b342f2d8c79c92bb3dc8f",
-    "B9": "cdaba1cbcfd5b33bda73536532a05628e7e5635b5f103756b0fb5166c6b208b0",
-    "A8": "e3e84b027a8f094097573207980a96323f6c3de64771be93b977ac800960aacd",
-    "B8": "e5f4031c76455fc146d8864ee2158839beadad67d9666e460d1aea2d1a31fdff"
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B9": "f87bbe4defbf5808c3120051f87a85b2c563e2fa67d57b489e4b59e3f4ba7bf4",
+    "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
+    "B8": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0"
   },
   "config": "config/ownership.json",
   "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
-  "generated_at": "2026-11-13T20:32:00+00:00",
+  "generated_at": "2026-12-17T20:00:10+00:00",
   "rate": {
     "series": "pmms30",
-    "window": "2026-01:2026-07",
-    "weeks": 30,
-    "first_week": "2026-01-08",
-    "last_week": "2026-07-30",
-    "mean_pct": 6.3137,
+    "window": "2025-12:2026-11",
+    "weeks": 52,
+    "first_week": "2025-12-04",
+    "last_week": "2026-11-25",
+    "mean_pct": 6.5365,
     "min_pct": 5.98,
-    "max_pct": 6.66
+    "max_pct": 7.4
   },
   "parameters": {
     "loan": {
@@ -60,18 +60,18 @@
     }
   },
   "limitations": [
-    "insurance premiums are Treasury FIO data-year 2022 values, used as published and not scaled to the BAH year 2026 (decision N2), so 2026 premiums are understated"
+    "insurance premiums are Treasury FIO data-year 2022 values, used as published and not scaled to the BAH year 2027 (decision N2), so 2026 premiums are understated"
   ],
   "mhas": 299,
   "mhas_with_housing_cost": 299,
-  "mhas_with_total_cost": 289,
+  "mhas_with_total_cost": 290,
   "own_housing_monthly_summary": {
-    "min": 1021.63,
-    "median": 2602.2,
-    "max": 21655.5
+    "min": 989.84,
+    "median": 2549.68,
+    "max": 21951.37
   },
   "warnings": [
-    "10 MHA(s) have a home value but no ZORI utilities estimate; own_total_monthly is blank there"
+    "9 MHA(s) have a home value but no ZORI utilities estimate; own_total_monthly is blank there"
   ],
   "outputs": [
     "mha_ownership.csv"

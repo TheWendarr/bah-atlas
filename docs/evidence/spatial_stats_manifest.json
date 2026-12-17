@@ -3,22 +3,22 @@
     "B17",
     "B18"
   ],
-  "generated_at": "2026-11-13T20:32:54+00:00",
+  "generated_at": "2026-12-17T20:01:04+00:00",
   "inputs": {
     "A12": "profiles.json",
     "A13": "classification.json",
-    "B6": "mha_2026.gpkg",
+    "B6": "mha_2027.gpkg",
     "B12": "mha_rent_metrics.csv",
     "B16": "weights_manifest.json",
     "B14": "mha_buy_metrics.csv"
   },
   "input_sha256": {
-    "A12": "07b250f169d8c73c617b576f35bb9e3abb216415b793882732f53e4fd7bab5c6",
+    "A12": "186ce8a4da935ccecae94d4c9565c38454cea10492b42446cca2dfac75e8d188",
     "A13": "db6d31cc8daa7887bf6c1bc96f81f236fc551d6f3737ca501ce36dcb96bf7ab7",
-    "B6": "fb13e107a28f94f29877f9531ea537a5af0465b5f7553c5f91c8e1baa7a1083d",
-    "B12": "c0d9b688417f35fb2196c12007b3c387c93292fd31f13e94b6006d17cc6379c9",
-    "B16": "c54c2f2f7bd06b075a068da503001ade48f5703c802cb99f237bd57617118285",
-    "B14": "a92a640e8e3263ed99369fe50d6db32f414c0ef0dbf9b190351a0016bce713cd"
+    "B6": "b03e99b54034f503c32557d8c985d627ce86b8eedf66d45089be94cd47ee40c5",
+    "B12": "f6c95cadc8d302c148a232f7e4d67494fb2eac2ec87f8d511bf1916d9aa76dac",
+    "B16": "f6a92619866461e53fae593b555047143593c39eb9feebc49990791a05e313f7",
+    "B14": "7dc93e50cc2f4bab43afb71feb4a94c597fc248fcb35fe4c18bee28c6ddb1181"
   },
   "hypothesis": "H1: adequacy gaps are spatially autocorrelated across CONUS MHAs, not randomly placed",
   "method": {
@@ -71,49 +71,49 @@
   },
   "headline": {
     "test": "e5_dep rent adequacy_gap",
-    "n": 283,
-    "moran_I": 0.1515,
+    "n": 284,
+    "moran_I": 0.1589,
     "p_sim": 1e-05,
     "h1_reading": "reject spatial randomness at alpha 0.05: positive spatial autocorrelation",
     "lisa_clusters": {
-      "HH": 20,
-      "LL": 6,
-      "HL": 5,
-      "LH": 7,
-      "NS": 245
+      "HH": 26,
+      "LL": 14,
+      "HL": 2,
+      "LH": 6,
+      "NS": 236
     },
-    "lisa_fdr_significant": 2,
-    "gi_star_hot": 27,
-    "gi_star_cold": 11
+    "lisa_fdr_significant": 3,
+    "gi_star_hot": 32,
+    "gi_star_cold": 16
   },
   "flat95_vs_adequacy_moran": [
     {
       "profile": "e5_dep",
       "mode": "rent",
-      "I_adequacy_gap": 0.1515,
-      "I_flat95_gap": 0.1726,
-      "I_difference_flat95_minus_adequacy": 0.0211
+      "I_adequacy_gap": 0.1589,
+      "I_flat95_gap": 0.1688,
+      "I_difference_flat95_minus_adequacy": 0.0099
     },
     {
       "profile": "o3_dep",
       "mode": "rent",
-      "I_adequacy_gap": 0.28,
-      "I_flat95_gap": 0.29,
-      "I_difference_flat95_minus_adequacy": 0.01
+      "I_adequacy_gap": 0.3095,
+      "I_flat95_gap": 0.3095,
+      "I_difference_flat95_minus_adequacy": 0.0
     },
     {
       "profile": "e5_dep",
       "mode": "buy",
-      "I_adequacy_gap": 0.2466,
-      "I_flat95_gap": 0.2194,
-      "I_difference_flat95_minus_adequacy": -0.0272
+      "I_adequacy_gap": 0.2521,
+      "I_flat95_gap": 0.2243,
+      "I_difference_flat95_minus_adequacy": -0.0278
     },
     {
       "profile": "o3_dep",
       "mode": "buy",
-      "I_adequacy_gap": 0.2903,
-      "I_flat95_gap": 0.2628,
-      "I_difference_flat95_minus_adequacy": -0.0275
+      "I_adequacy_gap": 0.2935,
+      "I_flat95_gap": 0.2696,
+      "I_difference_flat95_minus_adequacy": -0.0239
     }
   ],
   "tests": [
@@ -123,59 +123,59 @@
       "variable": "adequacy_gap",
       "gi_star_on": "adequacy_ratio",
       "role": "primary",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.1515,
+        "I": 0.1589,
         "EI": -0.0035,
-        "z_norm": 4.841,
+        "z_norm": 5.082,
         "p_norm": 0.0,
-        "z_sim": 4.841,
+        "z_sim": 5.066,
         "p_sim": 1e-05
       },
       "moran_sensitivity": {
         "knn4": {
-          "I": 0.1796,
+          "I": 0.193,
           "p_sim": 1e-05
         },
         "knn8": {
-          "I": 0.1525,
+          "I": 0.174,
           "p_sim": 1e-05
         },
         "queen": {
-          "I": 0.2153,
-          "p_sim": 0.00176,
-          "n": 205,
-          "islands_dropped": 78
+          "I": 0.2667,
+          "p_sim": 0.00018,
+          "n": 207,
+          "islands_dropped": 77
         }
       },
       "lisa": {
         "clusters": {
-          "HH": 20,
-          "LL": 6,
-          "HL": 5,
-          "LH": 7,
-          "NS": 245
+          "HH": 26,
+          "LL": 14,
+          "HL": 2,
+          "LH": 6,
+          "NS": 236
         },
-        "significant": 38,
-        "fdr_cutoff_p": 0.00011,
-        "fdr_significant": 2,
+        "significant": 48,
+        "fdr_cutoff_p": 0.00045,
+        "fdr_significant": 3,
         "fdr_clusters": {
-          "HH": 0,
+          "HH": 2,
           "LL": 0,
-          "HL": 1,
+          "HL": 0,
           "LH": 1
         }
       },
       "gi_star": {
-        "hot": 27,
-        "cold": 11,
-        "ns": 245,
-        "hh_also_hot": 20,
-        "ll_also_cold": 6
+        "hot": 32,
+        "cold": 16,
+        "ns": 236,
+        "hh_also_hot": 26,
+        "ll_also_cold": 14
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -186,43 +186,43 @@
       "variable": "flat95_gap",
       "gi_star_on": "coverage_ratio",
       "role": "sensitivity",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.1726,
+        "I": 0.1688,
         "EI": -0.0035,
-        "z_norm": 5.502,
+        "z_norm": 5.392,
         "p_norm": 0.0,
-        "z_sim": 5.502,
+        "z_sim": 5.375,
         "p_sim": 1e-05
       },
       "lisa": {
         "clusters": {
-          "HH": 24,
-          "LL": 8,
-          "HL": 5,
+          "HH": 25,
+          "LL": 14,
+          "HL": 3,
           "LH": 7,
-          "NS": 239
+          "NS": 235
         },
-        "significant": 44,
-        "fdr_cutoff_p": 5e-05,
+        "significant": 49,
+        "fdr_cutoff_p": 0.00019,
         "fdr_significant": 2,
         "fdr_clusters": {
-          "HH": 0,
+          "HH": 2,
           "LL": 0,
-          "HL": 1,
-          "LH": 1
+          "HL": 0,
+          "LH": 0
         }
       },
       "gi_star": {
-        "hot": 31,
-        "cold": 13,
-        "ns": 239,
-        "hh_also_hot": 24,
-        "ll_also_cold": 8
+        "hot": 32,
+        "cold": 17,
+        "ns": 235,
+        "hh_also_hot": 25,
+        "ll_also_cold": 14
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -233,59 +233,59 @@
       "variable": "adequacy_gap",
       "gi_star_on": "adequacy_ratio",
       "role": "contrast",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.28,
+        "I": 0.3095,
         "EI": -0.0035,
-        "z_norm": 8.857,
+        "z_norm": 9.792,
         "p_norm": 0.0,
-        "z_sim": 8.844,
+        "z_sim": 9.772,
         "p_sim": 1e-05
       },
       "moran_sensitivity": {
         "knn4": {
-          "I": 0.2754,
+          "I": 0.3391,
           "p_sim": 1e-05
         },
         "knn8": {
-          "I": 0.2871,
+          "I": 0.3164,
           "p_sim": 1e-05
         },
         "queen": {
-          "I": 0.3021,
-          "p_sim": 3e-05,
-          "n": 205,
-          "islands_dropped": 78
+          "I": 0.3489,
+          "p_sim": 2e-05,
+          "n": 207,
+          "islands_dropped": 77
         }
       },
       "lisa": {
         "clusters": {
-          "HH": 30,
-          "LL": 15,
-          "HL": 7,
-          "LH": 6,
-          "NS": 225
+          "HH": 22,
+          "LL": 32,
+          "HL": 3,
+          "LH": 12,
+          "NS": 215
         },
-        "significant": 58,
-        "fdr_cutoff_p": 0.00289,
-        "fdr_significant": 17,
+        "significant": 69,
+        "fdr_cutoff_p": 0.00175,
+        "fdr_significant": 10,
         "fdr_clusters": {
-          "HH": 10,
-          "LL": 3,
+          "HH": 2,
+          "LL": 5,
           "HL": 1,
-          "LH": 3
+          "LH": 2
         }
       },
       "gi_star": {
-        "hot": 36,
-        "cold": 22,
-        "ns": 225,
-        "hh_also_hot": 30,
-        "ll_also_cold": 15
+        "hot": 34,
+        "cold": 35,
+        "ns": 215,
+        "hh_also_hot": 22,
+        "ll_also_cold": 32
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -296,43 +296,43 @@
       "variable": "flat95_gap",
       "gi_star_on": "coverage_ratio",
       "role": "sensitivity",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.29,
+        "I": 0.3095,
         "EI": -0.0035,
-        "z_norm": 9.169,
+        "z_norm": 9.793,
         "p_norm": 0.0,
-        "z_sim": 9.164,
+        "z_sim": 9.78,
         "p_sim": 1e-05
       },
       "lisa": {
         "clusters": {
-          "HH": 30,
-          "LL": 15,
-          "HL": 6,
-          "LH": 5,
-          "NS": 227
-        },
-        "significant": 56,
-        "fdr_cutoff_p": 0.00321,
-        "fdr_significant": 21,
-        "fdr_clusters": {
-          "HH": 15,
-          "LL": 3,
+          "HH": 25,
+          "LL": 30,
           "HL": 1,
+          "LH": 11,
+          "NS": 217
+        },
+        "significant": 67,
+        "fdr_cutoff_p": 0.00119,
+        "fdr_significant": 9,
+        "fdr_clusters": {
+          "HH": 2,
+          "LL": 5,
+          "HL": 0,
           "LH": 2
         }
       },
       "gi_star": {
-        "hot": 35,
-        "cold": 21,
-        "ns": 227,
-        "hh_also_hot": 30,
-        "ll_also_cold": 15
+        "hot": 36,
+        "cold": 31,
+        "ns": 217,
+        "hh_also_hot": 25,
+        "ll_also_cold": 30
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -343,59 +343,59 @@
       "variable": "adequacy_gap",
       "gi_star_on": "adequacy_ratio",
       "role": "primary",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.2466,
+        "I": 0.2521,
         "EI": -0.0035,
-        "z_norm": 7.814,
+        "z_norm": 7.996,
         "p_norm": 0.0,
-        "z_sim": 7.829,
+        "z_sim": 8.021,
         "p_sim": 1e-05
       },
       "moran_sensitivity": {
         "knn4": {
-          "I": 0.2762,
+          "I": 0.3015,
           "p_sim": 1e-05
         },
         "knn8": {
-          "I": 0.2166,
+          "I": 0.2123,
           "p_sim": 1e-05
         },
         "queen": {
-          "I": 0.4207,
+          "I": 0.4254,
           "p_sim": 1e-05,
-          "n": 205,
-          "islands_dropped": 78
+          "n": 207,
+          "islands_dropped": 77
         }
       },
       "lisa": {
         "clusters": {
-          "HH": 16,
-          "LL": 27,
+          "HH": 18,
+          "LL": 25,
           "HL": 2,
-          "LH": 5,
+          "LH": 6,
           "NS": 233
         },
-        "significant": 50,
-        "fdr_cutoff_p": 0.00121,
-        "fdr_significant": 8,
+        "significant": 51,
+        "fdr_cutoff_p": 0.00147,
+        "fdr_significant": 10,
         "fdr_clusters": {
-          "HH": 1,
+          "HH": 3,
           "LL": 7,
           "HL": 0,
           "LH": 0
         }
       },
       "gi_star": {
-        "hot": 21,
-        "cold": 29,
+        "hot": 24,
+        "cold": 27,
         "ns": 233,
-        "hh_also_hot": 16,
-        "ll_also_cold": 27
+        "hh_also_hot": 18,
+        "ll_also_cold": 25
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -406,43 +406,43 @@
       "variable": "flat95_gap",
       "gi_star_on": "coverage_ratio",
       "role": "sensitivity",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.2194,
+        "I": 0.2243,
         "EI": -0.0035,
-        "z_norm": 6.965,
+        "z_norm": 7.126,
         "p_norm": 0.0,
-        "z_sim": 6.976,
+        "z_sim": 7.147,
         "p_sim": 1e-05
       },
       "lisa": {
         "clusters": {
-          "HH": 15,
-          "LL": 26,
+          "HH": 14,
+          "LL": 25,
           "HL": 3,
-          "LH": 7,
-          "NS": 232
+          "LH": 6,
+          "NS": 236
         },
-        "significant": 51,
-        "fdr_cutoff_p": 0.00085,
-        "fdr_significant": 7,
+        "significant": 48,
+        "fdr_cutoff_p": 0.00089,
+        "fdr_significant": 6,
         "fdr_clusters": {
           "HH": 0,
-          "LL": 7,
+          "LL": 6,
           "HL": 0,
           "LH": 0
         }
       },
       "gi_star": {
-        "hot": 22,
-        "cold": 29,
-        "ns": 232,
-        "hh_also_hot": 15,
-        "ll_also_cold": 26
+        "hot": 20,
+        "cold": 28,
+        "ns": 236,
+        "hh_also_hot": 14,
+        "ll_also_cold": 25
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -453,59 +453,59 @@
       "variable": "adequacy_gap",
       "gi_star_on": "adequacy_ratio",
       "role": "contrast",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.2903,
+        "I": 0.2935,
         "EI": -0.0035,
-        "z_norm": 9.177,
+        "z_norm": 9.291,
         "p_norm": 0.0,
-        "z_sim": 9.185,
+        "z_sim": 9.299,
         "p_sim": 1e-05
       },
       "moran_sensitivity": {
         "knn4": {
-          "I": 0.3268,
+          "I": 0.3506,
           "p_sim": 1e-05
         },
         "knn8": {
-          "I": 0.2585,
+          "I": 0.2468,
           "p_sim": 1e-05
         },
         "queen": {
-          "I": 0.4991,
+          "I": 0.4788,
           "p_sim": 1e-05,
-          "n": 205,
-          "islands_dropped": 78
+          "n": 207,
+          "islands_dropped": 77
         }
       },
       "lisa": {
         "clusters": {
-          "HH": 16,
-          "LL": 26,
-          "HL": 2,
-          "LH": 1,
-          "NS": 238
+          "HH": 15,
+          "LL": 24,
+          "HL": 1,
+          "LH": 5,
+          "NS": 239
         },
         "significant": 45,
-        "fdr_cutoff_p": 0.00266,
+        "fdr_cutoff_p": 0.00257,
         "fdr_significant": 17,
         "fdr_clusters": {
           "HH": 3,
-          "LL": 13,
-          "HL": 1,
+          "LL": 14,
+          "HL": 0,
           "LH": 0
         }
       },
       "gi_star": {
-        "hot": 17,
-        "cold": 28,
-        "ns": 238,
-        "hh_also_hot": 16,
-        "ll_also_cold": 26
+        "hot": 20,
+        "cold": 25,
+        "ns": 239,
+        "hh_also_hot": 15,
+        "ll_also_cold": 24
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
@@ -516,43 +516,43 @@
       "variable": "flat95_gap",
       "gi_star_on": "coverage_ratio",
       "role": "sensitivity",
-      "n": 283,
+      "n": 284,
       "weights": "knn k=6",
       "moran": {
-        "I": 0.2628,
+        "I": 0.2696,
         "EI": -0.0035,
-        "z_norm": 8.32,
+        "z_norm": 8.545,
         "p_norm": 0.0,
-        "z_sim": 8.326,
+        "z_sim": 8.555,
         "p_sim": 1e-05
       },
       "lisa": {
         "clusters": {
-          "HH": 13,
-          "LL": 27,
+          "HH": 15,
+          "LL": 23,
           "HL": 2,
-          "LH": 3,
-          "NS": 238
+          "LH": 5,
+          "NS": 239
         },
         "significant": 45,
-        "fdr_cutoff_p": 0.00189,
+        "fdr_cutoff_p": 0.00195,
         "fdr_significant": 15,
         "fdr_clusters": {
-          "HH": 1,
+          "HH": 2,
           "LL": 13,
           "HL": 0,
-          "LH": 1
+          "LH": 0
         }
       },
       "gi_star": {
-        "hot": 16,
-        "cold": 29,
-        "ns": 238,
-        "hh_also_hot": 13,
-        "ll_also_cold": 27
+        "hot": 20,
+        "cold": 25,
+        "ns": 239,
+        "hh_also_hot": 15,
+        "ll_also_cold": 23
       },
       "not_tested": {
-        "no_value": 6,
+        "no_value": 5,
         "no_geometry": 0,
         "out_of_scope": 10
       }
