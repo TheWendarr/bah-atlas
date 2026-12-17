@@ -404,6 +404,62 @@ test("the comparison fits a phone, and closing the area keeps it open (C12, D32)
   await page.close();
 });
 
+test("on a phone the panel can be dragged down without closing it, and back up (C11, D32)", async () => {
+  const { page, errors } = await open({ viewport: { width: 360, height: 640 }, hasTouch: true });
+  await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));
+  await page.waitForSelector("#panel:not([hidden])");
+  const panelTop = () => page.evaluate(() => document.getElementById("panel").getBoundingClientRect().top);
+  const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  const raised = await panelTop();
+  assert.equal(await page.isVisible(".map-card"), false);
+
+  // Drag the title down to the bottom of the screen.
+  const head = await page.locator(".panel-head h2").boundingBox();
+  await page.mouse.move(head.x + 20, head.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(head.x + 20, head.y + 150, { steps: 8 });
+  await page.mouse.move(head.x + 20, 630, { steps: 8 });
+  await page.mouse.up();
+  await settled();
+  assert.equal(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")), true);
+  // The selection, the panel and its title stay; the sheet sits low, with the legend above it.
+  assert.equal(await page.evaluate(() => window.bahAtlas.state().selected), "CO046");
+  assert.equal(await page.isVisible("#panel-title"), true);
+  const lowered = await panelTop();
+  assert.ok(lowered > raised + 100, `${lowered} > ${raised} + 100`);
+  assert.ok(lowered > 640 - 140, `${lowered} is near the bottom`);
+  assert.equal(await page.isVisible(".map-card"), true);
+  const legend = await page.locator(".map-card").boundingBox();
+  assert.ok(legend.y + legend.height <= lowered, "the legend sits above the lowered sheet");
+
+  // Another area keeps the sheet lowered, with the new name in the strip.
+  await page.evaluate(() => window.bahAtlas.set({ selected: "NC182" }));
+  assert.equal(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")), true);
+  assert.notEqual(await page.textContent("#panel-title"), "COLORADO SPRINGS, CO");
+
+  // The grab bar raises it again.
+  await page.getByRole("button", { name: "Show the details" }).click();
+  await settled();
+  assert.equal(Math.round(await panelTop()), Math.round(raised));
+  assert.equal(await page.isVisible(".map-card"), false);
+
+  // Closing resets it: the next area opens raised.
+  await page.getByRole("button", { name: "Lower the details" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));
+  assert.equal(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the grab bar is not shown on a laptop (C11)", async () => {
+  const { page } = await open();
+  await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));
+  await page.waitForSelector("#panel:not([hidden])");
+  assert.equal(await page.isVisible(".sheet-handle"), false);
+  await page.close();
+});
+
 test("pinning keeps keyboard focus on the pin button (C12, X10)", async () => {
   const { page } = await open();
   await page.evaluate(() => window.bahAtlas.set({ selected: "CO046" }));

@@ -231,6 +231,9 @@ body {
 
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 
+/* The grab bar of the phone bottom sheet (sheet.js). Not shown on wider screens. */
+.sheet-handle { display: none; }
+
 .panel h2 { margin: 0; font-size: 18px; line-height: 1.25; }
 
 .panel-close {
@@ -447,10 +450,57 @@ body {
     bottom: 0;
     width: auto;
     max-height: 62%;
+    padding-top: 0;
     border-radius: 14px 14px 0 0;
+    transition: transform 0.25s ease;
   }
 
+  /* The lowered sheet slides past the map's lower edge; it must not show over the footer. */
+  .site-main { overflow: clip; }
+
+  /* Lowered: only the strip down to the selection line stays in view. */
+  .panel.collapsed { overflow: hidden; transform: translateY(calc(100% - var(--sheet-peek, 96px))); }
+
+  .panel.dragging { transition: none; user-select: none; }
+
+  .panel.collapsed,
+  .panel .sheet-handle,
+  .panel .panel-head,
+  .panel .panel-area,
+  .panel .panel-context,
+  .panel .compare-title { touch-action: none; }
+
+  .sheet-handle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: calc(100% + 32px);
+    height: 22px;
+    margin: 0 -16px 2px;
+    padding: 0;
+    background: var(--ground);
+    border: 0;
+    cursor: grab;
+  }
+
+  .sheet-handle::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto;
+    background: var(--ink-muted);
+    border-radius: 2px;
+    opacity: 0.45;
+  }
+
+  .sheet-handle:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
   body.panel-open .map-card { display: none; }
+
+  /* With the sheet lowered, the legend comes back, just above the strip. */
+  body.panel-open.panel-collapsed .map-card:not([hidden]) { display: block; bottom: calc(var(--sheet-peek, 96px) + 8px); }
 
   .jump { top: 8px; left: 8px; gap: 0; overflow: hidden; background: var(--ground); border: 1px solid var(--rule); border-radius: 10px; }
 
@@ -700,4 +750,8 @@ body {
 
   .zip-result { text-align: left; }
 
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
 }
