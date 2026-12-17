@@ -11,7 +11,7 @@ import { SOURCE_GROUPS, WINDOW_SOURCE, areaAttribution } from "../src/sources.js
 import { formatWindow } from "../src/format.js";
 import { computeView } from "../src/render.js";
 import { createStore, initialState, validate } from "../src/state.js";
-import { YEAR } from "./site.mjs";
+import { YEAR, defaultClasses } from "./site.mjs";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
 const files = { ui: read(`ui_metadata_${YEAR}.json`), grid: read(`grid_${YEAR}.json`), payload: read(`payload_${YEAR}.json`) };
@@ -93,7 +93,8 @@ test("the anchor home type of a rank is a statutory view (E-5 with dependents, 2
 
 test("the default view classes match the delivered values", () => {
   const { classes } = computeView(files, initialState(ui));
-  assert.deepEqual(["CO046", "NC182", "ZZ580"].map((code) => classes.get(code)), [5, 2, -1]);
+  const codes = ["CO046", "NC182", "ZZ580"];
+  assert.deepEqual(codes.map((code) => classes.get(code)), defaultClasses(codes));
 });
 
 test("a selected area carries one view per mode, equal to the payload for E-5 with dependents", () => {

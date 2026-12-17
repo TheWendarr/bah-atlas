@@ -10,7 +10,7 @@ import { scaleFor } from "../../src/classify.js";
 import { formatMetric, signedUsd, usd } from "../../src/format.js";
 import { gridView } from "../../src/grid.js";
 import { serve } from "../serve.mjs";
-import { YEAR } from "../site.mjs";
+import { YEAR, defaultBah, defaultClasses } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
 const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
@@ -77,10 +77,10 @@ test("the default view renders with no errors or CSP violations", async () => {
 
 test("feature-state carries the class computed for each area", async () => {
   const { page } = await open();
-  // E-5 with dependents, rent, adequacy: Colorado Springs is 1.1486, class 5; Fort Bragg
-  // 0.9213, class 2; a County Cost Group has no value.
+  // E-5 with dependents, rent, adequacy, classed from B20 (site.mjs): Colorado Springs, Fort
+  // Bragg, and a County Cost Group, which has no value.
   const classes = await page.evaluate(() => ["CO046", "NC182", "ZZ580"].map((code) => window.bahAtlas.featureState(code).class));
-  assert.deepEqual(classes, [5, 2, -1]);
+  assert.deepEqual(classes, defaultClasses(["CO046", "NC182", "ZZ580"]));
   await page.close();
 });
 
@@ -193,7 +193,7 @@ test("a County Cost Group shows its BAH rate, status text and boundary note (C11
   await page.evaluate(() => window.bahAtlas.set({ selected: "ZZ580" }));
   assert.equal(await page.locator("[data-status=ccg_no_benchmark]").count(), 1);
   assert.equal(await page.isVisible("[data-caveat=ccg_geometry]"), true);
-  assert.match(await page.textContent("#panel"), /\$1,380/);
+  assert.ok((await page.textContent("#panel")).includes(defaultBah("ZZ580")));
   await page.close();
 });
 

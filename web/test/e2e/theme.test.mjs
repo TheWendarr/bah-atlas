@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { serve } from "../serve.mjs";
+import { defaultClasses } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
 const LIVE = Boolean(process.env.SITE_URL);
@@ -127,7 +128,7 @@ test("the map opens in the dark theme with the same classes as the light theme",
   };
   const light = await classesIn("light");
   assert.deepEqual(await classesIn("dark"), light);
-  assert.deepEqual(light, [5, 2, -1]);
+  assert.deepEqual(light, defaultClasses(["CO046", "NC182", "ZZ580"]));
 });
 
 test("a change of colour scheme repaints the ground and keeps every area's state", async () => {
