@@ -91,7 +91,7 @@
     },
     "zip_bah_constant": {
       "title": "BAH is set for the whole MHA",
-      "text": "DoD sets one BAH rate for every ZIP code in a Military Housing Area, priced from the area's typical housing costs. This view changes only the cost side, so it shows where in the area BAH goes further or falls short. Many ZIP codes read below their area's value by design; the ZIP view is not a test of how DoD sets BAH."
+      "text": "DoD sets one BAH rate for every ZIP code in a Military Housing Area or County Cost Group, priced from the area's typical housing costs. This view changes only the cost side, so it shows where in the area BAH goes further or falls short. Many ZIP codes read below their area's value by design; the ZIP view is not a test of how DoD sets BAH."
     },
     "zip_safmr_scaled": {
       "title": "Rent estimated from HUD",

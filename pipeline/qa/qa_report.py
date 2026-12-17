@@ -725,8 +725,8 @@ def main() -> None:
         md_table(["Rank", "Home type", "Mode", "Status", "BAH (B4)", "Cost share (A14)", "Cost (B29/B30)",
                   "(BAH + share) ÷ cost", "B31 formula", "agree"], grid_rows) if grid_rows else "", "",
         "## 9c. The ZIP view (B33–B36)", "",
-        f"B35 draws {n_(zip_summary['b35_features'])} ZIP codes; B36 holds the same ZIPs. Run on B36 with each "
-        f"ZIP's MHA from B31, the browser formula gives {zip_views - len(zip_bad)} of {zip_views} views a value "
+        f"B35 draws {n_(zip_summary['b35_features'])} ZIP codes, real-MHA and County Cost Group; B36 holds the "
+        f"same ZIPs. Run on B36 with each ZIP's area from B31, the browser formula gives {zip_views - len(zip_bad)} of {zip_views} views a value "
         "exactly where the ZIP's status says it has one.", "",
         f"Rent base by source (B33): {json.dumps((b33m.get('coverage') or {}).get('base_source'))}. "
         f"Ownership (B34): {n_((b34m.get('coverage') or {}).get('zips_with_value'))} ZIPs with a value; tax rate "

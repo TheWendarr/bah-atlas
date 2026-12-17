@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
-SCHEMA_VERSION = "1.3.1"
+SCHEMA_VERSION = "1.4.0"
 CODE = re.compile(r"^[A-Z]{2}[0-9]{3}$")
 ZIP = re.compile(r"^[0-9]{5}$")
 CLASSES = ("mha", "ccg", "unknown")
@@ -48,6 +48,17 @@ ZIP_STATUSES = {
     "buy": ("ok", "piti_only_no_zori", "zip_no_benchmark", "zip_outlier"),
 }
 ZIP_VALUED = ("ok", "piti_only_no_zori")
+# ICD 4b, 5c (1.4.0): the area classes whose ZIP codes B35 tiles and B36 lists. The territory
+# bucket (no rate) stays drawn by B7 alone. A County Cost Group ZIP has no benchmark of its own
+# (decision N1), so its B36 entry holds only its `area`, and it reads exactly as its group does.
+ZIP_AREA_CLASSES = ("mha", "ccg")
+
+
+def area_class(code: str) -> str:
+    """B1's class of an area code (pipeline/ingest/ingest_bah_ascii.py, classify): ZZ### is a
+    County Cost Group, XX### the territory bucket, anything else a Military Housing Area."""
+    code = code.upper()
+    return "ccg" if code.startswith("ZZ") else "unknown" if code.startswith("XX") else "mha"
 ALL_STATUSES = ("ok", "no_zori", "piti_only_no_zori", "no_home_value", "ccg_no_benchmark", "no_rate",
                 "zip_no_benchmark", "zip_outlier")
 NON_NULL = {
@@ -169,6 +180,8 @@ def zip_view(grid: dict, zipgrid: dict, zip_code: str, rank: str, dependents: st
     """One ZIP's view (ICD 5c.3, D36): the section 5b.4 formula with the ZIP's costs from B36 and
     its area's BAH from B31. BAH is set by area, so every ZIP of an MHA has the same BAH."""
     z = zipgrid["zips"][zip_code]
+    if area_class(z["area"]) == "ccg":       # ICD 5c.3 (1.4.0): a County Cost Group ZIP is its group's view
+        return area_view(grid, grid["areas"][z["area"]], rank, dependents, home_type, mode)
     area = {"bah": grid["areas"][z["area"]]["bah"], **{m: expand_zip_block(zipgrid, z[m]) for m in MODES}}
     return area_view(grid, area, rank, dependents, home_type, mode)
 

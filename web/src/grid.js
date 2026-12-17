@@ -30,9 +30,13 @@ export function expandZipBlock(zipgrid, block) {
 }
 
 // BAH is set by MHA, so every ZIP of an MHA has its MHA's BAH and cost share.
+// ICD 5c (1.4.0): a County Cost Group ZIP holds only its area (it has no benchmark of its
+// own), so it reads exactly as its group's B31 entry does.
 export function zipView(grid, zipgrid, zip, rank, dependents, homeType, mode) {
   const entry = zipgrid.zips[zip];
-  const area = { bah: grid.areas[entry.area].bah, [mode]: expandZipBlock(zipgrid, entry[mode]) };
+  const group = grid.areas[entry.area];
+  if (!entry[mode]) return areaView(grid, group, rank, dependents, homeType, mode);
+  const area = { bah: group.bah, [mode]: expandZipBlock(zipgrid, entry[mode]) };
   return areaView(grid, area, rank, dependents, homeType, mode);
 }
 
@@ -96,15 +100,17 @@ export function areaView(grid, area, rank, dependents, homeType, mode) {
 // web/test/ui.test.mjs checks it against zipView for every ZIP code.
 // One pass over B36 into flat lists, kept for the life of the file.
 const prepared = new WeakMap();
-function prepare(zipgrid) {
+function prepare(grid, zipgrid) {
   let flat = prepared.get(zipgrid);
   if (!flat) {
     const zips = Object.keys(zipgrid.zips);
+    // A County Cost Group ZIP (no blocks of its own) takes its group's costs, as zipView does.
+    const costs = (mode) => zips.map((zip) => (zipgrid.zips[zip][mode] ?? grid.areas[zipgrid.zips[zip].area][mode]).cost);
     flat = {
       zips,
       areas: zips.map((zip) => zipgrid.zips[zip].area),
-      rent: zips.map((zip) => zipgrid.zips[zip].rent.cost),
-      buy: zips.map((zip) => zipgrid.zips[zip].buy.cost),
+      rent: costs("rent"),
+      buy: costs("buy"),
     };
     prepared.set(zipgrid, flat);
   }
@@ -115,7 +121,7 @@ export function zipMetricValues(grid, zipgrid, rank, dependents, homeType, mode,
   const { i, std, indexes } = selection(grid, rank, dependents, homeType);
   const share = grid.cost_share_monthly[dependents][i];
   const compute = METRICS[metric];
-  const flat = prepare(zipgrid);
+  const flat = prepare(grid, zipgrid);
   const costs = flat[mode];
   const bahOf = new Map();
   const [a, b] = indexes;

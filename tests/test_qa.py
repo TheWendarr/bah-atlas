@@ -42,7 +42,7 @@ class QAFixture(th.Fixture):
         th.write_csv(interim / "zip_mha.csv", ["zip", "mha", "mha_class"], [
             {"zip": z, "mha": m, "mha_class": k} for z, m, k in (
                 ("80901", "CO001", "mha"), ("80902", "CO001", "mha"), ("80903", "CO001", "mha"),
-                ("81001", "CO002", "mha"), ("99701", "AK400", "mha"), ("50001", "ZZ001", "ccg"),
+                ("81001", "CO002", "mha"), ("99701", "AK400", "mha"), ("59001", "ZZ001", "ccg"),
                 ("00901", "XX001", "unknown"))])
         th.write_csv(bench / "mha_zori.csv", ["mha", "zori_median", "rent_share", "zori_utilities_adjusted"], [
             {"mha": "AK400", "zori_median": "1920.00", "rent_share": "0.8000", "zori_utilities_adjusted": "2400.00"},
@@ -112,11 +112,14 @@ class TestQA(QAFixture):
         self.assertEqual(set(man["files"]), {f"areas_{Y}.pmtiles", f"payload_{Y}.json", f"ui_metadata_{Y}.json",
                                              f"hotspots_{Y}.json", f"grid_{Y}.json", f"zips_{Y}.json",
                                              f"zipcodes_{Y}.pmtiles", f"zipgrid_{Y}.json", f"build_manifest_{Y}.json"})
-        # 9c: the ZIP view, 4 ZIPs x 2 profiles x 2 modes, each with a value exactly where its status has one
+        # 9c: the ZIP view, 5 ZIPs (one in a County Cost Group, ICD 1.4.0) x 2 profiles x 2 modes, each with a
+        # value exactly where its status has one
         zv = man["zip_view"]
-        self.assertEqual((zv["zips"], zv["views_checked"], zv["inconsistent"], zv["b35_features"]), (4, 16, [], 4))
-        self.assertEqual(zv["primary_status"]["rent"], {"ok": 2, "no_zori": 1, "zip_outlier": 1})
-        self.assertEqual(zv["primary_status"]["buy"], {"ok": 2, "zip_no_benchmark": 1, "piti_only_no_zori": 1})
+        self.assertEqual((zv["zips"], zv["views_checked"], zv["inconsistent"], zv["b35_features"]), (5, 20, [], 5))
+        self.assertEqual(zv["primary_status"]["rent"],
+                         {"ok": 2, "no_zori": 1, "zip_outlier": 1, "ccg_no_benchmark": 1})
+        self.assertEqual(zv["primary_status"]["buy"],
+                         {"ok": 2, "zip_no_benchmark": 1, "piti_only_no_zori": 1, "ccg_no_benchmark": 1})
         # E-5 rent: 80901 2238 / 2353 = 0.9511 and 80902 2238 / 1925 = 1.1626 against CO001's 1.0463
         self.assertEqual(zv["primary_rent_zip_over_mha"]["mhas"], 1)
         # 9b: the browser formula on B31 equals B20 for both profiles in all 5 areas x 2 modes

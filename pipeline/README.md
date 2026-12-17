@@ -158,8 +158,9 @@ esda (PySAL); matplotlib for the map; spreg for B19.
   (`mha`, `ccg`, `unknown`); the frontend joins metrics with
   `promoteId: "code"` + feature-state (decision D9, data contract section 4).
 - `build_zip_pmtiles.py` — B35 (`make zip-tiles`, decision D36): the ZIP view's
-  polygons, one layer `zips` keyed on `zip` with the MHA code in `area`, every
-  real-MHA ZIP with a Census ZCTA, zoom 6–10 (data contract section 4b). Also writes
+  polygons, one layer `zips` keyed on `zip` with the area code in `area`, every
+  real-MHA and County Cost Group ZIP with a Census ZCTA (ICD 1.4.0), zoom 6–10 (data
+  contract section 4b). Also writes
   `zipcodes_YYYY_features.csv`, the ZIP list B36 and check 4 read.
 - `build_basemap.sh` — extracts a bounding box from a Protomaps daily planet
   build into `basemap.pmtiles` (A11 -> C4) with the pmtiles CLI.
@@ -185,7 +186,8 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
 - `build_zip_grid.py` (B36, D36) — the ZIP view's costs: per B35 ZIP its MHA code and
   the six home-type costs to rent and to buy from B33 and B34, in whole dollars, with
   caveat lists stored once in `caveat_sets`; the browser runs the ICD 5b.4 formula
-  with the MHA's BAH (ICD 5c.3, `contract.zip_view`).
+  with the MHA's BAH (ICD 5c.3, `contract.zip_view`). A County Cost Group ZIP is
+  written as its `area` alone and read as its group's B31 entry (ICD 1.4.0).
 - `validate_handoff.py` — contract checks 3-8, independent of the builders: types
   and rounding, B7 codes against B20, B36 ZIPs against B35, every B20, B31 and B36
   value against its source, references into B21, one `build_id`, and `SHA256SUMS`.

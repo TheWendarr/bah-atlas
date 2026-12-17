@@ -59,6 +59,9 @@ OWN_TYPES = {"AK400": [2300.0, 2600.0, 3100.0, 3500.0, 4000.0, 4600.0],
 #   81001 CO002  no ZORI in the MHA (no_zori); buy PITI only at 0.95 x the MHA
 #   99701 AK400  rent outside the band (zip_outlier); buy ok at the MHA's PITI, insurance from the state
 ZIP_FEATURES = {"80901": "CO001", "80902": "CO001", "81001": "CO002", "99701": "AK400"}
+# ICD 1.4.0: B35 also tiles County Cost Group ZIPs, which have no B33 or B34 row.
+CCG_ZIP_FEATURES = {"59001": "ZZ001"}
+ALL_ZIP_FEATURES = {**ZIP_FEATURES, **CCG_ZIP_FEATURES}
 COSTS = {"e5_dep": {"AK400": (2400.0, 3100.0), "CO001": (2139.0, 2905.0), "CO002": (None, 1850.5)},
          "o3_dep": {"AK400": (3290.0, 3990.0), "CO001": (2990.0, 3790.0), "CO002": (None, 2490.0)}}
 
@@ -249,11 +252,11 @@ class Fixture(unittest.TestCase):
                                                         "own_total_monthly", "tax_source", "insurance_source",
                                                         "building_source", "bedroom_source", "status"], own_rows)
         write_csv(proc / f"zipcodes_{y}_features.csv", ["zip", "area"],
-                  [{"zip": z, "area": a} for z, a in sorted(ZIP_FEATURES.items())])
+                  [{"zip": z, "area": a} for z, a in sorted(ALL_ZIP_FEATURES.items())])
         tiles = proc / f"zipcodes_{y}.pmtiles"
         tiles.write_bytes(b"PMTiles" + b"\1" * 2048)
         write_json(proc / f"zipcodes_{y}_manifest.json", {
-            "node": "B35", "features": len(ZIP_FEATURES), "output_file": tiles.name,
+            "node": "B35", "features": len(ALL_ZIP_FEATURES), "output_file": tiles.name,
             "output_sha256": {tiles.name: hashlib.sha256(tiles.read_bytes()).hexdigest()}})
         write_json(bench / "zip_rent_by_type_manifest.json", {"node": "B33", "coverage": {
             "base_source": {"zori": 1, "safmr_scaled": 1, "none": 2}},
@@ -338,7 +341,7 @@ class TestHandoff(Fixture):
         self.build()
         pay = self.payload()
         b22 = hashlib.sha256((self.out / f"build_manifest_{YEAR}.json").read_bytes()).hexdigest()
-        self.assertEqual((pay["schema_version"], pay["bah_year"], pay["build_id"]), ("1.3.1", 2026, b22))
+        self.assertEqual((pay["schema_version"], pay["bah_year"], pay["build_id"]), ("1.4.0", 2026, b22))
         self.assertEqual(list(pay["areas"]), ["AK400", "CO001", "CO002", "XX001", "ZZ001"])
         co = pay["areas"]["CO001"]
         self.assertEqual((co["class"], co["cluster_scope"], co["caveats"]), ("mha", True, []))
@@ -408,7 +411,7 @@ class TestHandoff(Fixture):
     def test_zip_grid_contents(self) -> None:
         self.build()
         zg = self.zipgrid()
-        self.assertEqual(list(zg["zips"]), ["80901", "80902", "81001", "99701"])
+        self.assertEqual(list(zg["zips"]), ["59001", "80901", "80902", "81001", "99701"])
         self.assertEqual(zg["build_id"], self.payload()["build_id"])
         a = zg["zips"]["80901"]
         self.assertEqual(a["area"], "CO001")
@@ -433,6 +436,7 @@ class TestHandoff(Fixture):
         k = zg["zips"]["99701"]
         self.assertEqual(k["rent"]["status"], ["zip_outlier"] * 6)
         self.assertIn("insurance_state_fallback", sets[k["buy"]["caveats"][2]])
+        self.assertEqual(zg["zips"]["59001"], {"area": "ZZ001"})            # ICD 1.4.0: County Cost Group ZIP
 
     def test_zip_view_runs_the_grid_formula(self) -> None:
         sys.path.insert(0, str(HANDOFF))
@@ -450,6 +454,35 @@ class TestHandoff(Fixture):
         self.assertEqual((out["status"], out["adequacy_ratio"], out["bah_monthly"]), ("zip_outlier", None, 2112))
         self.assertEqual(c.zip_view(grid, zg, "80902", "E5", "with", "th2", "rent")["caveats"],
                          ["utilities_grossed_up", "zip_safmr_scaled"])
+        # A County Cost Group ZIP reads exactly as its group does: its BAH, no benchmark.
+        for mode in ("rent", "buy"):
+            ccg, group = (c.zip_view(grid, zg, "59001", "E5", "with", c.STANDARD, mode),
+                          c.grid_view(grid, "ZZ001", "E5", "with", c.STANDARD, mode))
+            self.assertEqual(ccg, group)
+            self.assertEqual((ccg["status"], ccg["adequacy_ratio"]), ("ccg_no_benchmark", None))
+            self.assertIsNotNone(ccg["bah_monthly"])
+
+    def test_ccg_zip_with_values_fails_check_3(self) -> None:
+        self.build()
+        path = self.out / f"zipgrid_{YEAR}.json"
+        doc = self.zipgrid()
+        doc["zips"]["59001"]["rent"] = doc["zips"]["80901"]["rent"]
+        write_json(path, doc)
+        self.write_sums()
+        p = self.validate()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("[3] B36 59001: a County Cost Group ZIP holds only its area", p.stdout)
+
+    def test_ccg_status_on_an_mha_zip_fails_check_3(self) -> None:
+        self.build()
+        path = self.out / f"zipgrid_{YEAR}.json"
+        doc = self.zipgrid()
+        doc["zips"]["80902"]["buy"]["status"][0] = "ccg_no_benchmark"
+        write_json(path, doc)
+        self.write_sums()
+        p = self.validate()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("[3] B36 80902 buy apt1: status 'ccg_no_benchmark' not in the contract", p.stdout)
 
     def test_bad_caveat_index_fails_check_3(self) -> None:
         self.build()
@@ -584,7 +617,7 @@ class TestHandoff(Fixture):
         self.build()
         g = self.grid()
         self.assertEqual((g["schema_version"], g["ranks"][:5], g["home_types"], g["dependents"]),
-                         ("1.3.1", GRADES[:5], TYPES, ["with", "without"]))
+                         ("1.4.0", GRADES[:5], TYPES, ["with", "without"]))
         self.assertEqual((g["cost_share_monthly"]["with"][4], g["cost_share_monthly"]["without"][22]), (126, 187))
         self.assertEqual(g["standards"]["with"][GRADES.index("O3")], {"lower": "th3", "upper": "sfh3", "share": 0.98})
         co = g["areas"]["CO001"]
