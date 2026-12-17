@@ -30,6 +30,7 @@ import {
   zipLayerShown,
 } from "./map.js";
 import { renderDetail } from "./panel.js";
+import { createSheet } from "./sheet.js";
 import { computeView } from "./render.js";
 import { areaAttribution, renderFooterBuild, renderSources } from "./sources.js";
 import { initSite } from "./site.js";
@@ -132,6 +133,8 @@ async function start() {
   const noticeEl = document.getElementById("notice");
   const legendEl = document.getElementById("legend");
   const panelEl = document.getElementById("panel");
+  // On a phone the panel is a bottom sheet that can be lowered without closing it.
+  const sheet = createSheet(panelEl);
   const updateControls = createControls(controlsRoot, ui, store);
   controlsRoot.hidden = false;
   noticeEl.hidden = false;
@@ -241,17 +244,18 @@ async function start() {
     // rebuilt.
     const scroll = panelEl.scrollTop;
     const focused = panelEl.contains(document.activeElement) ? document.activeElement : null;
-    panelEl.replaceChildren(...sections);
+    panelEl.replaceChildren(...(sections.length ? [sheet.handle, ...sections] : []));
     panelEl.scrollTop = scroll;
     if (focused?.matches("button")) {
       const same = [...panelEl.querySelectorAll("button")].find(
         (button) => button.className === focused.className && button.dataset.code === focused.dataset.code,
       );
-      (same ?? panelEl.querySelector("button"))?.focus();
+      (same ?? panelEl.querySelector("button:not(.sheet-handle)"))?.focus();
     }
     panelEl.hidden = sections.length === 0;
     panelEl.setAttribute("aria-label", sections.map((section) => section.querySelector("h2").textContent).join(", "));
     document.body.classList.toggle("panel-open", !panelEl.hidden);
+    sheet.sync();
     // C17: the address follows the selection.
     writeHash(state);
     shown = view;

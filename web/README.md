@@ -36,6 +36,7 @@ requests PMTiles depends on. `make web-dev` serves ranges correctly.
 | `src/panel.js` | The detail panel: BAH against rent and buy for the clicked area or ZIP code, with the buy-mode PITI and utilities split; a ZIP code shows its MHA's figure beside it |
 | `about.html`, `src/about.js` | The About page: results and caveats from B21, evidence quoted from the B23 report, and the author's prose |
 | `src/sources.js` | Map attribution, the footer and the Sources and method dialog (B21 sources, B22 build) |
+| `src/sheet.js` | On phones, the panel as a bottom sheet that drags down to a strip with the area's name, keeping the selection, and back up |
 | `src/compare.js` | The A/B comparison of up to two pinned areas, in the current selection and mode |
 | `src/format.js` | Dollar and percent display |
 | `src/map.js` | MapLibre setup, area layers, selection and pinned outlines, the value join, and the label tests joined to the basemap style (`withLandTests`, D39) |
