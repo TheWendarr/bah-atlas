@@ -11,12 +11,13 @@ import { toCsv } from "../../src/export.js";
 import { percent } from "../../src/format.js";
 import { zipView } from "../../src/grid.js";
 import { serve } from "../serve.mjs";
+import { YEAR } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
-const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/2026/${name}`, import.meta.url), "utf8"));
-const UI = delivered("ui_metadata_2026.json");
-const GRID = delivered("grid_2026.json");
-const ZIPGRID = delivered("zipgrid_2026.json");
+const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
+const UI = delivered(`ui_metadata_${YEAR}.json`);
+const GRID = delivered(`grid_${YEAR}.json`);
+const ZIPGRID = delivered(`zipgrid_${YEAR}.json`);
 const LIVE = Boolean(process.env.SITE_URL);
 const BLOCKED_INLINE_SCRIPT = /^Executing inline script violates/;
 const WEBGL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
@@ -176,7 +177,7 @@ test("the CSV download in the ZIP view holds one row per ZIP code, equal to the 
   // At the national zoom B36 has not loaded; the download loads it first.
   const { page } = await open(`#rank=E1&dep=without&home=sfh4&mode=buy&show=adequacy_ratio&geo=zip`, { acceptDownloads: true });
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download this view (CSV)" }).click()]);
-  assert.equal(download.suggestedFilename(), "bah-atlas_2026_E1_without_sfh4_buy_zip.csv");
+  assert.equal(download.suggestedFilename(), `bah-atlas_${YEAR}_E1_without_sfh4_buy_zip.csv`);
   const chunks = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk);
   const state = await stateOf(page);
@@ -186,7 +187,7 @@ test("the CSV download in the ZIP view holds one row per ZIP code, equal to the 
 
 test("a ZIP grid from another build is refused and the map stays on MHAs (C27, must 6)", async () => {
   const other = (page) =>
-    page.route("**/zipgrid_2026.json", async (route) => {
+    page.route(`**/zipgrid_${YEAR}.json`, async (route) => {
       const response = await route.fetch();
       await route.fulfill({ response, json: { ...(await response.json()), build_id: "0".repeat(64) } });
     });

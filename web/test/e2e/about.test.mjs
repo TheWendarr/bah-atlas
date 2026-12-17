@@ -7,9 +7,10 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { serve } from "../serve.mjs";
+import { YEAR } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
-const UI = JSON.parse(readFileSync(new URL("../../../delivery/2026/ui_metadata_2026.json", import.meta.url), "utf8"));
+const UI = JSON.parse(readFileSync(new URL(`../../../delivery/${YEAR}/ui_metadata_${YEAR}.json`, import.meta.url), "utf8"));
 // D33: on the live site, Cloudflare's blocked inline script is the one error forgiven.
 const LIVE = Boolean(process.env.SITE_URL);
 const BLOCKED_INLINE_SCRIPT = /^Executing inline script violates/;
@@ -154,7 +155,7 @@ test("every prose slot is written (C21)", async () => {
 });
 
 test("if B21 cannot be loaded the page says so and shows no results tables", async () => {
-  const { page } = await about({}, { pattern: "**/ui_metadata_2026.json", handler: (route) => route.fulfill({ status: 404, body: "" }) });
+  const { page } = await about({}, { pattern: `**/ui_metadata_${YEAR}.json`, handler: (route) => route.fulfill({ status: 404, body: "" }) });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.state), "error");
   assert.equal(await page.isVisible("#about-error"), true);
   assert.equal(await page.isVisible('[data-render="h1"]'), false);

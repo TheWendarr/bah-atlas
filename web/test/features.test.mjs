@@ -13,15 +13,16 @@ import { fromHash, stateFromHash, toHash } from "../src/permalink.js";
 import { computeView } from "../src/render.js";
 import { checkZipFile, findZip, normalizeZip, zipIndex } from "../src/search.js";
 import { initialState, validate } from "../src/state.js";
+import { YEAR } from "./site.mjs";
 
-const DELIVERY = new URL("../../delivery/2026/", import.meta.url);
+const DELIVERY = new URL(`../../delivery/${YEAR}/`, import.meta.url);
 const read = (name) => JSON.parse(readFileSync(new URL(name, DELIVERY), "utf8"));
 const files = {
-  ui: read("ui_metadata_2026.json"),
-  grid: read("grid_2026.json"),
-  payload: read("payload_2026.json"),
+  ui: read(`ui_metadata_${YEAR}.json`),
+  grid: read(`grid_${YEAR}.json`),
+  payload: read(`payload_${YEAR}.json`),
 };
-const zips = read("zips_2026.json");
+const zips = read(`zips_${YEAR}.json`);
 const { ui } = files;
 const defaults = initialState(ui);
 
@@ -100,7 +101,7 @@ test("an unknown ZIP and a malformed one say so and select nothing (C15)", () =>
   const index = zipIndex(zips);
   const unknown = findZip(index, ui, "00000");
   assert.equal(unknown.code, null);
-  assert.match(unknown.message, /00000 is not in the 2026 BAH ZIP list/);
+  assert.match(unknown.message, new RegExp(`00000 is not in the ${YEAR} BAH ZIP list`));
   assert.equal(findZip(index, ui, "12").code, undefined);
 });
 
@@ -111,7 +112,7 @@ test("the ZIP list must come from the map's build and a known major version (C15
 });
 
 test("every area has a bounding box from the tiles, and only the territory bucket is too wide to fit (C15, C17)", async () => {
-  const boxes = await areaBounds(new URL("areas_2026.pmtiles", DELIVERY).pathname);
+  const boxes = await areaBounds(new URL(`areas_${YEAR}.pmtiles`, DELIVERY).pathname);
   assert.deepEqual(Object.keys(boxes).sort(), Object.keys(files.payload.areas).sort());
   for (const [code, [w, s, e, n]] of Object.entries(boxes)) {
     assert.ok(w < e && s < n && w >= -180 && e <= 180 && s >= -90 && n <= 90, code);
@@ -171,7 +172,7 @@ test("a text cell that a spreadsheet would run as a formula is written as text (
 
 // C26-C28 (D36) ------------------------------------------------------------------------
 
-const zipgrid = read("zipgrid_2026.json");
+const zipgrid = read(`zipgrid_${YEAR}.json`);
 const zipCodes = Object.keys(zipgrid.zips);
 
 test("a link in either view round-trips with its geography (C26)", () => {
@@ -201,9 +202,9 @@ test("the ZIP-view CSV has one row per B36 ZIP, its MHA in `area`, and zipView's
 });
 
 test("the ZIP tiles hold exactly the B36 ZIPs, each inside its MHA's box (C27)", async () => {
-  const boxes = await areaBounds(new URL("zipcodes_2026.pmtiles", DELIVERY).pathname, "zips", "zip", { deepest: true });
+  const boxes = await areaBounds(new URL(`zipcodes_${YEAR}.pmtiles`, DELIVERY).pathname, "zips", "zip", { deepest: true });
   assert.deepEqual(Object.keys(boxes).sort(), [...zipCodes].sort());
-  const areas = await areaBounds(new URL("areas_2026.pmtiles", DELIVERY).pathname);
+  const areas = await areaBounds(new URL(`areas_${YEAR}.pmtiles`, DELIVERY).pathname);
   for (const zip of zipCodes.filter((_, i) => i % 41 === 0)) {
     const [w, s, e, n] = boxes[zip];
     const [aw, as, ae, an] = areas[zipgrid.zips[zip].area];

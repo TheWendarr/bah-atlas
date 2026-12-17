@@ -10,11 +10,12 @@ import { chromium } from "playwright";
 import { toCsv } from "../../src/export.js";
 import { initialState } from "../../src/state.js";
 import { serve } from "../serve.mjs";
+import { YEAR } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
-const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/2026/${name}`, import.meta.url), "utf8"));
-const UI = delivered("ui_metadata_2026.json");
-const FILES = { ui: UI, grid: delivered("grid_2026.json") };
+const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
+const UI = delivered(`ui_metadata_${YEAR}.json`);
+const FILES = { ui: UI, grid: delivered(`grid_${YEAR}.json`) };
 const LIVE = Boolean(process.env.SITE_URL);
 const BLOCKED_INLINE_SCRIPT = /^Executing inline script violates/;
 const WEBGL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
@@ -172,7 +173,7 @@ test("ZIP search finds an MHA, a County Cost Group and the territory bucket, and
 
 test("an unknown or malformed ZIP says so and changes nothing (C15)", async () => {
   const { page } = await open("#rank=E5&dep=with&home=standard&mode=rent&show=adequacy_ratio&area=NC182");
-  assert.match(await search(page, "00000"), /00000 is not in the 2026 BAH ZIP list/);
+  assert.match(await search(page, "00000"), new RegExp(`00000 is not in the ${YEAR} BAH ZIP list`));
   assert.equal((await stateOf(page)).selected, "NC182");
   assert.equal(await search(page, "8091"), "Enter a five-digit ZIP code.");
   assert.match(await search(page, "80913-4401"), /80913 is in/);
@@ -181,7 +182,7 @@ test("an unknown or malformed ZIP says so and changes nothing (C15)", async () =
 
 test("a ZIP list from another build is refused (C15, must 6)", async () => {
   const other = (page) =>
-    page.route("**/zips_2026.json", async (route) => {
+    page.route(`**/zips_${YEAR}.json`, async (route) => {
       const response = await route.fetch();
       await route.fulfill({ response, json: { ...(await response.json()), build_id: "0".repeat(64) } });
     });
@@ -196,7 +197,7 @@ test("a ZIP list from another build is refused (C15, must 6)", async () => {
 test("the CSV download holds the current view, equal to the export of gridView (C19)", async () => {
   const { page } = await open("#rank=E1&dep=without&home=sfh4&mode=buy&show=adequacy_ratio", { acceptDownloads: true });
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download this view (CSV)" }).click()]);
-  assert.equal(download.suggestedFilename(), "bah-atlas_2026_E1_without_sfh4_buy.csv");
+  assert.equal(download.suggestedFilename(), `bah-atlas_${YEAR}_E1_without_sfh4_buy.csv`);
   const chunks = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk);
   const state = await stateOf(page);
