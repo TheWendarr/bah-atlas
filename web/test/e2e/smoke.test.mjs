@@ -427,7 +427,13 @@ test("on a phone the panel can be dragged down without closing it, and back up (
   assert.equal(await page.isVisible("#panel-title"), true);
   const lowered = await panelTop();
   assert.ok(lowered > raised + 100, `${lowered} > ${raised} + 100`);
-  assert.ok(lowered > 640 - 140, `${lowered} is near the bottom`);
+  // Only the strip shows: the BAH figures under it are below the map's lower edge. (A pixel
+  // threshold here depends on the fonts the browser has, and CI's differ.)
+  const below = await page.evaluate(() => ({
+    summary: document.querySelector(".panel-summary").getBoundingClientRect().top,
+    edge: document.querySelector(".site-main").getBoundingClientRect().bottom,
+  }));
+  assert.ok(below.summary >= below.edge - 1, `summary at ${below.summary}, map edge at ${below.edge}`);
   assert.equal(await page.isVisible(".map-card"), true);
   const legend = await page.locator(".map-card").boundingBox();
   assert.ok(legend.y + legend.height <= lowered, "the legend sits above the lowered sheet");
