@@ -2,7 +2,7 @@
   "_doc": "A12. Field meanings, sources and the reasoning behind every value: docs/configuration.md#a12-profiles-configprofilesjson. Validate with `make check-config`.",
   "version": 2,
   "bah_year": 2027,
-  "benchmark_window": "2025-11:2026-10",
+  "benchmark_window": "2025-12:2026-11",
   "coverage_target": 0.95,
   "default_profile": "e5_dep",
   "profiles": [
@@ -42,6 +42,6 @@
     "artifact": "data/raw/2027-BAH_OOP_Amounts.pdf",
     "sha256": "6d7edf325ff3510d9882bef823521bc6d0ddf40fbe00110a6f761f824625d3b1",
     "values_read": "E05 with dependents $128 (without $111); O03 with dependents $154 (without $140); every cell in config/housing_standards.json",
-    "verified": "2026-12-14"
+    "verified": "2026-12-17"
   }
 }
