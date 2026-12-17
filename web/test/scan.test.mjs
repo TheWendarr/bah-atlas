@@ -5,9 +5,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { YEAR } from "./site.mjs";
 
 const WEB = new URL("../", import.meta.url);
-const ui = JSON.parse(readFileSync(new URL("../delivery/2026/ui_metadata_2026.json", WEB), "utf8"));
+const ui = JSON.parse(readFileSync(new URL(`../delivery/${YEAR}/ui_metadata_${YEAR}.json`, WEB), "utf8"));
 
 const sources = [
   ...readdirSync(new URL("src/", WEB)).map((name) => `src/${name}`),

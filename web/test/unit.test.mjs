@@ -5,6 +5,7 @@ import test from "node:test";
 import { NO_CLASS, classIndex } from "../src/classify.js";
 import { checkContract, checkManifest, sha256Hex } from "../src/contract.js";
 import { formatMetric, percent, usd } from "../src/format.js";
+import { YEAR } from "./site.mjs";
 
 const BREAKS = [-500, -250, -50, 50, 250, 500];
 
@@ -90,7 +91,7 @@ test("a build manifest of another major version is refused", () => {
 
 test("the delivered build manifest hashes to the delivered build id", async () => {
   const { readFileSync } = await import("node:fs");
-  const read = (name) => readFileSync(new URL(`../../delivery/2026/${name}`, import.meta.url));
-  const ui = JSON.parse(read("ui_metadata_2026.json"));
-  assert.equal(await sha256Hex(read("build_manifest_2026.json")), ui.build_id);
+  const read = (name) => readFileSync(new URL(`../../delivery/${YEAR}/${name}`, import.meta.url));
+  const ui = JSON.parse(read(`ui_metadata_${YEAR}.json`));
+  assert.equal(await sha256Hex(read(`build_manifest_${YEAR}.json`)), ui.build_id);
 });

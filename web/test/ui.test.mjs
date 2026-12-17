@@ -11,9 +11,10 @@ import { SOURCE_GROUPS, WINDOW_SOURCE, areaAttribution } from "../src/sources.js
 import { formatWindow } from "../src/format.js";
 import { computeView } from "../src/render.js";
 import { createStore, initialState, validate } from "../src/state.js";
+import { YEAR } from "./site.mjs";
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../../delivery/2026/${name}`, import.meta.url), "utf8"));
-const files = { ui: read("ui_metadata_2026.json"), grid: read("grid_2026.json"), payload: read("payload_2026.json") };
+const read = (name) => JSON.parse(readFileSync(new URL(`../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
+const files = { ui: read(`ui_metadata_${YEAR}.json`), grid: read(`grid_${YEAR}.json`), payload: read(`payload_${YEAR}.json`) };
 const { ui } = files;
 
 test("the initial state is the B21 default view", () => {
@@ -174,7 +175,7 @@ test("the map credits each provider whose licence asks for attribution, once (C2
 });
 
 // C26-C28 (D36): the ZIP view on the delivered B36.
-const zipgrid = read("zipgrid_2026.json");
+const zipgrid = read(`zipgrid_${YEAR}.json`);
 const zipFiles = { ...files, zipgrid };
 const someZip = Object.keys(zipgrid.zips).find((zip) => zipgrid.zips[zip].rent.status.every((s) => s === "ok"));
 const zipArea = (zip) => zipgrid.zips[zip]?.area;

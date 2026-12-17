@@ -10,12 +10,13 @@ import { scaleFor } from "../../src/classify.js";
 import { formatMetric, signedUsd, usd } from "../../src/format.js";
 import { gridView } from "../../src/grid.js";
 import { serve } from "../serve.mjs";
+import { YEAR } from "../site.mjs";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url));
-const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/2026/${name}`, import.meta.url), "utf8"));
-const PAYLOAD = delivered("payload_2026.json");
-const GRID = delivered("grid_2026.json");
-const UI = delivered("ui_metadata_2026.json");
+const delivered = (name) => JSON.parse(readFileSync(new URL(`../../../delivery/${YEAR}/${name}`, import.meta.url), "utf8"));
+const PAYLOAD = delivered(`payload_${YEAR}.json`);
+const GRID = delivered(`grid_${YEAR}.json`);
+const UI = delivered(`ui_metadata_${YEAR}.json`);
 // D33: Bot Fight Mode adds an inline script to the live page, and the site's policy blocks
 // it. Only a live run forgives that one error; make site-check has already shown that the
 // script is the only change to the page, and a local run allows no inline script at all.
@@ -54,7 +55,7 @@ async function open(context = {}, change = null, prepare = null) {
     errors.push(message.text());
   });
   if (change) {
-    await page.route("**/grid_2026.json", async (route) => {
+    await page.route(`**/grid_${YEAR}.json`, async (route) => {
       const response = await route.fetch();
       await route.fulfill({ response, json: change(await response.json()) });
     });
@@ -218,7 +219,7 @@ test("a mismatched build id shows the error screen and no map", async () => {
 });
 
 test("a data file that does not load shows the error screen without blaming the build", async () => {
-  const { page } = await open({}, null, (page) => page.route("**/grid_2026.json", (route) => route.abort()));
+  const { page } = await open({}, null, (page) => page.route(`**/grid_${YEAR}.json`, (route) => route.abort()));
   assert.equal(await state(page), "error");
   assert.equal(await page.isVisible("#map"), false);
   assert.equal(await page.isVisible("#error-load"), true);
@@ -229,7 +230,7 @@ test("a data file that does not load shows the error screen without blaming the 
 
 test("if the area tiles cannot be reached the map says so and never reports ready", async () => {
   const missing = (route) => route.fulfill({ status: 404, body: "not found" });
-  const { page } = await open({}, null, (page) => page.route("**/areas_2026.*.pmtiles", missing));
+  const { page } = await open({}, null, (page) => page.route(`**/areas_${YEAR}.*.pmtiles`, missing));
   assert.equal(await state(page), "areas-unavailable");
   assert.equal(await page.isVisible("#map-problem"), true);
   // The controls still work; only the areas are missing.
@@ -502,10 +503,10 @@ test("the sources dialog lists every B21 source, the geometry statements and the
   for (const source of UI.sources) assert.ok(text.includes(source.title), source.id);
   for (const period of Object.values(UI.windows)) assert.ok(text.includes(period), period);
   assert.ok(text.includes(UI.geometry.method) && text.includes(UI.geometry.authority));
-  const manifest = delivered("build_manifest_2026.json");
+  const manifest = delivered(`build_manifest_${YEAR}.json`);
   assert.ok(text.includes(UI.build_id));
   assert.ok(text.includes(manifest.git.commit.slice(0, 12)));
-  assert.match(await page.textContent(".footer-build"), new RegExp(`${UI.build_id.slice(0, 8)} · \\d{1,2} \\w{3} 2026`));
+  assert.match(await page.textContent(".footer-build"), new RegExp(`${UI.build_id.slice(0, 8)} · \\d{1,2} \\w{3} \\d{4}`));
   // Escape closes the dialog and leaves the selected area alone.
   await page.keyboard.press("Escape");
   assert.equal(await dialog.isVisible(), false);
@@ -516,7 +517,7 @@ test("the sources dialog lists every B21 source, the geometry statements and the
 
 test("a build manifest from another build shows the error screen and no map (C20, must 6)", async () => {
   const page = await browser.newPage();
-  await page.route("**/build_manifest_2026.json", async (route) => {
+  await page.route(`**/build_manifest_${YEAR}.json`, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
     await route.fulfill({ response, body: body.replace('"bah_year"', '"bah_year" ') });
@@ -524,7 +525,7 @@ test("a build manifest from another build shows the error screen and no map (C20
   await page.goto(origin);
   await page.waitForFunction(() => document.documentElement.dataset.state, null, { timeout: 60_000 });
   assert.equal(await state(page), "error");
-  assert.match(await page.textContent("#error-detail"), /build_manifest_2026\.json: its SHA-256/);
+  assert.match(await page.textContent("#error-detail"), new RegExp(`build_manifest_${YEAR}\\.json: its SHA-256`));
   assert.equal(await page.isVisible(".disclaimer"), true);
   await page.close();
 });

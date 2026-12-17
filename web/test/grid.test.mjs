@@ -6,6 +6,7 @@ import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import test from "node:test";
 import { gridView, zipView } from "../src/grid.js";
+import { YEAR } from "./site.mjs";
 
 const url = (path) => new URL(path, import.meta.url);
 const GOLDEN = url("./.golden/grid.jsonl");
@@ -13,7 +14,7 @@ const VIEWS = 339 * 23 * 2 * 7 * 2;
 
 test("every view matches contract.grid_view", async () => {
   assert.ok(existsSync(GOLDEN), "reference file missing: run `make web-golden`");
-  const grid = JSON.parse(readFileSync(url("../../delivery/2026/grid_2026.json")));
+  const grid = JSON.parse(readFileSync(url(`../../delivery/${YEAR}/grid_${YEAR}.json`)));
   let views = 0;
   const lines = createInterface({ input: createReadStream(GOLDEN) });
   for await (const line of lines) {
@@ -33,8 +34,8 @@ test("every view matches contract.grid_view", async () => {
 test("every reference ZIP view matches contract.zip_view", async () => {
   const golden = url("./.golden/zipgrid.jsonl");
   assert.ok(existsSync(golden), "reference file missing: run `make web-golden`");
-  const grid = JSON.parse(readFileSync(url("../../delivery/2026/grid_2026.json")));
-  const zipgrid = JSON.parse(readFileSync(url("../../delivery/2026/zipgrid_2026.json")));
+  const grid = JSON.parse(readFileSync(url(`../../delivery/${YEAR}/grid_${YEAR}.json`)));
+  const zipgrid = JSON.parse(readFileSync(url(`../../delivery/${YEAR}/zipgrid_${YEAR}.json`)));
   const zips = Object.keys(zipgrid.zips).length;
   const full = Math.ceil(zips / 50);
   let views = 0;
