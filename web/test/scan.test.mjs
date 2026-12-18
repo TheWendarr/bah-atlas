@@ -46,12 +46,23 @@ function texts() {
   Object.values(ui.grid.notice).forEach(add);
   Object.values(ui.grid.off_standard_scale).forEach(add);
   for (const byDependents of Object.values(ui.grid.standards_text)) Object.values(byDependents).forEach(add);
+  // P4.9 (ICD 6.5): the comparison page's wording.
+  if (ui.change) {
+    add(ui.change.title);
+    add(ui.change.dod_average.source);
+    for (const { label } of ui.change.views) add(label);
+    for (const metric of Object.values(ui.change.metrics)) [metric.label, metric.short_label, ...metric.class_labels].forEach(add);
+    for (const { label, text } of Object.values(ui.change.statuses)) [label, text].forEach(add);
+    for (const { title, text } of Object.values(ui.change.caveats)) [title, text].forEach(add);
+    Object.values(ui.change.labels).forEach(add);
+  }
   return [...found];
 }
 
 function colours() {
   const found = new Set([ui.no_data_color, ui.clusters.fdr_marker.outline_color]);
   for (const metric of Object.values(ui.metrics)) metric.colors?.forEach((c) => found.add(c));
+  for (const metric of Object.values(ui.change?.metrics ?? {})) metric.colors.forEach((c) => found.add(c));
   for (const { color } of Object.values(ui.clusters.classes)) found.add(color);
   return [...found].map((c) => c.toLowerCase());
 }
@@ -59,6 +70,11 @@ function colours() {
 // Two neighbouring breaks written as a list, as they would be in a hard-coded scale.
 function breakPairs() {
   const pairs = [];
+  for (const metric of Object.values(ui.change?.metrics ?? {})) {
+    for (let i = 1; i < metric.breaks.length; i++) {
+      pairs.push(new RegExp(`(^|[^\\d.])${metric.breaks[i - 1]}\\s*,\\s*${metric.breaks[i]}([^\\d.]|$)`));
+    }
+  }
   for (const metric of Object.values(ui.metrics)) {
     for (const scale of [metric, metric.off_standard].filter(Boolean)) {
       const breaks = scale.breaks ?? [];

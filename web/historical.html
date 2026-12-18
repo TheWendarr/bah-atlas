@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13181a">
 <title>Historical · BAH Atlas</title>
-<meta name="description" content="How BAH rates and their adequacy change from one year to the next.">
+<meta name="description" content="How BAH rates changed from one year to the next, and how far they go against local housing cost, by rank, dependents and home type.">
 {{THEME_SCRIPT}}
 <link rel="stylesheet" href="{{CSS}}">
 </head>
@@ -18,6 +18,10 @@
     {{NAV}}
   </nav>
   <div class="header-tools">
+    <div id="search" class="search" hidden></div>
+    <button id="search-toggle" class="icon-button" type="button" aria-expanded="false" aria-controls="search" aria-label="Find a ZIP code">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
     {{THEME}}
     <button id="menu-button" class="icon-button" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
       <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -30,35 +34,63 @@
     {{MENU}}
   </nav>
   {{APPEARANCE}}
+  <div class="menu-actions">
+    <p class="menu-actions-title">This view</p>
+    <button type="button" data-action="export-csv" data-close-menu>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      Download this view (CSV)
+    </button>
+    <button type="button" data-action="copy-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <span data-copy-label>Copy link to this view</span>
+    </button>
+  </div>
   <p class="menu-note">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates. {{YEAR}} BAH rates.</p>
 </div>
-
-<main class="page soon">
-  <h1>How BAH changed</h1>
-  <p class="lead">This page will compare two years of BAH: the rates, and how far they go against local housing cost.</p>
-
-  <!-- P4.9 replaces this page with the comparison. Until then the dates are written out:
-       the map moved to the 2027 build on 17 December 2026, before the rates take effect. -->
-  <section class="box" style="margin-top: 24px">
-    <h2>Coming in mid-January 2027</h2>
-    <p>The map shows DoD's 2027 rates, which take effect on 1 January 2027. The comparison of 2026 and 2027 is built from the same data and arrives in mid-January.</p>
+<section id="controls" class="controls" aria-label="Comparison selection" hidden></section>
+<section id="summary" class="change-summary" aria-labelledby="change-title" hidden>
+  <h1 id="change-title" class="change-title"></h1>
+  <dl id="summary-figures" class="change-figures" aria-live="polite"></dl>
+  <div id="summary-notes" class="change-notes"></div>
+  <a class="change-method" href="methodology.html#comparing-years">How the two years are compared</a>
+</section>
+<main class="site-main">
+  <div id="map" class="map" aria-label="Map of the change in BAH by Military Housing Area"></div>
+  <nav id="jump" class="jump" aria-label="Go to a region" hidden>
+    <button type="button" data-region="conus">Lower 48</button>
+    <button type="button" data-region="alaska">Alaska</button>
+    <button type="button" data-region="hawaii">Hawaii</button>
+  </nav>
+  <div id="map-card" class="map-card" hidden>
+    <div id="legend" class="legend" role="group" aria-label="Legend"></div>
+    <p id="zip-hint" class="zip-hint" role="status" hidden></p>
+    <p id="credits" class="credits"></p>
+  </div>
+  <aside id="panel" class="panel" hidden></aside>
+  <p id="map-problem" class="map-problem" role="alert" hidden>The coloured areas did not load, so the map is empty. Check the connection and reload. Some networks block the address the map tiles come from.</p>
+  <section id="error" class="error" hidden>
+    <h2>The comparison could not start</h2>
+    <div id="error-contract" hidden>
+      <p>The data files on this page do not come from the same build, so showing them together could mix results. No values are shown until they match.</p>
+      <p>This can happen just after an update. Reloading usually fixes it.</p>
+    </div>
+    <div id="error-load" hidden>
+      <p>A file the comparison needs did not load, or this browser could not draw the map. No values are shown.</p>
+      <p>Check the connection and reload. The detail below says what failed.</p>
+    </div>
+    <div id="error-none" hidden>
+      <p>This build has no year before it to compare with, so there is no comparison yet.</p>
+      <p><a href="./">Open the {{YEAR}} map</a></p>
+    </div>
+    <p><a href="">Reload</a></p>
+    <pre id="error-detail" class="error-detail"></pre>
   </section>
-
-  <h2>What it will show</h2>
-  <ul>
-    <li>The change in BAH from one year to the next, in dollars and in percent, for every rank, with and without dependents.</li>
-    <li>How much of the local housing cost BAH covers in each year, for any home type, renting or buying.</li>
-    <li>How much of that change came from the new rates and how much from local prices.</li>
-    <li>Every Military Housing Area and every ZIP code, with a note wherever a ZIP code moved to another area.</li>
-  </ul>
-  <p>A lower rate in a new year applies only to members who arrive on or after 1 January. Members who stay at the same location keep the rate they had. The <a href="methodology.html#comparing-years">Methodology page</a> explains how the two years are compared.</p>
-  <div class="actions"><a class="button primary" href="./">Open the {{YEAR}} map</a></div>
 </main>
-
-<footer class="page-footer">
-  <p>BAH Atlas · {{YEAR}} BAH rates</p>
-  <nav aria-label="Footer"><a href="sources.html">Sources</a><a href="contact.html">Contact</a><a href="https://github.com/TheWendarr/bah-atlas">Source code</a></nav>
+<footer class="site-footer">
+  <p class="disclaimer"><span class="disclaimer-long">An independent project, not affiliated with or endorsed by the Department of Defense or the U.S. Army, and not an official source of BAH rates.</span><span class="disclaimer-short" aria-hidden="true">Independent project. Not affiliated with DoD or the Army.</span></p>
+  <div id="footer-build" class="footer-build-line"></div>
 </footer>
+<dialog id="sources" class="sources" aria-labelledby="sources-title"></dialog>
 <script type="module" src="{{JS}}"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE. Run `make wbs` to refresh. -->
 
-One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **17 December 2026**.
+One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **18 December 2026**.
 
 **Latest note:** [30 November 2026](2026-11-30.md) — M7, M8, M9
 
@@ -22,7 +22,7 @@ One note per reporting week, each written against a planned milestone using the 
 
 ## How a note connects to the rest of the project
 
-Every task has a **stable node id** (`A1`–`A17`, `B1`–`B39`, `C1`–`C28`, `W1`–`W3`), and that id is the key everywhere:
+Every task has a **stable node id** (`A1`–`A17`, `B1`–`B39`, `C1`–`C30`, `W1`–`W3`), and that id is the key everywhere:
 
 | Where | How the id appears | Example |
 |---|---|---|

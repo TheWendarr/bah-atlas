@@ -4,7 +4,7 @@
 // field. Pure apart from the two functions at the end that touch window.location.
 
 // Field in the state object, and its key in the address.
-const KEYS = [
+export const KEYS = [
   ["rank", "rank"],
   ["dependents", "dep"],
   ["homeType", "home"],
@@ -21,9 +21,11 @@ const KEYS = [
 // changes the defaults. An area (or ZIP code) and pinned places are written only when set.
 // A link from before C16 was scrapped may carry `clusters=on`; it is an unknown key now, so
 // fromHash ignores it.
-export function toHash(state) {
+// P4.9: the comparison page passes its own keys (CHANGE_KEYS in change-state.js).
+export function toHash(state, keys = KEYS) {
   const parts = [];
-  for (const [field, key] of KEYS) {
+  for (const [field, key] of keys) {
+    if (!(field in state)) continue;
     const value = state[field];
     if (field === "selected" && value === null) continue;
     if (field === "compare" && !value.length) continue;
@@ -34,7 +36,7 @@ export function toHash(state) {
 }
 
 // A patch for set(): only the fields the hash names, as written. Unknown keys are ignored.
-export function fromHash(hash) {
+export function fromHash(hash, keys = KEYS) {
   const patch = {};
   const text = hash.startsWith("#") ? hash.slice(1) : hash;
   if (!text) return patch;
@@ -42,7 +44,7 @@ export function fromHash(hash) {
     const at = pair.indexOf("=");
     if (at < 1) continue;
     const key = pair.slice(0, at);
-    const entry = KEYS.find(([, k]) => k === key);
+    const entry = keys.find(([, k]) => k === key);
     if (!entry) continue;
     const [field] = entry;
     const raw = pair.slice(at + 1);
@@ -61,15 +63,15 @@ export function fromHash(hash) {
 // The state a link opens: the defaults, then whatever the hash names. A link that names a
 // selection but no geography was made when the map had only MHAs (or opened on them), so it
 // opens on MHAs; only a bare visit takes the default geography.
-export function stateFromHash(defaults, hash) {
-  const patch = fromHash(hash);
+export function stateFromHash(defaults, hash, keys = KEYS) {
+  const patch = fromHash(hash, keys);
   const legacy = Object.keys(patch).length > 0 && !("geography" in patch);
   return { ...defaults, ...(legacy ? { geography: "mha" } : {}), ...patch };
 }
 
 // Keeps the address in step with the state without adding history entries, so the back
 // button leaves the page instead of stepping through every dropdown change.
-export function writeHash(state) {
-  const hash = toHash(state);
+export function writeHash(state, keys = KEYS) {
+  const hash = toHash(state, keys);
   if (hash !== location.hash) history.replaceState(null, "", hash);
 }
