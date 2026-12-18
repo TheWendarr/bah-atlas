@@ -1,7 +1,7 @@
 {
   "node": "A14",
   "check": "housing standards table reproduces the 2027 BAH rates",
-  "generated_at": "2026-12-17T20:00:10+00:00",
+  "generated_at": "2026-12-18T00:15:12+00:00",
   "inputs": {
     "B4": "bah_rates.csv",
     "A14": "housing_standards.json"
