@@ -1,61 +1,61 @@
-2026-12-17 — Ran 244 tests in 86.462s — OK (skipped=1)
+2026-12-18 — Ran 254 tests in 67.481s — OK (skipped=1)
 
-............................................................../usr/lib64/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+......................................................................../usr/lib64/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
   _warnings.warn(self.warn_message, ResourceWarning)
 ...................unknown node ids: A17
 ..unknown node ids: A10
 .......no sources registered for BAH year 2031 (known: 2026, 2027); add it to YEAR_SOURCES in pipeline/fetch/fetch_sources.py
-.......................................................~/.local/lib/python3.14/site-packages/pandas/core/flags.py:63: ResourceWarning: unclosed <socket.socket [closed] fd=7, family=2, type=1, proto=6>
-  def __init__(self, obj: NDFrame, *, allows_duplicate_labels: bool) -> None:
+.......................................................~/.local/lib/python3.14/site-packages/pandas/core/indexes/range.py:633: ResourceWarning: unclosed <socket.socket [closed] fd=7, family=2, type=1, proto=6>
+  self._references.add_index_reference(result)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /usr/lib64/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 503: 'Service Unavailable'>
   _warnings.warn(self.warn_message, ResourceWarning)
 ................................s..................................................................
 ----------------------------------------------------------------------
-Ran 244 tests in 86.462s
+Ran 254 tests in 67.481s
 
 OK (skipped=1)
   PASS  gate 1 tracker: ok
   PASS  gate 2 contract: ok
   PASS  gate 3 hashes: ok
-  PASS  gate 4 QA: B23 PASS on build 8b859e72b194; report unchanged
+  PASS  gate 4 QA: B23 PASS on build a36d38ab3750; report unchanged
   PASS  gate 5 provenance: ok
   PASS  gate 6 write-up: ok
-deliver_handoff: every gate passes; `make deliver` will copy the handoff to /tmp/tmpokc3f95c/delivery/2026/
+deliver_handoff: every gate passes; `make deliver` will copy the handoff to /tmp/tmpy6r890gb/delivery/2026/
   PASS  gate 1 tracker: ok
   PASS  gate 2 contract: ok
   PASS  gate 3 hashes: ok
-  PASS  gate 4 QA: B23 PASS on build 8b859e72b194; report unchanged
+  PASS  gate 4 QA: B23 PASS on build a36d38ab3750; report unchanged
   PASS  gate 5 provenance: ok
   PASS  gate 6 write-up: ok
-deliver_handoff: delivered 12 files to /tmp/tmpokc3f95c/delivery/2026/ and checked them against SHA256SUMS and B23
+deliver_handoff: delivered 12 files to /tmp/tmpy6r890gb/delivery/2026/ and checked them against SHA256SUMS and B23
 next:
   make done N=W1
-  git add /tmp/tmpokc3f95c/delivery/2026 docs/layer2-writeup.md docs/wbs docs/WBS.md docs/progress docs/evidence
-  git commit -m "Close M6: Layer 2 handoff delivered to /tmp/tmpokc3f95c/delivery/2026/ with the W1 write-up"
+  git add /tmp/tmpy6r890gb/delivery/2026 docs/layer2-writeup.md docs/wbs docs/WBS.md docs/progress docs/evidence
+  git commit -m "Close M6: Layer 2 handoff delivered to /tmp/tmpy6r890gb/delivery/2026/ with the W1 write-up"
   PASS  gate 1 tracker: ok
   PASS  gate 2 contract: ok
   PASS  gate 3 hashes: ok
-  PASS  gate 4 QA: B23 PASS on build 8b859e72b194; report unchanged
+  PASS  gate 4 QA: B23 PASS on build a36d38ab3750; report unchanged
   PASS  gate 5 provenance: ok
   PASS  gate 6 write-up: ok
   PASS  gate 1 tracker: ok
   PASS  gate 2 contract: ok
   PASS  gate 3 hashes: ok
-  PASS  gate 4 QA: B23 PASS on build 8b859e72b194; report unchanged
+  PASS  gate 4 QA: B23 PASS on build a36d38ab3750; report unchanged
   PASS  gate 5 provenance: ok
   PASS  gate 6 write-up: ok
-deliver_handoff: delivered 12 files to /tmp/tmpokc3f95c/delivery/2026/ and checked them against SHA256SUMS and B23
+deliver_handoff: delivered 12 files to /tmp/tmpy6r890gb/delivery/2026/ and checked them against SHA256SUMS and B23
 next:
   make done N=W1
-  git add /tmp/tmpokc3f95c/delivery/2026 docs/layer2-writeup.md docs/wbs docs/WBS.md docs/progress docs/evidence
-  git commit -m "Close M6: Layer 2 handoff delivered to /tmp/tmpokc3f95c/delivery/2026/ with the W1 write-up"
+  git add /tmp/tmpy6r890gb/delivery/2026 docs/layer2-writeup.md docs/wbs docs/WBS.md docs/progress docs/evidence
+  git commit -m "Close M6: Layer 2 handoff delivered to /tmp/tmpy6r890gb/delivery/2026/ with the W1 write-up"
   local A6  DoD BAH Rate Component Breakdown 2026  4.0 KB  sha 49d2eec977e6…  (browser download, verified)
 
-fetched 0  present 1  failed 0  action-needed 0  ->  /tmp/tmpnwcy1fxy/fetch_manifest.json
+fetched 0  present 1  failed 0  action-needed 0  ->  /tmp/tmp9zttu1o7/fetch_manifest.json
   local A6  DoD BAH Rate Component Breakdown 2026  4.0 KB  sha 49d2eec977e6…  (browser download, verified)
 
-fetched 0  present 1  failed 0  action-needed 0  ->  /tmp/tmpbnezw1tl/fetch_manifest.json
+fetched 0  present 1  failed 0  action-needed 0  ->  /tmp/tmp2s26oktx/fetch_manifest.json
   cache A15.mfr  Zillow ZORI, metro-level, multifamily (smoothed)  1 B  (present)
   cache A16.sfr  Zillow ZHVI, ZIP-level, single-family (mid-tier, smoothed, SA)  1 B  (present)
   cache A16.condo  Zillow ZHVI, ZIP-level, condo/co-op (mid-tier, smoothed, SA)  1 B  (present)
@@ -64,7 +64,7 @@ fetched 0  present 1  failed 0  action-needed 0  ->  /tmp/tmpbnezw1tl/fetch_mani
   cache A16.br3  Zillow ZHVI, ZIP-level, 3 bedrooms (mid-tier, smoothed, SA)  1 B  (present)
   cache A16.br4  Zillow ZHVI, ZIP-level, 4 bedrooms (mid-tier, smoothed, SA)  1 B  (present)
 
-fetched 0  present 7  failed 0  action-needed 0  ->  /tmp/tmph6jcy6ch/fetch_manifest.json
+fetched 0  present 7  failed 0  action-needed 0  ->  /tmp/tmp9qv7it72/fetch_manifest.json
 BAH year 2026: out-of-pocket amounts from 2026-BAH_OOP_Amounts.pdf (sha 375ff25e5e8d…)
   e5_dep   cost share $126
   o3_dep   cost share $151
