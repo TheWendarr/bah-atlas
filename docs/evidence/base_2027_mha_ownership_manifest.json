@@ -1,0 +1,79 @@
+{
+  "node": "B11",
+  "inputs": {
+    "B9": "mha_zhvi.csv",
+    "A7": "PMMS_history.csv",
+    "B8": "mha_zori.csv",
+    "A8": "mha_tax_insurance.csv"
+  },
+  "input_sha256": {
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B9": "862cf5de3332d129056606c0e10b7b1b3026e7abaa63125df78ce60c50b278e8",
+    "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
+    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b"
+  },
+  "config": "config/ownership.json",
+  "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
+  "generated_at": "2026-12-18T00:59:59+00:00",
+  "rate": {
+    "series": "pmms30",
+    "window": "2024-12:2025-11",
+    "weeks": 52,
+    "first_week": "2024-12-05",
+    "last_week": "2025-11-26",
+    "mean_pct": 6.6433,
+    "min_pct": 6.17,
+    "max_pct": 7.04
+  },
+  "parameters": {
+    "loan": {
+      "program": "VA purchase loan, first use",
+      "term_years": 30,
+      "down_payment_share": 0.0,
+      "funding_fee_share": 0.0215,
+      "funding_fee_financed": true,
+      "mortgage_insurance_annual_share": 0.0,
+      "rate_series": "pmms30"
+    },
+    "property_tax": {
+      "method": "locality_effective_rate",
+      "source_node": "A9",
+      "acs_vintage": 2024,
+      "fallback": "state"
+    },
+    "insurance": {
+      "method": "locality_average_premium",
+      "source_node": "A8",
+      "data_year": 2022,
+      "fallback": "state",
+      "scaled_to_bah_year": false
+    }
+  },
+  "tax_insurance_sources": {
+    "tax_source": {
+      "locality": 299,
+      "state_fallback": 0
+    },
+    "insurance_source": {
+      "locality": 299,
+      "state_fallback": 0
+    }
+  },
+  "limitations": [
+    "insurance premiums are Treasury FIO data-year 2022 values, used as published and not scaled to the BAH year 2027 (decision N2), so 2026 premiums are understated"
+  ],
+  "mhas": 299,
+  "mhas_with_housing_cost": 299,
+  "mhas_with_total_cost": 279,
+  "own_housing_monthly_summary": {
+    "min": 1013.37,
+    "median": 2524.38,
+    "max": 20892.25
+  },
+  "warnings": [
+    "20 MHA(s) have a home value but no ZORI utilities estimate; own_total_monthly is blank there"
+  ],
+  "outputs": [
+    "mha_ownership.csv"
+  ]
+}

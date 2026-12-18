@@ -1,0 +1,70 @@
+{
+  "node": "B33",
+  "generated_at": "2026-12-18T01:00:04+00:00",
+  "inputs": {
+    "B8.zip": "zip_zori.csv",
+    "B8": "mha_zori.csv",
+    "B10.zip": "zip_safmr.csv",
+    "B10": "mha_safmr.csv",
+    "B29": "mha_rent_by_type.csv",
+    "B1": "zip_mha.csv",
+    "A14": "housing_standards.json"
+  },
+  "input_sha256": {
+    "B8.zip": "6849d53bc94e844818dfd74ecae4998224bc02b883850915899445a005d2c266",
+    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b",
+    "B10.zip": "fa3aedba8ffd85c3482cdbfd12c9a9d4e00b0c79ed66b651bcb132658794ba1c",
+    "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
+    "B29": "b959889cef0cb5ca5fc1926b4c7a9fc3570868c02f099d78003dbd6a1eae7eaa",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
+  },
+  "decision": "D36 (13 Nov 2026): ZIP view; base from ZORI, else HUD SAFMR scaled to the MHA's ZORI level; the MHA's B29 home-type factors; values outside the band left out",
+  "method": {
+    "base_zori": "ZORI(z) / B8 rent_share(m)",
+    "base_safmr_scaled": "SAFMR 2 BR(z) x B8 zori_utilities_adjusted(m) / B10 SAFMR 2 BR median(m)",
+    "rent": "base(z) x B29 applied_factor(m, t) x B29 bedroom_ratio(m, t)",
+    "band": "base / B8 zori_utilities_adjusted(m) within [0.3333, 3.0]"
+  },
+  "crosswalk": {
+    "crosswalk_file": "zip_mha.csv",
+    "real_mha_zips": 20302,
+    "real_mhas": 299,
+    "zips_skipped_by_class": {
+      "unknown": 214,
+      "ccg": 20436
+    }
+  },
+  "coverage": {
+    "zips": 20302,
+    "status": {
+      "zip_no_benchmark": 1798,
+      "ok": 18010,
+      "no_zori": 494
+    },
+    "base_source": {
+      "none": 2292,
+      "safmr_scaled": 12518,
+      "zori": 5492
+    }
+  },
+  "base_ratio_summary": {
+    "min": 0.4681,
+    "median": 1.0,
+    "max": 2.9685
+  },
+  "safmr_check": {
+    "zips_with_both": 5492,
+    "median_abs_pct_error": 10.24,
+    "share_within_10_pct": 0.4905,
+    "share_within_20_pct": 0.801,
+    "reading": "scaled SAFMR against the ZORI-based base in ZIPs that have both: how far the stand-in sits from the figure it replaces"
+  },
+  "model_identity": "the MHA base reproduces B29 in every MHA and home type (checked)",
+  "warnings": [
+    "9 ZIP(s) have a ZORI outside the band and use the scaled SAFMR: 11937, 11963, 11968, 33480, 90077, 90210, 90265, 90272, 93108"
+  ],
+  "outputs": [
+    "zip_rent_by_type.csv"
+  ]
+}

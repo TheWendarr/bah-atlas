@@ -1,0 +1,225 @@
+{
+  "node": "B29",
+  "generated_at": "2026-12-18T01:00:00+00:00",
+  "inputs": {
+    "B8": "mha_zori.csv",
+    "B10": "mha_safmr.csv",
+    "A15.sfr": "Metro_zori_uc_sfr_sm_month.csv",
+    "A15.mfr": "Metro_zori_uc_mfr_sm_month.csv",
+    "A15.all": "Metro_zori_uc_sfrcondomfr_sm_month.csv",
+    "A4": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "B1": "zip_mha.csv",
+    "A14": "housing_standards.json"
+  },
+  "input_sha256": {
+    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b",
+    "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
+    "A15.sfr": "43e2cc68503959f7aae1478a40d5f8bfc7726afa2d571880a2d0994bdf9ed541",
+    "A15.mfr": "fc2469deca2e644b80ede0f84b744226b0da05eb7e29087f903fcac87d223246",
+    "A15.all": "20f90f3208765d9dde09a1710dfb2ba5bb885c2fa60c0422cdeedee83f110b60",
+    "A4": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
+  },
+  "window_months": "2024-12:2025-11",
+  "decision": "D34 (7 Nov 2026): the Zillow type ratio is size-matched before the bedroom ratio is applied",
+  "method": {
+    "rent": "B8 zori_utilities_adjusted x applied_factor x bedroom_ratio",
+    "utilities": "B8 utilities_usd x applied_factor x bedroom_ratio",
+    "building_factor": "townhouse 1 (B8 stands for a 2 BR townhouse); apartment = metro MFR / all-homes ZORI, single-family = metro SFR / all-homes ZORI, median over the MHA's ZIPs; national ratio where no ZIP lies in a metro with the series",
+    "size_matched_factor": "building_factor x SAFMR 2 BR / SAFMR k BR, k = the series' typical bedrooms (A14 rent_type_series: apartment 2, single-family 3)",
+    "applied_factor": "size_matched_factor; single-family not below 1, the townhouse of the same bedrooms",
+    "bedroom_ratio": "B10 SAFMR n BR / 2 BR within the MHA"
+  },
+  "series_bedrooms": {
+    "townhouse": 2,
+    "apartment": 2,
+    "single_family": 3
+  },
+  "single_family_not_below_townhouse": true,
+  "crosswalk": {
+    "crosswalk_file": "zip_mha.csv",
+    "real_mha_zips": 20302,
+    "real_mhas": 299,
+    "zips_skipped_by_class": {
+      "unknown": 214,
+      "ccg": 20436
+    }
+  },
+  "metros": {
+    "A15.all_with_value": 603,
+    "A15.sfr": {
+      "metros_with_value": 454,
+      "rows": 583
+    },
+    "A15.mfr": {
+      "metros_with_value": 470,
+      "rows": 621
+    },
+    "zip_metro_names": 381,
+    "zip_metro_names_matched": 347,
+    "matching": {
+      "matched_exact": 200,
+      "matched_by_principal_city": 147,
+      "ambiguous": [],
+      "unmatched": [
+        "Alexander City, AL",
+        "Alice, TX",
+        "Altus, OK",
+        "Bluffton, IN",
+        "Cadillac, MI",
+        "Cambridge, MD",
+        "DeRidder, LA",
+        "Eufaula, AL-GA",
+        "Fallon, NV",
+        "Fremont, OH",
+        "Grand Rapids, MN",
+        "Juneau, AK",
+        "Ketchikan, AK",
+        "Kill Devil Hills, NC",
+        "Laurel, MS",
+        "Los Alamos, NM",
+        "Ludington, MI",
+        "Morgan City, LA",
+        "Moultrie, GA",
+        "Mount Vernon, OH",
+        "Natchitoches, LA",
+        "Oil City, PA",
+        "Point Pleasant, WV-OH",
+        "Salem, OH",
+        "Sault Ste. Marie, MI",
+        "Scottsburg, IN",
+        "Sedalia, MO",
+        "Shawano, WI",
+        "Spearfish, SD",
+        "Sweetwater, TX",
+        "Vicksburg, MS",
+        "Vineyard Haven, MA",
+        "Wauchula, FL",
+        "West Point, MS"
+      ]
+    },
+    "mha_zips_with_metro": 12636,
+    "mha_zips_with_a15_metro": 12511
+  },
+  "building_factors": {
+    "apartment": {
+      "median": 0.9183,
+      "min": 0.7305,
+      "max": 1.0526,
+      "national": 0.9183,
+      "mhas_national_fallback": 18,
+      "series_bedrooms": 2,
+      "size_matched": {
+        "median": 0.9183,
+        "min": 0.7305,
+        "max": 1.0526
+      },
+      "mhas_floored_to_townhouse": 0
+    },
+    "single_family": {
+      "median": 1.2139,
+      "min": 0.9103,
+      "max": 1.8375,
+      "national": 1.1659,
+      "mhas_national_fallback": 19,
+      "series_bedrooms": 3,
+      "size_matched": {
+        "median": 0.9415,
+        "min": 0.6947,
+        "max": 1.3416
+      },
+      "mhas_floored_to_townhouse": 191
+    }
+  },
+  "coverage": {
+    "apt1": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 0,
+        "metro": 281,
+        "national": 18
+      },
+      "rent_monthly": {
+        "min": 795.95,
+        "median": 1439.81,
+        "max": 3109.41
+      }
+    },
+    "apt2": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 0,
+        "metro": 281,
+        "national": 18
+      },
+      "rent_monthly": {
+        "min": 967.26,
+        "median": 1728.49,
+        "max": 3680.16
+      }
+    },
+    "th2": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 299,
+        "metro": 0,
+        "national": 0
+      },
+      "rent_monthly": {
+        "min": 1139.29,
+        "median": 1910.07,
+        "max": 3948.48
+      }
+    },
+    "th3": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 299,
+        "metro": 0,
+        "national": 0
+      },
+      "rent_monthly": {
+        "min": 1420.43,
+        "median": 2448.97,
+        "max": 5191.15
+      }
+    },
+    "sfh3": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 0,
+        "metro": 280,
+        "national": 19
+      },
+      "rent_monthly": {
+        "min": 1480.0,
+        "median": 2521.78,
+        "max": 5440.99
+      }
+    },
+    "sfh4": {
+      "mhas_with_value": 279,
+      "factor_source": {
+        "reference": 0,
+        "metro": 280,
+        "national": 19
+      },
+      "rent_monthly": {
+        "min": 1604.91,
+        "median": 2984.11,
+        "max": 6029.2
+      }
+    }
+  },
+  "reference_identity": "2 BR townhouse = B8 in every MHA (checked)",
+  "mhas": 299,
+  "warnings": [
+    "18 MHA(s) take the national apartment factor (0.9183): none of their ZIPs lies in a metro with the A15 series",
+    "19 MHA(s) take the national single_family factor (1.1659): none of their ZIPs lies in a metro with the A15 series",
+    "34 metro name(s) in the ZIP file have no A15 all-homes row, even by principal city (mostly micropolitan areas Zillow does not cover): Alexander City, AL, Alice, TX, Altus, OK, Bluffton, IN, Cadillac, MI, Cambridge, MD, DeRidder, LA, Eufaula, AL-GA"
+  ],
+  "outputs": [
+    "mha_rent_by_type.csv"
+  ]
+}

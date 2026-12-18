@@ -1,0 +1,79 @@
+{
+  "node": "B34",
+  "generated_at": "2026-12-18T01:00:08+00:00",
+  "inputs": {
+    "B9.zip": "zip_zhvi.csv",
+    "B9": "mha_zhvi.csv",
+    "B30": "mha_ownership_by_type.csv",
+    "A8.rollup": "mha_tax_insurance.csv",
+    "A9": "acs5_2024_zcta.json",
+    "A8": "Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_of_US_Homeowners_Insurance_Markets_2018-2022.xlsx",
+    "A7": "PMMS_history.csv",
+    "B1": "zip_mha.csv",
+    "A14": "housing_standards.json"
+  },
+  "input_sha256": {
+    "B9.zip": "62817591607989d76865470186fc1d09b38f3d33affcfdbb60888a2de3ccbe05",
+    "B9": "862cf5de3332d129056606c0e10b7b1b3026e7abaa63125df78ce60c50b278e8",
+    "B30": "1e08934a9bdd83d4624a0977161dc19b81b010f6565b704aaa6e2779dddeb1e1",
+    "A8.rollup": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
+    "A9": "51455fa2249e07c0107b8972a844bbf725c52c062344b4af90f8f48129b70f30",
+    "A8": "99ff8f67d930232d375d3813ffbacacd2a4a8d932d89c81fd8b17b5a6343672e",
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
+  },
+  "config": "config/ownership.json",
+  "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
+  "window_months": "2024-12:2025-11",
+  "rate": {
+    "series": "pmms30",
+    "weeks": 52,
+    "mean_pct": 6.6433
+  },
+  "decision": "D36 (13 Nov 2026): ZIP view; the ZIP's ZHVI with the MHA's B30 home-type factors; ZIP tax rate and premium where published; MHA utilities; values outside the band left out",
+  "method": {
+    "home_value": "ZHVI(z) x B30 home_value(m, t) / B9 zhvi_median(m)",
+    "tax_rate": "A9 taxes / value for the ZIP's ZCTA, in (0, 5%); else the MHA's (A8 rollup)",
+    "insurance": "A8 premium per policy for the ZIP; else the MHA's (A8 rollup)",
+    "cost": "B11 model (config/ownership.json): P&I + tax + insurance + MI, plus B30 utilities_usd(m, t)",
+    "band": "ZHVI(z) / B9 zhvi_median(m) within [0.3333, 3.0]"
+  },
+  "crosswalk": {
+    "crosswalk_file": "zip_mha.csv",
+    "real_mha_zips": 20302,
+    "real_mhas": 299,
+    "zips_skipped_by_class": {
+      "unknown": 214,
+      "ccg": 20436
+    }
+  },
+  "coverage": {
+    "zips": 20302,
+    "zips_with_value": 12663,
+    "zips_tax_rate_from_zip": 7150,
+    "zips_premium_from_zip": 11996,
+    "rows_by_status": {
+      "zip_no_benchmark": 44520,
+      "ok": 74136,
+      "zip_outlier": 1314,
+      "piti_only_no_zori": 1842
+    }
+  },
+  "zhvi_ratio_summary": {
+    "min": 0.3352,
+    "median": 1.0,
+    "max": 2.9687
+  },
+  "model_identity": "the MHA's own value, tax rate and premium reproduce B30 in every MHA and home type (checked)",
+  "limitations": [
+    "utilities are the MHA's estimate in every ZIP",
+    "a ZCTA's ACS tax estimate rests on a small sample in thinly populated ZIPs; rates outside (0, 5%) are not used"
+  ],
+  "warnings": [
+    "219 ZIP(s) have a ZHVI outside the band (status zip_outlier)"
+  ],
+  "outputs": [
+    "zip_ownership_by_type.csv"
+  ]
+}
