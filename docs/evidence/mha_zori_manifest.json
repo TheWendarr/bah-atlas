@@ -5,7 +5,7 @@
   "unit": "USD per month (asking rent, excludes utilities)",
   "input_file": "Zip_zori_uc_sfrcondomfr_sm_month.csv",
   "input_sha256": "36e2f6339cced1284281b31ae8917fb37f63359239a25d70de882813d8f39a9b",
-  "generated_at": "2026-12-18T01:32:24+00:00",
+  "generated_at": "2026-12-18T20:24:24+00:00",
   "window_requested": "2025-12:2026-11",
   "window_months_used": [
     "2025-12",
@@ -23,6 +23,7 @@
   ],
   "min_months_per_zip": 3,
   "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only",
+  "chain_link": null,
   "utilities_adjustment": "zori_utilities_adjusted = zori_median / rent_share (B5, DTMO component split). Uses DTMO's cost structure, not the BAH dollar amount. Shares rounded to 1% at source.",
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",

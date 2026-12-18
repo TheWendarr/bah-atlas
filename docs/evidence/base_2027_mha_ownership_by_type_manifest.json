@@ -1,6 +1,6 @@
 {
   "node": "B30",
-  "generated_at": "2026-12-18T01:34:08+00:00",
+  "generated_at": "2026-12-18T20:25:38+00:00",
   "inputs": {
     "B9": "mha_zhvi.csv",
     "A4": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
@@ -18,7 +18,7 @@
     "A14": "housing_standards.json"
   },
   "input_sha256": {
-    "B9": "862cf5de3332d129056606c0e10b7b1b3026e7abaa63125df78ce60c50b278e8",
+    "B9": "6dee14a9ab25ce20e7df96e80250478c84f757ff0aa5d5f1e78443cb20f712f3",
     "A4": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
     "A16.sfr": "2df6ef04fd0d0d7399267c05644904da66167c2641fb40804589323ebf99b000",
     "A16.condo": "f1f6c8152b23f134c57abb6e9724a4cf7bb03fdb0386ebb49b2e10fae322c08e",
@@ -27,10 +27,10 @@
     "A16.br3": "edaa8992f3f781f1c68264ec1860cba5693fe2e966fdd95a719a33f8afd17ef2",
     "A16.br4": "dd0db07fca85d35e68f43ab0660bdb18833e6332703e13efa718b475e1b03cc1",
     "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
-    "B29": "b959889cef0cb5ca5fc1926b4c7a9fc3570868c02f099d78003dbd6a1eae7eaa",
+    "B29": "ca87a13d41bfe0b81d6b4e57a5870da4950208e522ac3c3f220d243ea9636e36",
     "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
     "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
-    "B11": "a01737454665a7f3ea4d3f38ac04f3007b528875b60c31508f6108a968562e75",
+    "B11": "d80abbab133ba9f472c10932d97edd86a0c81544e497e7c77896fe9b64eb0aca",
     "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
   },
   "config": "config/ownership.json",
@@ -286,7 +286,7 @@
       "national_fallback": 49,
       "own_housing_monthly": {
         "min": 409.3,
-        "median": 1413.49,
+        "median": 1411.1,
         "max": 8181.86
       }
     },
@@ -299,7 +299,7 @@
       "national_fallback": 32,
       "own_housing_monthly": {
         "min": 528.86,
-        "median": 1849.0,
+        "median": 1833.07,
         "max": 9613.08
       }
     },
@@ -312,7 +312,7 @@
       "national_fallback": 32,
       "own_housing_monthly": {
         "min": 652.78,
-        "median": 1981.26,
+        "median": 1966.72,
         "max": 13398.42
       }
     },
@@ -351,7 +351,7 @@
       "national_fallback": 19,
       "own_housing_monthly": {
         "min": 1304.93,
-        "median": 3425.09,
+        "median": 3421.59,
         "max": 33193.32
       }
     }

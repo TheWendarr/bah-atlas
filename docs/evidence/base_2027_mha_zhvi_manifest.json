@@ -5,7 +5,7 @@
   "unit": "USD (typical home value)",
   "input_file": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
   "input_sha256": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
-  "generated_at": "2026-12-18T01:33:57+00:00",
+  "generated_at": "2026-12-18T20:25:28+00:00",
   "window_requested": "2024-12:2025-11",
   "window_months_used": [
     "2024-12",
@@ -22,7 +22,22 @@
     "2025-11"
   ],
   "min_months_per_zip": 3,
-  "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only",
+  "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only; then chain-linked to the current window (see chain_link)",
+  "chain_link": {
+    "rule": "current median x median(this window, common ZIPs) / median(current window, common ZIPs)",
+    "decision": "plan P4.8, 18 Dec 2026: matched-ZIP baseline",
+    "files": {
+      "zip": "zip_zhvi.csv",
+      "mha": "mha_zhvi.csv",
+      "folder": "benchmarks_2027"
+    },
+    "sha256": {
+      "zip": "a4f1bc1cca5fbf5055da3bee49821a478ad6b68183275a8b1924df1853de18ae",
+      "mha": "f87bbe4defbf5808c3120051f87a85b2c563e2fa67d57b489e4b59e3f4ba7bf4"
+    },
+    "linked": 299,
+    "kept_all_zip_median": []
+  },
   "utilities_adjustment": null,
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",

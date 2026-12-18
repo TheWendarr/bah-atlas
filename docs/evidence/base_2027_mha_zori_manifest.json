@@ -5,7 +5,7 @@
   "unit": "USD per month (asking rent, excludes utilities)",
   "input_file": "Zip_zori_uc_sfrcondomfr_sm_month.csv",
   "input_sha256": "36e2f6339cced1284281b31ae8917fb37f63359239a25d70de882813d8f39a9b",
-  "generated_at": "2026-12-18T01:33:56+00:00",
+  "generated_at": "2026-12-18T20:25:27+00:00",
   "window_requested": "2024-12:2025-11",
   "window_months_used": [
     "2024-12",
@@ -22,7 +22,22 @@
     "2025-11"
   ],
   "min_months_per_zip": 3,
-  "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only",
+  "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only; then chain-linked to the current window (see chain_link)",
+  "chain_link": {
+    "rule": "current median x median(this window, common ZIPs) / median(current window, common ZIPs)",
+    "decision": "plan P4.8, 18 Dec 2026: matched-ZIP baseline",
+    "files": {
+      "zip": "zip_zori.csv",
+      "mha": "mha_zori.csv",
+      "folder": "benchmarks_2027"
+    },
+    "sha256": {
+      "zip": "2787e7dc7a272d1c9d39134c016650069f20567a43b610ea3a0713cea3a0e441",
+      "mha": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0"
+    },
+    "linked": 279,
+    "kept_all_zip_median": []
+  },
   "utilities_adjustment": "zori_utilities_adjusted = zori_median / rent_share (B5, DTMO component split). Uses DTMO's cost structure, not the BAH dollar amount. Shares rounded to 1% at source.",
   "crosswalk": {
     "crosswalk_file": "zip_mha.csv",
@@ -63,9 +78,9 @@
     "median_zip_coverage": 0.1935
   },
   "mha_median_summary": {
-    "min": 865.86,
-    "median": 1588.68,
-    "max": 3515.49
+    "min": 891.66,
+    "median": 1610.31,
+    "max": 3534.17
   },
   "plausible_range": {
     "min": 100.0,

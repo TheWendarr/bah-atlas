@@ -1,6 +1,6 @@
 {
   "node": "B29",
-  "generated_at": "2026-12-18T01:34:04+00:00",
+  "generated_at": "2026-12-18T20:25:34+00:00",
   "inputs": {
     "B8": "mha_zori.csv",
     "B10": "mha_safmr.csv",
@@ -12,7 +12,7 @@
     "A14": "housing_standards.json"
   },
   "input_sha256": {
-    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b",
+    "B8": "3f2e778d5380d488448dc3ffa4c71e76f64c046f51aaa57ac413cebf4703e88e",
     "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
     "A15.sfr": "43e2cc68503959f7aae1478a40d5f8bfc7726afa2d571880a2d0994bdf9ed541",
     "A15.mfr": "fc2469deca2e644b80ede0f84b744226b0da05eb7e29087f903fcac87d223246",
@@ -142,8 +142,8 @@
       },
       "rent_monthly": {
         "min": 795.95,
-        "median": 1439.81,
-        "max": 3109.41
+        "median": 1445.72,
+        "max": 3137.43
       }
     },
     "apt2": {
@@ -154,9 +154,9 @@
         "national": 18
       },
       "rent_monthly": {
-        "min": 967.26,
-        "median": 1728.49,
-        "max": 3680.16
+        "min": 1005.46,
+        "median": 1722.36,
+        "max": 3689.51
       }
     },
     "th2": {
@@ -167,9 +167,9 @@
         "national": 0
       },
       "rent_monthly": {
-        "min": 1139.29,
-        "median": 1910.07,
-        "max": 3948.48
+        "min": 1143.15,
+        "median": 1934.98,
+        "max": 3883.7
       }
     },
     "th3": {
@@ -180,9 +180,9 @@
         "national": 0
       },
       "rent_monthly": {
-        "min": 1420.43,
-        "median": 2448.97,
-        "max": 5191.15
+        "min": 1494.59,
+        "median": 2451.23,
+        "max": 5119.48
       }
     },
     "sfh3": {
@@ -193,9 +193,9 @@
         "national": 19
       },
       "rent_monthly": {
-        "min": 1480.0,
-        "median": 2521.78,
-        "max": 5440.99
+        "min": 1494.59,
+        "median": 2556.62,
+        "max": 5119.48
       }
     },
     "sfh4": {
@@ -206,9 +206,9 @@
         "national": 19
       },
       "rent_monthly": {
-        "min": 1604.91,
-        "median": 2984.11,
-        "max": 6029.2
+        "min": 1658.22,
+        "median": 3010.0,
+        "max": 5714.2
       }
     }
   },

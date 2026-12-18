@@ -1,6 +1,6 @@
 {
   "node": "B33",
-  "generated_at": "2026-12-18T01:34:08+00:00",
+  "generated_at": "2026-12-18T20:25:39+00:00",
   "inputs": {
     "B8.zip": "zip_zori.csv",
     "B8": "mha_zori.csv",
@@ -12,10 +12,10 @@
   },
   "input_sha256": {
     "B8.zip": "6849d53bc94e844818dfd74ecae4998224bc02b883850915899445a005d2c266",
-    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b",
+    "B8": "3f2e778d5380d488448dc3ffa4c71e76f64c046f51aaa57ac413cebf4703e88e",
     "B10.zip": "fa3aedba8ffd85c3482cdbfd12c9a9d4e00b0c79ed66b651bcb132658794ba1c",
     "B10": "792b54f8d4e71849240f57557cc809e8e5a9c9d2b33325d5bc772b549a77aa67",
-    "B29": "b959889cef0cb5ca5fc1926b4c7a9fc3570868c02f099d78003dbd6a1eae7eaa",
+    "B29": "ca87a13d41bfe0b81d6b4e57a5870da4950208e522ac3c3f220d243ea9636e36",
     "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
     "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
   },
@@ -44,25 +44,25 @@
     },
     "base_source": {
       "none": 2292,
-      "safmr_scaled": 12518,
-      "zori": 5492
+      "safmr_scaled": 12519,
+      "zori": 5491
     }
   },
   "base_ratio_summary": {
     "min": 0.4681,
     "median": 1.0,
-    "max": 2.9685
+    "max": 2.9551
   },
   "safmr_check": {
-    "zips_with_both": 5492,
-    "median_abs_pct_error": 10.24,
-    "share_within_10_pct": 0.4905,
-    "share_within_20_pct": 0.801,
+    "zips_with_both": 5491,
+    "median_abs_pct_error": 10.41,
+    "share_within_10_pct": 0.4855,
+    "share_within_20_pct": 0.7989,
     "reading": "scaled SAFMR against the ZORI-based base in ZIPs that have both: how far the stand-in sits from the figure it replaces"
   },
   "model_identity": "the MHA base reproduces B29 in every MHA and home type (checked)",
   "warnings": [
-    "9 ZIP(s) have a ZORI outside the band and use the scaled SAFMR: 11937, 11963, 11968, 33480, 90077, 90210, 90265, 90272, 93108"
+    "10 ZIP(s) have a ZORI outside the band and use the scaled SAFMR: 08402, 11937, 11963, 11968, 33480, 90077, 90210, 90265, 90272, 93108"
   ],
   "outputs": [
     "zip_rent_by_type.csv"

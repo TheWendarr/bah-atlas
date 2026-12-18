@@ -8,13 +8,13 @@
   },
   "input_sha256": {
     "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
-    "B9": "862cf5de3332d129056606c0e10b7b1b3026e7abaa63125df78ce60c50b278e8",
+    "B9": "6dee14a9ab25ce20e7df96e80250478c84f757ff0aa5d5f1e78443cb20f712f3",
     "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
-    "B8": "2df12dcea54ccccd5eed7d0d11c6723081ca191d7b0d0fb34d4e379d146c227b"
+    "B8": "3f2e778d5380d488448dc3ffa4c71e76f64c046f51aaa57ac413cebf4703e88e"
   },
   "config": "config/ownership.json",
   "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
-  "generated_at": "2026-12-18T01:34:03+00:00",
+  "generated_at": "2026-12-18T20:25:33+00:00",
   "rate": {
     "series": "pmms30",
     "window": "2024-12:2025-11",
