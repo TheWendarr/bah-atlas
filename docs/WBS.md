@@ -3,7 +3,7 @@
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
 **Status as of:** 18 December 2026  
-**Nodes tracked:** 89  ·  ⚫ Complete (before this week): 79  ·  🟢 Completed this week: 3  ·  🟣 In progress: 1  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
+**Nodes tracked:** 89  ·  ⚫ Complete (before this week): 79  ·  🟢 Completed this week: 4  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -25,7 +25,7 @@ Progress counts **required** nodes only; optional and scrapped nodes are tracked
 
 ## In progress now
 
-- 🟣 **B40** Year-over-year change evidence (E0-E4) — optional
+_Nothing marked in progress._
 
 ## Nodal map
 
@@ -340,8 +340,7 @@ flowchart LR
     classDef gone fill:#e0e0e0,stroke:#000,color:#616161
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
     class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,A17,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,B37,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28 done
-    class B38,B39,C30 week
-    class B40 prog
+    class B38,B39,B40,C30 week
     class A10,B25,B26,W3,C16,C18 gone
     class A9,A10,B19,B24,B25,B26,B27,B40,W3,C15,C16,C17,C18,C19,C30 opt
 ```
@@ -446,7 +445,7 @@ The offline Python pipeline that turns Layer 1 into compact, web-ready packages.
 | ⚫ | **B36** | ZIP grid payload | required | B22, B33, B34, B35 | D36 (13 Nov): Z8; pipeline/handoff/build_zip_grid.py (make handoff); zipgrid_2026.json: per B35 ZIP its MHA code and the six home-type costs to rent and buy in whole dollars, statuses and caveat-set indexes (ICD 5c); the browser takes BAH from B31 by area and runs the 5b.4 formula (contract.zip_view); loaded only when the ZIP view is chosen; validate_handoff checks 3-8 and B23 section 9c cover it; ICD 1.3.0; completed 13 Nov |
 | 🟢 | **B38** | Year-over-year change grid (areas) | required | B22, B31, B29, B30 | Plan P4.7 (P4-D1 A, option C; 17 Dec): pipeline/handoff/build_change.py (make handoff, after make base-benchmarks); change_<year>.json from 2027: per current area its match against the year before (same, boundary_changed, new, regrouped, no_rate) and the restated baseline's rent and buy blocks; the year before's BAH, cost shares and standards from its delivery; retired areas; reference formulas contract.change_view and zip_change_view; validate_handoff checks the restated run and the decomposition; ICD 1.5.0 section 5d; completed 17 Dec |
 | 🟢 | **B39** | Year-over-year change grid (ZIP codes) | required | B22, B36, B32, B33, B34 | Plan P4.7 (17 Dec): zipchange_<year>.json from 2027: per current B36 ZIP its area the year before (B32) and, for a real-MHA ZIP, the restated baseline's blocks; a County Cost Group ZIP holds base_area alone (BAH-only change, option C); loaded only in the ZIP view of the comparison page (P4.9); ICD 1.5.0 section 5d; completed 17 Dec |
-| 🟣 | **B40** | Year-over-year change evidence (E0-E4) | optional | B38, B39, B8, B16 | Plan P4.8 (18 Dec): pipeline/qa/change_evidence.py (make change-evidence, after make deliver); evidence only, not on the site. E0 rent-index coverage between the two windows (all-ZIP against matched-ZIP median change per MHA, composition effect flagged at 5 points); E1 BAH change for all 46 rank and dependency cells across the 299 compared MHAs, beside DoD's 2.3%; E2 BAH change on rent change (E-5 with dependents, OLS with HC3); E3 crossings of adequacy 1.00 and coverage 0.95 for e5_dep and o3_dep, rent and buy, with rate and market effects; E4 Moran's I and LISA transitions on the B16 specification. First run in the cloud workspace (E1-E3 from delivery/2027): E-5 renters' median adequacy -2.3 points (rates +1.7, rents -3.8), MHAs below 1.00 24 to 31 (E-5) and 47 to 66 (O-3); BAH change on rent change slope 0.13, R2 0.05; E0 and E4 run on the build machine. collect_evidence.py now collects only the build year's files (--year), fixing the clash between two years' outputs; full run 18 Dec on the build machine: E0 found 49 of 279 MHAs whose rent change moved 5 points or more with Zillow's ZIP coverage (NJ196 -29.8% all-ZIP, +33.2% matched); decision 18 Dec (author): matched-ZIP baseline, the restated ZORI and ZHVI chain-linked to the current window (zillow_to_mha.py --link-to, ICD 1.6.1), re-delivered; E0 now covers ZHVI too |
+| 🟢 | **B40** | Year-over-year change evidence (E0-E4) | optional | B38, B39, B8, B16 | Plan P4.8 (18 Dec): pipeline/qa/change_evidence.py (make change-evidence, after make deliver); evidence only, not on the site. E0 rent-index coverage between the two windows (all-ZIP against matched-ZIP median change per MHA, composition effect flagged at 5 points); E1 BAH change for all 46 rank and dependency cells across the 299 compared MHAs, beside DoD's 2.3%; E2 BAH change on rent change (E-5 with dependents, OLS with HC3); E3 crossings of adequacy 1.00 and coverage 0.95 for e5_dep and o3_dep, rent and buy, with rate and market effects; E4 Moran's I and LISA transitions on the B16 specification. First run in the cloud workspace (E1-E3 from delivery/2027): E-5 renters' median adequacy -2.3 points (rates +1.7, rents -3.8), MHAs below 1.00 24 to 31 (E-5) and 47 to 66 (O-3); BAH change on rent change slope 0.13, R2 0.05; E0 and E4 run on the build machine. collect_evidence.py now collects only the build year's files (--year), fixing the clash between two years' outputs; full run 18 Dec on the build machine: E0 found 49 of 279 MHAs whose rent change moved 5 points or more with Zillow's ZIP coverage (NJ196 -29.8% all-ZIP, +33.2% matched); decision 18 Dec (author): matched-ZIP baseline, the restated ZORI and ZHVI chain-linked to the current window (zillow_to_mha.py --link-to, ICD 1.6.1), re-delivered; E0 now covers ZHVI too; completed 18 Dec |
 | ⚫ | **W2** | Data contract (Layer 2 to Layer 3 ICD) | required | — | docs/data-contract.md: every delivered file (B7, B20, B21, B22, B27), conventions, consumer obligations, conformance checks; written 18 Oct, complete on author review; ICD 1.1.0 (D20, additive): B31 grid file, the browser formula with worked examples, dropdown lists and standards in B21; 24 Oct: ICD 1.1.0 written (B31, B21 grid block, caveat type_factor_national, obligations 8-9, check 10); awaits author approval; 1 Nov: D22 wording added to ICD 1.1.0 (values only); ICD 1.0.3 and 1.1.0 approved by the author 1 Nov 2026; ICD 1.2.0 approved by the author 3 Nov 2026 (D26, D27, D29); completed 18 Oct |
 
 #### 2.8 Writeup, QA and Enrichments — due 30 October 2026 (M6)
