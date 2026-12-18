@@ -1,6 +1,6 @@
 # Data contract — Layer 2 → Layer 3 Interface Control Document
 
-**ICD version:** 1.3.1 · **contract `schema_version`:** 1.3.1 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
+**ICD version:** 1.4.0 · **contract `schema_version`:** 1.4.0 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37), 17 Dec 2026 (1.4.0, County Cost Group ZIPs) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37), 17 Dec 2026 (1.4.0, option C) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
 
 This document fixes everything that crosses the boundary between the offline pipeline (Layer 2, B nodes) and the static map (Layer 3, C nodes): which files are handed over, the exact shape of each, the rules for missing values, and what the map may and may not do with them. Layer 3 is built against this document, not against the pipeline code.
 
@@ -93,11 +93,11 @@ Decision D36 (13 Nov 2026): the "Show by: ZIP code" view.
 | Property | Value |
 |---|---|
 | Vector layer | `zips` |
-| Features | One per ZIP code that DTMO assigns to a real MHA and that has a Census ZCTA of the same code. 2026: 14,671 of the 20,280 real-MHA ZIPs; the rest are PO-box and single-site ZIPs with no ZCTA. ZIPs in County Cost Groups and the territory bucket are not tiled: they have no benchmark (decision N1), so B7 keeps drawing those areas in the ZIP view. |
-| Feature properties | `zip` (five-character string, the join key) and `area` (the MHA code, as in B1). No values. |
+| Features | One per ZIP code that DTMO assigns to a real MHA or to a County Cost Group and that has a Census ZCTA of the same code. 2027: 33,634 features, 14,700 of the 20,302 real-MHA ZIPs and 18,934 of the 20,436 County Cost Group ZIPs; the rest are PO-box and single-site ZIPs with no ZCTA. A County Cost Group ZIP has no benchmark (decision N1) and is drawn in the no-data colour, but carries its group's BAH, so the year-over-year view can follow it from one year's group to the next (1.4.0; 2026 tiled real-MHA ZIPs only, 14,671). The territory bucket's ZIPs are not tiled: they have no rate, and B7 keeps drawing that area in the ZIP view. |
+| Feature properties | `zip` (five-character string, the join key) and `area` (the MHA or County Cost Group code, as in B1). No values. |
 | Feature id | MapLibre promotes `zip`: `promoteId: "zip"`. |
-| Zoom | 6–10. Below zoom 6 the map shows the MHA layer, because ~15,000 polygons are too small to read there and national tiles would be several times B7's size. |
-| Geometry | The same Census 2020 ZCTAs B6 dissolves, matched ZIP to ZCTA directly, so each ZIP polygon lies inside its MHA's B7 polygon. One tippecanoe run with shared-border detection. |
+| Zoom | 6–10. Below zoom 6 the map shows the area layer, because ~34,000 polygons are too small to read there and national tiles would be several times B7's size. |
+| Geometry | The same Census 2020 ZCTAs B6 and B28 dissolve, matched ZIP to ZCTA directly, so each ZIP polygon lies inside its area's B7 polygon. One tippecanoe run with shared-border detection. 2027: 46 MB (2026, real-MHA ZIPs only: 16 MB); the map reads it by range, so only the tiles in view are fetched. |
 | Authority | As B7: a reconstruction from ZIP codes, not a DoD layer. |
 
 ```js
@@ -337,7 +337,7 @@ The B27 hotspot overlay, the B19 regression and the flat-95% and SAFMR sensitivi
 
 ## 5c. B36 — ZIP grid (`zipgrid_2026.json`)
 
-Decision D36 (13 Nov 2026). The values of the ZIP view. BAH is set by MHA, so B36 carries only each ZIP's costs; the browser takes BAH, the cost share and the standards from B31 by the ZIP's `area`. B36 computes nothing itself: every number comes from B33 (rent) or B34 (buy).
+Decision D36 (13 Nov 2026). The values of the ZIP view. BAH is set by MHA, so B36 carries only each ZIP's costs; the browser takes BAH, the cost share and the standards from B31 by the ZIP's `area`. B36 computes nothing itself: every number comes from B33 (rent) or B34 (buy). A County Cost Group ZIP (1.4.0) has no B33 or B34 row and carries only its `area`.
 
 ### 5c.1 Top level
 
@@ -352,9 +352,11 @@ Decision D36 (13 Nov 2026). The values of the ZIP view. BAH is set by MHA, so B3
 
 | Field | Type | Meaning |
 |---|---|---|
-| `area` | string | The MHA code (B1). Always a `mha` area in B20. |
-| `rent` | object | `cost`, `status`, `caveats`: three arrays of 6, as in B31 |
-| `buy` | object | `cost`, `own_housing`, `status`, `caveats`: four arrays of 6, as in B31 |
+| `area` | string | The MHA or County Cost Group code (B1). Always a `mha` or `ccg` area in B20. |
+| `rent` | object | `cost`, `status`, `caveats`: three arrays of 6, as in B31. Absent for a County Cost Group ZIP. |
+| `buy` | object | `cost`, `own_housing`, `status`, `caveats`: four arrays of 6, as in B31. Absent for a County Cost Group ZIP. |
+
+A County Cost Group ZIP is exactly `{ "area": "ZZ###" }` (1.4.0). It has no benchmark of its own, so it is read as its group's B31 entry (5c.3). Writing six-row blocks of nulls instead would add about 9 MB to the file for no information.
 
 | Array | Entry | Meaning |
 |---|---|---|
@@ -366,6 +368,8 @@ Decision D36 (13 Nov 2026). The values of the ZIP view. BAH is set by MHA, so B3
 ### 5c.3 The browser formula for a ZIP
 
 The section 5b.4 formula, unchanged, on an entry made of the ZIP's `rent` and `buy` blocks (with `caveats` replaced by the lists they index) and `bah` from `B31.areas[zip.area]`. `pipeline/handoff/contract.py` (`zip_view`) is the reference implementation. Every ZIP of an MHA therefore has its MHA's BAH and cost share; only the cost differs.
+
+A County Cost Group ZIP (no blocks) is the section 5b.4 formula on `B31.areas[zip.area]` itself, so its view is its group's view: the group's BAH, status `ccg_no_benchmark`, no metrics (1.4.0).
 
 ## 6. B21 — UI metadata (`ui_metadata_2026.json`)
 
@@ -562,6 +566,7 @@ These are the exit criteria for the handoff. B20–B23 implement them, and M6 do
 | Version | Date | Change |
 |---|---|---|
 | 1.3.0 | 13 Nov 2026 | The ZIP view (D36; ZIP-view plan Z1–Z9). Added: B35 `zipcodes_2026.pmtiles` (section 4b) and B36 `zipgrid_2026.json` (section 5c), so nine delivered files; statuses `zip_no_benchmark` and `zip_outlier`; caveats `zip_bah_constant` (new level `zip`), `zip_safmr_scaled` and `zip_tax_insurance`; B21 `grid.geographies`, `grid.default_geography` and `grid.titles.geography`; must 1 adds the `zips` source, must 6 adds B36, must 11 and must-not 5 are new; checks 4–8 and 11 cover B35 and B36. B20, B27, B31 and B32 are unchanged in shape and value, so the MHA view is the same map. Values: B33 and B34 (section 5c.2) price each real-MHA ZIP with its MHA's home-type factors; ZIP rent comes from the ZIP's ZORI, else its HUD SAFMR scaled to the MHA's ZORI level; a ZIP figure outside one third to three times its MHA's is left out. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026** (took the plan's recommendations, with Z1 changed to build it now). |
+| 1.4.0 | 17 Dec 2026 | County Cost Group ZIPs join the ZIP view (P4, option C, chosen by the author 17 Dec 2026), so the 2026 → 2027 comparison can follow each such ZIP from its 2026 group to its 2027 group. B35 also tiles every County Cost Group ZIP with a ZCTA (`area` the group's code); B36 lists each as `{ "area": "ZZ###" }`, read as its group's B31 entry (5c.3). The territory bucket stays untiled. Contract checks 3–5 accept a `ccg` area in B36 only in that one-field form, with no B33 or B34 row. B21's `zip_bah_constant` text names County Cost Groups. B20, B27, B31 and B32 are unchanged in shape, so the MHA view is the same map; in the ZIP view a click inside a County Cost Group now opens the ZIP code. Re-delivered under `make deliver REPLACE=1`. |
 | 1.3.1 | 13 Nov 2026 | The map opens on the ZIP view (D37). B21 `grid.default_geography` is `zip`, taken from `config/ui_text.json` and checked against the two views; nothing else changes in shape or value. The site writes `geo` into every link, and reads a link without `geo` (every link made before 1.3.1) as the MHA view. At the national zoom the ZIP view draws MHAs, so the first load still fetches neither B35 nor B36. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026.** |
 | 1.2.1 | 7 Nov 2026 | Values and wording (D34); no field, code or id changes, so the map reads it unchanged. A local sense check found B29 and B30 counting a single-family home's extra bedrooms twice: Zillow's single-family ÷ all-homes ratio compares typical homes of different sizes, and the bedroom ratio was then applied on top. B30 also scaled bedrooms from 2 BR although the all-homes home value measures as a 3 BR home. B29 and B30 now size-match each type ratio before adding bedrooms, B30 scales bedrooms from 3 BR, and at equal bedrooms neither mode prices a single-family home below a townhouse (B30 also keeps a townhouse at or above an apartment, raising single-family homes to the condo level in the 94 MHAs where condos cost more). Changed values: rent, single-family home types; buy, townhouse and single-family home types; and every B20, B31 and B23 value built on them (O-3 in both modes, E-5 in buy mode). Unchanged: apartments in both modes, townhouses in rent mode, so E-5's rent benchmark and the B17–B19 findings. Section 5 `cost_monthly` and section 5b.2 `cost` say so, and the B21 `home_type_benchmarks` text describes the method. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 7 Nov 2026.** |
 | 1.2.0 | 3 Nov 2026 | Additive (D26, D27, D29). New delivered file B32 `zips_2026.json` (section 7b). B21 gains `no_data_label`, `findings` (6.3), `areas.<code>.display_name`, `metrics.<id>.ramp_labels`, `metrics.<id>.off_standard` (6.2), `clusters.out_of_scope_label`, and in `grid` the added `titles` and `off_standard_scale`. B22 `stages` gains B19. The `zip_zcta_dropout` text explains blank land. Obligations 2, 6 and 9 amended, obligation 10 and the must-not wording note added; section 4 default view and tile URL wording changed. **Correction:** the B18 table wrote p-values at 4 decimals, so B27 did not meet the 1.0.2 rule and ten delivered `lisa_p_sim` values read 0. B18 now writes 5 decimals, and check 3 refuses a p-value of 0. Seven delivered files. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 3 Nov 2026.** |

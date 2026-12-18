@@ -10,6 +10,11 @@ the same few lists repeat in every ZIP and would otherwise make up most of the f
 BAH is set by MHA, so the browser takes it, and the cost share and standards, from
 B31 by the ZIP's `area` and runs the same section 5b.4 formula (ICD 5c.3).
 
+A ZIP in a County Cost Group (ICD 1.4.0) has no B33 or B34 row: it has no benchmark
+(decision N1). Its entry holds only its `area`, and the browser reads it exactly as
+its group's B31 entry (its BAH, status ccg_no_benchmark), so the ~19,000 such ZIPs
+add about 0.5 MB, not the 9 MB that six-row blocks of nulls would.
+
     python pipeline/handoff/build_zip_grid.py --year 2026 \
         --zip-rent data/interim/benchmarks_2026/zip_rent_by_type.csv \
         --zip-own data/interim/benchmarks_2026/zip_ownership_by_type.csv \
@@ -80,10 +85,29 @@ def main() -> None:
     caveat_sets: list[list[str]] = [[]]
     set_index: dict[tuple[str, ...], int] = {(): 0}
     counts = {m: {} for m in c.MODES}
+    def caveat_set(cav: list[str]) -> int:
+        key = tuple(sorted(cav, key=list(c.CAVEATS).index))
+        if key not in set_index:
+            set_index[key] = len(caveat_sets)
+            caveat_sets.append(list(key))
+        return set_index[key]
+
+    ccg_zips = 0
     for z in sorted(features):
         area = features[z]
         if not c.ZIP.match(z) or not c.CODE.match(area):
             problems.append(f"B35 feature row ZIP {z!r}, area {area!r} is malformed")
+            continue
+        cls = c.area_class(area)
+        if cls not in c.ZIP_AREA_CLASSES:
+            problems.append(f"B35 tiles ZIP {z} in {area}, a {cls} area; only {c.ZIP_AREA_CLASSES} are tiled")
+            continue
+        if cls == "ccg":
+            if any((z, t) in rent or (z, t) in own for t in c.HOME_TYPES):
+                problems.append(f"ZIP {z} is in County Cost Group {area} but has a B33 or B34 row")
+                continue
+            zips[z] = {"area": area}
+            ccg_zips += 1
             continue
         entry: dict = {"area": area}
         for mode, table in (("rent", rent), ("buy", own)):
@@ -110,11 +134,7 @@ def main() -> None:
                     block["own_housing"].append(c.dollars(row["own_housing_monthly"]) if valued else None)
                 block["cost"].append(c.dollars(cost))
                 block["status"].append(status)
-                key = tuple(sorted(cav, key=list(c.CAVEATS).index))
-                if key not in set_index:
-                    set_index[key] = len(caveat_sets)
-                    caveat_sets.append(list(key))
-                block["caveats"].append(set_index[key])
+                block["caveats"].append(caveat_set(cav))
                 counts[mode][status] = counts[mode].get(status, 0) + 1
             entry[mode] = block
         zips[z] = entry
@@ -128,7 +148,10 @@ def main() -> None:
         "zips": zips,
     }
     c.write_json(args.out, doc)
-    print(f"B36 ZIP grid: {len(zips):,} ZIPs in {len(set(features.values()))} MHAs x {len(c.HOME_TYPES)} home types")
+    areas = {e["area"] for e in zips.values()}
+    n_ccg = sum(1 for a in areas if c.area_class(a) == "ccg")
+    print(f"B36 ZIP grid: {len(zips):,} ZIPs ({len(zips) - ccg_zips:,} in {len(areas) - n_ccg} MHAs, "
+          f"{ccg_zips:,} in {n_ccg} County Cost Groups) x {len(c.HOME_TYPES)} home types")
     for mode in c.MODES:
         print(f"  {mode:4} home-type statuses: {json.dumps(counts[mode], sort_keys=True)}")
     print(f"  {args.out.stat().st_size / 1024:.0f} KB -> {args.out}")

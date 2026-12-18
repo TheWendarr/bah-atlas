@@ -4,18 +4,20 @@ build_zip_pmtiles.py  (A2 + B1 -> B35 ZIP code polygons and tiles)
 
 The ZIP layer of the map's "Show by: ZIP code" view (decision D36, data contract
 section 4b). One feature per ZIP code that DTMO assigns to a real Military Housing
-Area and that has a Census ZCTA polygon. ZIPs in County Cost Groups and the
-territory bucket are left out: they have no benchmark (decision 2.2), so the area
-layer (B7) keeps drawing them in ZIP view.
+Area or to a County Cost Group (ICD 1.4.0) and that has a Census ZCTA polygon. A
+County Cost Group ZIP has no benchmark (decision N1) but carries its group's BAH, so
+the year-over-year view can follow it from one year's group to the next. The
+territory bucket's ZIPs are left out: they have no rate, and B7 keeps drawing them.
 
   * One vector layer, `zips`. Each feature carries exactly two properties: `zip`
     (five digits, the join key; the frontend declares the source with
-    promoteId: "zip") and `area` (the MHA code, as in B1). No values are baked in.
-  * Zoom 6 to 10 by default. Below zoom 6 the ~15,000 polygons are too small to
+    promoteId: "zip") and `area` (the MHA or County Cost Group code, as in B1). No
+    values are baked in.
+  * Zoom 6 to 10 by default. Below zoom 6 the ~30,000 polygons are too small to
     read, and the national tiles would be several times the size of B7's, so the
-    map shows the MHA layer there (M8 plan, Z5).
-  * Every ZCTA is matched to a ZIP directly (zip == zcta), as B6 does, so each ZIP
-    polygon lies inside its MHA's B6 polygon.
+    map shows the area layer there (M8 plan, Z5).
+  * Every ZCTA is matched to a ZIP directly (zip == zcta), as B6 and B28 do, so each
+    ZIP polygon lies inside its area's polygon.
 
     python pipeline/tiles/build_zip_pmtiles.py \\
         --zcta data/raw/cb_2020_us_zcta520_500k.zip \\
@@ -68,11 +70,17 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def read_crosswalk(path: Path) -> dict[str, str]:
-    """{zip: mha} for ZIPs in real MHAs (B1 class `mha`)."""
+TILED_CLASSES = ("mha", "ccg")      # contract.ZIP_AREA_CLASSES (ICD 4b, 1.4.0)
+
+
+def read_crosswalk(path: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """({zip: area}, {zip: class}) for ZIPs in real MHAs and County Cost Groups (B1 classes
+    `mha` and `ccg`)."""
     if not path.exists():
         die(f"B1 {path} not found (run `make ingest`)")
     out: dict[str, str] = {}
+    classes: dict[str, str] = {}
+    seen: set[str] = set()
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         if not reader.fieldnames or not {"zip", "mha", "mha_class"} <= set(reader.fieldnames):
@@ -81,13 +89,14 @@ def read_crosswalk(path: Path) -> dict[str, str]:
             z, code, cls = r["zip"].strip(), r["mha"].strip().upper(), r["mha_class"].strip().lower()
             if not ZIP.match(z) or not CODE.match(code):
                 die(f"{path.name} has a malformed row: ZIP {z!r}, area {code!r}")
-            if z in out:
+            if z in seen:
                 die(f"{path.name} lists ZIP {z} twice")
-            if cls == "mha":
-                out[z] = code
-    if not out:
+            seen.add(z)
+            if cls in TILED_CLASSES:
+                out[z], classes[z] = code, cls
+    if "mha" not in classes.values():
         die(f"{path.name} has no real-MHA ZIPs")
-    return out
+    return out, classes
 
 
 def zcta_column(columns: list[str]) -> str:
@@ -121,7 +130,7 @@ def main() -> None:
         die("tippecanoe not found. Fedora: `sudo dnf install tippecanoe`; macOS: `brew install tippecanoe`")
     import geopandas as gpd  # geometry work only; the checks above need no third-party package
 
-    crosswalk = read_crosswalk(args.crosswalk)
+    crosswalk, classes = read_crosswalk(args.crosswalk)
     zcta = gpd.read_file(f"zip://{args.zcta.resolve()}" if args.zcta.suffix == ".zip" else args.zcta)
     col = zcta_column(list(zcta.columns))
     zcta = zcta.rename(columns={col: ID_FIELD})[[ID_FIELD, "geometry"]]
@@ -130,7 +139,7 @@ def main() -> None:
         die(f"{args.zcta.name} holds a ZCTA code twice")
     zcta = zcta[zcta[ID_FIELD].isin(crosswalk)].copy()
     if zcta.empty:
-        die("no ZCTA matches a real-MHA ZIP")
+        die("no ZCTA matches a real-MHA or County Cost Group ZIP")
     zcta[AREA_FIELD] = zcta[ID_FIELD].map(crosswalk)
     bad = zcta[~zcta.geometry.geom_type.isin(["Polygon", "MultiPolygon"])]
     if len(bad):
@@ -139,8 +148,14 @@ def main() -> None:
 
     matched = set(zcta[ID_FIELD])
     without = sorted(set(crosswalk) - matched)
-    mhas_with = set(zcta[AREA_FIELD])
-    mhas_without = sorted(set(crosswalk.values()) - mhas_with)
+    by_class = {cls: sorted(z for z in crosswalk if classes[z] == cls) for cls in TILED_CLASSES}
+    tiled_by_class = {cls: sum(1 for z in zs if z in matched) for cls, zs in by_class.items()}
+    without_by_class = {cls: len(zs) - tiled_by_class[cls] for cls, zs in by_class.items()}
+    mha_codes = {crosswalk[z] for z in by_class["mha"]}
+    mhas_with = set(zcta[AREA_FIELD]) & mha_codes
+    mhas_without = sorted(mha_codes - mhas_with)
+    ccgs_with = set(zcta[AREA_FIELD]) - mha_codes
+    ccgs_without = sorted({crosswalk[z] for z in by_class["ccg"]} - ccgs_with)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_name(args.out.stem + ".tmp.pmtiles")
@@ -155,7 +170,7 @@ def main() -> None:
         "--minimum-zoom", str(args.minzoom),
         "--maximum-zoom", str(args.maxzoom),
         "--include", ID_FIELD,              # the join key
-        "--include", AREA_FIELD,            # the MHA the ZIP belongs to
+        "--include", AREA_FIELD,            # the MHA or County Cost Group the ZIP belongs to
         "--detect-shared-borders",          # neighbouring ZIPs simplify the same way: no slivers
         "--no-tiny-polygon-reduction",      # a small ZIP must not vanish
         "--no-feature-limit",
@@ -191,10 +206,16 @@ def main() -> None:
         "inputs": {"A2": args.zcta.name, "B1": args.crosswalk.name},
         "input_sha256": {"A2": sha256(args.zcta), "B1": sha256(args.crosswalk)},
         "features": int(len(zcta)),
-        "real_mha_zips": len(crosswalk),
+        "area_classes": list(TILED_CLASSES),
+        "real_mha_zips": len(by_class["mha"]),
+        "ccg_zips": len(by_class["ccg"]),
+        "features_by_class": tiled_by_class,
         "zips_without_zcta": len(without),
+        "zips_without_zcta_by_class": without_by_class,
         "mhas_with_zip_polygons": len(mhas_with),
         "mhas_without_zip_polygons": mhas_without,
+        "ccgs_with_zip_polygons": len(ccgs_with),
+        "ccgs_without_zip_polygons": ccgs_without,
         "layer": LAYER,
         "id_property": ID_FIELD,
         "area_property": AREA_FIELD,
@@ -211,11 +232,16 @@ def main() -> None:
     }
     manifest_path = args.out.with_name(args.out.stem + "_manifest.json")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"B35 ZIP PMTiles: {len(zcta):,} ZIP polygons in {len(mhas_with)} MHAs, z{args.minzoom}-z{args.maxzoom}, "
+    print(f"B35 ZIP PMTiles: {len(zcta):,} ZIP polygons ({tiled_by_class['mha']:,} in {len(mhas_with)} MHAs, "
+          f"{tiled_by_class['ccg']:,} in {len(ccgs_with)} County Cost Groups), z{args.minzoom}-z{args.maxzoom}, "
           f"{args.out.stat().st_size / 1e6:.1f} MB")
-    print(f"  {len(without):,} of {len(crosswalk):,} real-MHA ZIPs have no ZCTA polygon (PO boxes, single sites)")
+    for cls, label in (("mha", "real-MHA"), ("ccg", "County Cost Group")):
+        print(f"  {without_by_class[cls]:,} of {len(by_class[cls]):,} {label} ZIPs have no ZCTA polygon "
+              "(PO boxes, single sites)")
     if mhas_without:
         print(f"  MHAs with no ZIP polygon: {', '.join(mhas_without)}")
+    if ccgs_without:
+        print(f"  County Cost Groups with no ZIP polygon: {', '.join(ccgs_without)}")
     print(f"  -> {args.out}")
 
 

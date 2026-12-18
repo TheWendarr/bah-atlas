@@ -274,6 +274,8 @@ const ZIP_LAYERS = ["zip-fill", "zip-outline", "zip-pinned", "zip-selected"];
 // In the ZIP view (C27) the MHA fills give way to the ZIP fills from zoom 6, where the ZIP
 // tiles begin; County Cost Groups and the territory bucket keep their area fill, and below
 // zoom 6 the map shows MHAs. The MHA outlines widen so each MHA reads over its ZIPs.
+// ICD 1.4.0: County Cost Group ZIPs are tiled too and draw over their group's fill in the
+// same no-data colour (no benchmark), so a click there opens the ZIP code.
 export function setLayers(map, { geography }) {
   const zip = geography === "zip" && Boolean(map.getLayer("zip-fill"));
   const opacity = zip ? ["step", ["zoom"], 1, ZIP_MIN_ZOOM, ["case", ["==", ["get", "class"], "mha"], 0, 1]] : 1;

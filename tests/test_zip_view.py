@@ -172,29 +172,35 @@ for _cls in (TestZipRent, TestZipOwnership):
 
 @unittest.skipUnless(shutil.which("tippecanoe"), "tippecanoe not installed")
 class TestZipTiles(unittest.TestCase):
-    def test_b35_tiles_only_real_mha_zips(self) -> None:
+    def test_b35_tiles_mha_and_ccg_zips(self) -> None:
         import tempfile
 
         import geopandas as gpd
         from shapely.geometry import box
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            zctas = ["00501", "00502", "30001", "40001"]
-            gpd.GeoDataFrame({"ZCTA5CE20": zctas}, geometry=[box(-100 + i, 30, -99.9 + i, 30.1) for i in range(4)],
+            zctas = ["00501", "00502", "30001", "40001", "00901"]
+            gpd.GeoDataFrame({"ZCTA5CE20": zctas}, geometry=[box(-100 + i, 30, -99.9 + i, 30.1) for i in range(5)],
                              crs="EPSG:4269").to_file(d / "zcta.geojson", driver="GeoJSON")
             cw = tht.write(d / "zip_mha.csv", [["zip", "mha", "mha_class"], ["00501", "AA001", "mha"],
                                                ["00502", "AA001", "mha"], ["00503", "AA001", "mha"],
-                                               ["30001", "ZZ001", "ccg"]])
+                                               ["30001", "ZZ001", "ccg"], ["30002", "ZZ001", "ccg"],
+                                               ["00901", "XX001", "unknown"]])
             out = d / "zipcodes_2026.pmtiles"
             p = subprocess.run([sys.executable, str(TILES), "--zcta", str(d / "zcta.geojson"), "--crosswalk", str(cw),
                                 "--out", str(out)], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertEqual(out.read_bytes()[:7], b"PMTiles")
             with (d / "zipcodes_2026_features.csv").open(newline="") as fh:
-                self.assertEqual(list(csv.reader(fh)), [["zip", "area"], ["00501", "AA001"], ["00502", "AA001"]])
+                # ICD 1.4.0: real-MHA and County Cost Group ZIPs; never the territory bucket (no rate).
+                self.assertEqual(list(csv.reader(fh)), [["zip", "area"], ["00501", "AA001"], ["00502", "AA001"],
+                                                        ["30001", "ZZ001"]])
             man = json.loads((d / "zipcodes_2026_manifest.json").read_text())
             self.assertEqual((man["node"], man["features"], man["zips_without_zcta"], man["minzoom"], man["layer"]),
-                             ("B35", 2, 1, 6, "zips"))
+                             ("B35", 3, 2, 6, "zips"))
+            self.assertEqual((man["features_by_class"], man["zips_without_zcta_by_class"]),
+                             ({"mha": 2, "ccg": 1}, {"mha": 1, "ccg": 1}))
+            self.assertEqual((man["real_mha_zips"], man["ccg_zips"], man["ccgs_with_zip_polygons"]), (3, 2, 1))
             self.assertEqual(set(man["output_sha256"]), {out.name, "zipcodes_2026_features.csv"})
 
 

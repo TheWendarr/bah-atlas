@@ -12,11 +12,26 @@
     "A2": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17",
     "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848"
   },
-  "features": 14700,
+  "features": 33634,
+  "area_classes": [
+    "mha",
+    "ccg"
+  ],
   "real_mha_zips": 20302,
-  "zips_without_zcta": 5602,
+  "ccg_zips": 20436,
+  "features_by_class": {
+    "mha": 14700,
+    "ccg": 18934
+  },
+  "zips_without_zcta": 7104,
+  "zips_without_zcta_by_class": {
+    "mha": 5602,
+    "ccg": 1502
+  },
   "mhas_with_zip_polygons": 299,
   "mhas_without_zip_polygons": [],
+  "ccgs_with_zip_polygons": 39,
+  "ccgs_without_zip_polygons": [],
   "layer": "zips",
   "id_property": "zip",
   "area_property": "area",
@@ -34,10 +49,10 @@
     "zipcodes_2027_features.csv"
   ],
   "output_sha256": {
-    "zipcodes_2027.pmtiles": "9b337292feeb962286e28a3b93274280319262b5f2d7948f3492bca96161c044",
-    "zipcodes_2027_features.csv": "fe599c9e11c9899c65bf62c94f853c00f7b020cdb510d0bc3569e2f70c6501e2"
+    "zipcodes_2027.pmtiles": "9c2eded7cee284c97c475007bcf6c1998cf629318ee33f00921375a3718c6c84",
+    "zipcodes_2027_features.csv": "1353931384b52a9b7903344595b1d5ca1d0d7c8dc0cdcfbcc700e6ac02bb95f1"
   },
   "output_file": "zipcodes_2027.pmtiles",
-  "output_bytes": 16328104,
-  "generated_at": "2026-12-17T20:00:04+00:00"
+  "output_bytes": 46378144,
+  "generated_at": "2026-12-18T00:15:06+00:00"
 }

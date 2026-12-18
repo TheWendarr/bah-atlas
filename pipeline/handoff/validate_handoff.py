@@ -13,7 +13,8 @@ they were built from, independently of the builders:
      hold exactly the B20 codes; B36 holds exactly the ZIPs B35 tiled
   5  every non-null B20 value equals its source row (B4, B12-B15) after rounding,
      every B31 value its source (B4, A14, B29, B30), every B32 pair B1, every B36
-     value its source (B1, B33, B34), and the B21 findings the B17-B19 manifests
+     value its source (B1, B33, B34; a County Cost Group ZIP holds only its area and
+     has no source row, ICD 1.4.0), and the B21 findings the B17-B19 manifests
   6  every status code and caveat id in B20, B27, B31 and B36 has an entry in B21
   7  B20, B21, B27, B31, B32 and B36 carry one build_id, equal to the SHA-256 of B22
   8  SHA256SUMS matches the nine delivered files (skipped with --no-sums)
@@ -306,11 +307,18 @@ def check_zipgrid(ck: Check, zg: dict, payload: dict, s: dict) -> tuple[set[str]
     for z, e in zips.items():
         w = f"B36 {z}"
         area = e.get("area")
-        if not c.ZIP.match(z) or areas.get(area, {}).get("class") != "mha":
-            ck.fail(3, f"{w}: malformed ZIP or area {area!r} is not an MHA in B20")
+        cls = areas.get(area, {}).get("class")
+        if not c.ZIP.match(z) or cls not in c.ZIP_AREA_CLASSES:
+            ck.fail(3, f"{w}: malformed ZIP or area {area!r} is not an MHA or County Cost Group in B20")
             continue
         ck.expect(4, s["zip_features"].get(z) == area, f"{w}: area {area} differs from B35")
         ck.expect(5, s["crosswalk"].get(z) == area, f"{w}: area {area} differs from B1")
+        if cls == "ccg":                     # ICD 5c (1.4.0): the area alone; no source rows
+            ck.expect(3, list(e) == ["area"], f"{w}: a County Cost Group ZIP holds only its area, not {list(e)}")
+            for mode, src in (("rent", "zip_rent"), ("buy", "zip_own")):
+                ck.expect(5, not any((z, t) in s[src] for t in c.HOME_TYPES),
+                          f"{w}: a County Cost Group ZIP has a {'B33' if mode == 'rent' else 'B34'} row")
+            continue
         for mode in c.MODES:
             b = e.get(mode) or {}
             keys = ["cost", "own_housing", "status", "caveats"] if mode == "buy" else ["cost", "status", "caveats"]

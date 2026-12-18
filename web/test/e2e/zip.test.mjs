@@ -29,6 +29,10 @@ const ZIP = Object.keys(ZIPGRID.zips).find(
   (zip) => ZIPGRID.zips[zip].area === "CO046" && ZIPGRID.zips[zip].rent.status.every((s) => s === "ok"),
 );
 
+// ICD 1.4.0: a County Cost Group ZIP code is on the ZIP layer and reads as its group does.
+// A build from before 1.4.0 (2026) tiles none, and its test is skipped.
+const CCG_ZIP = Object.keys(ZIPGRID.zips).find((zip) => UI.areas[ZIPGRID.zips[zip].area]?.class === "ccg");
+
 let browser;
 let site;
 let origin;
@@ -133,6 +137,23 @@ test("a link to a ZIP code opens its panel beside its MHA's figure, with the BAH
   assert.equal(await page.locator(".panel-caveats[open] [data-caveat=zip_bah_constant]").count(), 1);
   await page.waitForFunction(() => window.bahAtlas.center()[2] > 8, null, { timeout: 10_000 });
   assert.deepEqual(await page.evaluate((zip) => window.bahAtlas.zipFeatureState(zip).selected, ZIP), true);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a County Cost Group ZIP code opens with its group's BAH and no benchmark (C28, ICD 1.4.0)",
+  { skip: !CCG_ZIP && "this build tiles no County Cost Group ZIP codes" }, async () => {
+  const { page, errors } = await open(`${BASE}&geo=zip&area=${CCG_ZIP}`);
+  await zipReady(page);
+  await page.waitForSelector("#panel-title");
+  assert.equal(await page.textContent("#panel-title"), `ZIP ${CCG_ZIP}`);
+  const group = UI.areas[ZIPGRID.zips[CCG_ZIP].area];
+  assert.ok((await page.textContent(".panel-area")).includes(group.display_name ?? group.name));
+  const view = zipView(GRID, ZIPGRID, CCG_ZIP, "E5", "with", "standard", "rent");
+  assert.equal(view.status, "ccg_no_benchmark");
+  assert.ok((await page.locator("#panel [data-status=ccg_no_benchmark]").count()) > 0);
+  assert.ok((await page.textContent("#panel")).includes(`$${view.bah_monthly.toLocaleString("en-US")}`));
+  assert.equal(await page.evaluate((zip) => window.bahAtlas.zipFeatureState(zip).selected, CCG_ZIP), true);
   assert.deepEqual(errors, []);
   await page.close();
 });
