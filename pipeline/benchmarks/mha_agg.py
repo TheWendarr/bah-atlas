@@ -77,6 +77,19 @@ def parse_window(spec: str) -> tuple[str, str]:
     return start, end
 
 
+def shift_window(spec: str, months: int) -> str:
+    """The window `spec` (YYYY-MM:YYYY-MM) moved by `months` (negative: earlier). The
+    year-over-year baseline is the current window moved back twelve months (plan P4-D1 A)."""
+    start, end = parse_window(spec)
+
+    def move(ym: str) -> str:
+        y, m = (int(x) for x in ym.split("-"))
+        k = y * 12 + (m - 1) + months
+        return f"{k // 12:04d}-{k % 12 + 1:02d}"
+
+    return f"{move(start)}:{move(end)}"
+
+
 def default_window(profiles_path: Path) -> str:
     """The benchmark window in config/profiles.json (A12).
 

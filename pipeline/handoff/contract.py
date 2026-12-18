@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
-SCHEMA_VERSION = "1.4.0"
+SCHEMA_VERSION = "1.5.0"
 CODE = re.compile(r"^[A-Z]{2}[0-9]{3}$")
 ZIP = re.compile(r"^[0-9]{5}$")
 CLASSES = ("mha", "ccg", "unknown")
@@ -113,12 +113,33 @@ GEOGRAPHIES = ("mha", "zip")               # ICD 6.1 (D36): the map's two area l
 # out as unusual (status zip_outlier); ZIP costs are whole dollars.
 ZIP_BAND = (1 / 3, 3.0)
 
+# ICD 5d (1.5.0, plan P4): the year-over-year change files. The first BAH year with a
+# delivered year before it to compare against; a build of an earlier year has no change files.
+FIRST_CHANGE_YEAR = 2027
+# How a current area is matched to the year before (ICD 5d.2).
+#   same              the same code with the same ZIP codes
+#   boundary_changed  the same code; ZIP codes moved in or out (zips_in, zips_out)
+#   new               a code the year before did not have: no baseline
+#   regrouped         a County Cost Group: DTMO regroups them every year, so a code does not
+#                     name the same place from one year to the next (option C)
+#   no_rate           the territory bucket, which has no rate in either year
+CHANGE_MATCHES = ("same", "boundary_changed", "new", "regrouped", "no_rate")
+CHANGE_MATCH_CLASS = {"same": "mha", "boundary_changed": "mha", "new": "mha", "regrouped": "ccg",
+                      "no_rate": "unknown"}
+# The view's own status (ICD 5d.4), next to each year's B31 status.
+CHANGE_STATUSES = ("ok", "new_area", "new_zip", "regrouped", "bah_only", "no_rate")
+CHANGE_METRICS = ("bah_change_usd", "bah_change_pct", "adequacy_change", "rate_effect", "market_effect",
+                  "gap_change_usd")
+
+
 # ICD 2: the delivered files, by node.
 def file_names(year: int) -> dict[str, str]:
-    return {"B7": f"areas_{year}.pmtiles", "B20": f"payload_{year}.json", "B21": f"ui_metadata_{year}.json",
-            "B27": f"hotspots_{year}.json", "B31": f"grid_{year}.json", "B32": f"zips_{year}.json",
-            "B35": f"zipcodes_{year}.pmtiles", "B36": f"zipgrid_{year}.json",
-            "B22": f"build_manifest_{year}.json"}
+    names = {"B7": f"areas_{year}.pmtiles", "B20": f"payload_{year}.json", "B21": f"ui_metadata_{year}.json",
+             "B27": f"hotspots_{year}.json", "B31": f"grid_{year}.json", "B32": f"zips_{year}.json",
+             "B35": f"zipcodes_{year}.pmtiles", "B36": f"zipgrid_{year}.json"}
+    if year >= FIRST_CHANGE_YEAR:
+        names.update({"B38": f"change_{year}.json", "B39": f"zipchange_{year}.json"})
+    return {**names, "B22": f"build_manifest_{year}.json"}
 
 
 # --- rounding (ICD 3) -------------------------------------------------------
@@ -194,6 +215,12 @@ def expand_zip_block(zipgrid: dict, block: dict) -> dict:
 
 def area_view(grid: dict, area: dict, rank: str, dependents: str, home_type: str, mode: str) -> dict:
     """The section 5b.4 formula on one entry shaped like a B31 area (bah, rent, buy)."""
+    return _parts(grid, area, rank, dependents, home_type, mode)[0]
+
+
+def _parts(grid: dict, area: dict, rank: str, dependents: str, home_type: str,
+           mode: str) -> tuple[dict, int | None, int | None, float | None]:
+    """area_view's result, and the unrounded BAH, cost share and blended cost (cents) it came from."""
     i = grid["ranks"].index(rank)
     bah = area["bah"][dependents][i]
     share = grid["cost_share_monthly"][dependents][i]
@@ -224,12 +251,102 @@ def area_view(grid: dict, area: dict, rank: str, dependents: str, home_type: str
            "standard_view": home_type == STANDARD or (lo_anchor and home_type == std["lower"])}
     if bah is None or cost is None:
         out.update({m: None for m in GRID_METRICS})
-        return out
+        return out, bah, share, cost
     out.update({"adequacy_ratio": ratio(Decimal((bah + share) / cost)),
                 "design_gap_usd": dollars(Decimal(bah + share - cost)),
                 "coverage_ratio": ratio(Decimal(bah / cost)),
                 "surplus_usd": dollars(Decimal(bah - cost))})
+    return out, bah, share, cost
+
+
+# --- the year-over-year change view (ICD 5d.4) ----------------------------------
+
+def base_grid(grid: dict, change: dict) -> dict:
+    """The factors of the year before, shaped like B31's top level: its cost shares and its
+    DoD standards (B38 carries both), on the current grid's rank and home-type orders."""
+    return {"ranks": grid["ranks"], "home_types": grid["home_types"],
+            "cost_share_monthly": change["base_cost_share_monthly"], "standards": change["base_standards"]}
+
+
+def _year_side(view: dict) -> dict:
+    keys = ("status", "caveats", "bah_monthly", "cost_share_monthly", "cost_monthly", "adequacy_ratio",
+            "design_gap_usd")
+    return {k: view[k] for k in keys}
+
+
+def _change(base: tuple, cur: tuple, base_view: dict, cur_view: dict) -> dict:
+    """The section 5d.4 change metrics from each year's unrounded parts (bah, share, cost)."""
+    (_, b26, s26, c26), (_, b27, s27, c27) = base, cur
+    out = {m: None for m in CHANGE_METRICS}
+    if b26 is not None and b27 is not None:
+        out["bah_change_usd"] = b27 - b26
+        out["bah_change_pct"] = ratio(Decimal(b27) / Decimal(b26) - 1) if b26 else None
+    if None in (b26, s26, c26, b27, s27, c27):
+        return out
+    d26, d27 = Decimal(str(c26)), Decimal(str(c27))
+    out["adequacy_change"] = ratio(Decimal(str(cur_view["adequacy_ratio"])) - Decimal(str(base_view["adequacy_ratio"])))
+    out["rate_effect"] = ratio(Decimal(b27 + s27 - b26 - s26) / d27)
+    out["market_effect"] = ratio(Decimal(b26 + s26) * (1 / d27 - 1 / d26))
+    out["gap_change_usd"] = cur_view["design_gap_usd"] - base_view["design_gap_usd"]
     return out
+
+
+def change_view(grid: dict, change: dict, code: str, rank: str, dependents: str, home_type: str,
+                mode: str) -> dict:
+    """ICD 5d.4 for one current area: each year's section 5b.4 view and the change between them.
+
+    The baseline is the year before restated (P4-D1 A): its BAH and cost share (B38's base_bah,
+    base_cost_share_monthly) against costs from the same download with the window moved back
+    twelve months, on the current year's geography (B38 areas[code].rent and .buy). The rate
+    effect and the market effect add up to the change in adequacy, apart from rounding.
+    """
+    entry = change["areas"][code]
+    cur = _parts(grid, grid["areas"][code], rank, dependents, home_type, mode)
+    out = {"match": entry["match"], "zips_in": entry.get("zips_in", 0), "zips_out": entry.get("zips_out", 0),
+           "current": _year_side(cur[0]), "base": None, **{m: None for m in CHANGE_METRICS}}
+    if entry["match"] not in ("same", "boundary_changed"):
+        out["status"] = {"new": "new_area", "regrouped": "regrouped", "no_rate": "no_rate"}[entry["match"]]
+        return out
+    base_area = {"bah": change["base_bah"][code], "rent": entry["rent"], "buy": entry["buy"]}
+    base = _parts(base_grid(grid, change), base_area, rank, dependents, home_type, mode)
+    out.update({"status": "ok", "base": _year_side(base[0]), **_change(base, cur, base[0], cur[0])})
+    return out
+
+
+def zip_change_view(grid: dict, zipgrid: dict, change: dict, zipchange: dict, zip_code: str, rank: str,
+                    dependents: str, home_type: str, mode: str) -> dict:
+    """ICD 5d.4 for one current ZIP code. BAH is compared with the area the ZIP belonged to the
+    year before (B39 base_area), which is what a member arriving there would have drawn. A ZIP
+    that is in a County Cost Group now has no benchmark, so it compares BAH alone (bah_only)."""
+    z, entry = zipgrid["zips"][zip_code], zipchange["zips"][zip_code]
+    cur = _parts(*_zip_area(grid, zipgrid, zip_code), rank, dependents, home_type, mode)
+    base_code = entry["base_area"]
+    out = {"area": z["area"], "base_area": base_code, "moved": base_code is not None and base_code != z["area"],
+           "current": _year_side(cur[0]), "base": None, **{m: None for m in CHANGE_METRICS}}
+    if base_code is None:
+        out["status"] = "new_zip"
+        return out
+    bg = base_grid(grid, change)
+    if "rent" not in entry:                   # a County Cost Group ZIP now: BAH alone
+        base_area = {"bah": change["base_bah"][base_code],
+                     **{m: {"cost": [None] * len(HOME_TYPES), "status": ["ccg_no_benchmark"] * len(HOME_TYPES),
+                            "caveats": [[] for _ in HOME_TYPES], **({"own_housing": [None] * len(HOME_TYPES)}
+                                                                    if m == "buy" else {})} for m in MODES}}
+        base = _parts(bg, base_area, rank, dependents, home_type, mode)
+        out.update({"status": "bah_only", "base": _year_side(base[0]), **_change(base, cur, base[0], cur[0])})
+        return out
+    base_area = {"bah": change["base_bah"][base_code], **{m: expand_zip_block(zipchange, entry[m]) for m in MODES}}
+    base = _parts(bg, base_area, rank, dependents, home_type, mode)
+    out.update({"status": "ok", "base": _year_side(base[0]), **_change(base, cur, base[0], cur[0])})
+    return out
+
+
+def _zip_area(grid: dict, zipgrid: dict, zip_code: str) -> tuple[dict, dict]:
+    """(grid, area entry) that zip_view evaluates for one ZIP code."""
+    z = zipgrid["zips"][zip_code]
+    if area_class(z["area"]) == "ccg":
+        return grid, grid["areas"][z["area"]]
+    return grid, {"bah": grid["areas"][z["area"]]["bah"], **{m: expand_zip_block(zipgrid, z[m]) for m in MODES}}
 
 
 # --- research findings (ICD 6.3) ------------------------------------------------

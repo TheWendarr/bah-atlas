@@ -77,6 +77,14 @@ def has_manifests() -> bool:
     return any(DATA.rglob("*manifest*.json"))
 
 
+def run_of(source: str) -> str:
+    """The run a pipeline file belongs to: "base_<year>" under data/interim/base_<year>/ (the
+    year-over-year baseline, `make base-benchmarks`), else "" (the build itself).
+    verify_hashes.py reads index.csv's source paths with the same rule."""
+    parts = source.split("/")
+    return parts[2] if len(parts) > 3 and parts[:2] == ["data", "interim"] and parts[2].startswith("base_") else ""
+
+
 def collect() -> list[dict]:
     OUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
@@ -92,7 +100,10 @@ def collect() -> list[dict]:
             print(f"  skip {src.relative_to(ROOT)} (not valid JSON)")
             continue
         name = src.name if src.name != "manifest.json" else f"{src.parent.name}_manifest.json"
-        if name in used:
+        run = run_of(src.relative_to(ROOT).as_posix())
+        if run:                                # plan P4: the restated year before is its own run
+            name = f"{run}_{name}"
+        elif name in used:
             name = f"{src.parent.name}_{name}"
         used.add(name)
         text = scrub(raw)

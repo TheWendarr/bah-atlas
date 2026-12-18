@@ -15,9 +15,13 @@ they were built from, independently of the builders:
      every B31 value its source (B4, A14, B29, B30), every B32 pair B1, every B36
      value its source (B1, B33, B34; a County Cost Group ZIP holds only its area and
      has no source row, ICD 1.4.0), and the B21 findings the B17-B19 manifests
-  6  every status code and caveat id in B20, B27, B31 and B36 has an entry in B21
-  7  B20, B21, B27, B31, B32 and B36 carry one build_id, equal to the SHA-256 of B22
-  8  SHA256SUMS matches the nine delivered files (skipped with --no-sums)
+     From 2027 (ICD 5d, plan P4): B38 and B39's restated costs equal the restated run
+     (which is itself checked against its B29, B30, B33 and B34 the way B31 and B36 are),
+     B38's base BAH, cost shares and standards equal the year before's delivered B31, and
+     every matched area's rate and market effects add up to its change in adequacy
+  6  every status code and caveat id in B20, B27, B31, B36, B38 and B39 has an entry in B21
+  7  every JSON file carries one build_id, equal to the SHA-256 of B22
+  8  SHA256SUMS matches the delivered files (skipped with --no-sums)
 
     python pipeline/handoff/validate_handoff.py --year 2026 --handoff data/processed/handoff
 
@@ -363,6 +367,113 @@ def polygon_codes(path: Path) -> set[str]:
     return {str(f["properties"]["mha"]) for f in data.get("features", [])}
 
 
+def load_before(folder: Path, year: int) -> dict:
+    """The year before's B31 and B32 (checked against its SHA256SUMS) and its build id."""
+    sums = {}
+    for line in (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            sha, name = line.split(maxsplit=1)
+            sums[name.lstrip("*")] = sha
+    names = c.file_names(year)
+    for node in ("B22", "B31", "B32"):
+        if c.sha256(folder / names[node]) != sums.get(names[node]):
+            c.die(TOOL, f"{folder / names[node]} does not match its SHA256SUMS")
+    b32 = c.read_json(folder / names["B32"], TOOL)
+    return {"build_id": c.sha256(folder / names["B22"]), "B31": c.read_json(folder / names["B31"], TOOL),
+            "base_area_of": {z: code for code, zs in b32["areas"].items() for z in zs}}
+
+
+def sub_check(ck: Check, prefix: str, run) -> object:
+    """Run `run(sub)` on a fresh Check and fold its results into `ck`, each failure prefixed."""
+    sub = Check()
+    out = run(sub)
+    for n, k in sub.passed.items():
+        ck.passed[n] = ck.passed.get(n, 0) + k
+    ck.failed += [f"{f[:4]}{prefix}: {f[4:]}" for f in sub.failed]
+    return out
+
+
+def check_change(ck: Check, y: int, ch: dict, zc: dict, grid: dict, zipgrid: dict, before: dict,
+                 restated: dict) -> tuple[set[str], set[str]]:
+    """ICD 5d: B38 and B39's shape (check 3), their places against B31 and B36 (check 4), and
+    their values against the restated run and the year before's delivery (check 5)."""
+    statuses, caveats = set(), set()
+    base, cur = ch.get("base") or {}, ch.get("current") or {}
+    ck.expect(3, base.get("bah_year") == y - 1, f"B38: base.bah_year {base.get('bah_year')!r} is not {y - 1}")
+    ck.expect(5, base.get("build_id") == before["build_id"], "B38: base.build_id is not the year before's B22 hash")
+    ck.expect(5, base.get("window") == restated["window"] and cur.get("window") == restated["current_window"],
+              f"B38: windows {base.get('window')} -> {cur.get('window')} differ from the stage manifests "
+              f"({restated['window']} -> {restated['current_window']})")
+    for key in ("cost_share_monthly", "standards"):
+        ck.expect(5, ch.get(f"base_{key}") == before["B31"].get(key), f"B38: base_{key} differs from {y - 1}'s B31")
+    ck.expect(5, ch.get("base_bah") == {k: a["bah"] for k, a in before["B31"]["areas"].items()},
+              f"B38: base_bah differs from {y - 1}'s B31")
+    areas = ch.get("areas", {})
+    ck.expect(3, list(areas) == sorted(areas), "B38: areas are not sorted by code")
+    ck.expect(4, set(areas) == set(grid.get("areas", {})), "B38 and B31 hold different area codes")
+    b_areas = restated["grid"]["areas"]
+    for code, e in areas.items():
+        w, match = f"B38 {code}", e.get("match")
+        cls = grid.get("areas", {}).get(code, {}).get("class")
+        if match not in c.CHANGE_MATCHES:
+            ck.fail(3, f"{w}: match {match!r} is not in the contract")
+            continue
+        ck.expect(3, c.CHANGE_MATCH_CLASS[match] == cls, f"{w}: match {match} for a {cls} area")
+        if match in ("same", "boundary_changed"):
+            zin, zout = e.get("zips_in"), e.get("zips_out")
+            ok = all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in (zin, zout))
+            ck.expect(3, ok and (match == "boundary_changed") == bool(zin or zout),
+                      f"{w}: zips_in {zin!r}, zips_out {zout!r} under {match}")
+            ck.expect(3, code in ch.get("base_bah", {}), f"{w}: matched, but {y - 1} had no such area")
+            ck.expect(3, set(e) == {"match", "zips_in", "zips_out", "rent", "buy"}, f"{w}: fields {sorted(e)}")
+            for mode in c.MODES:
+                ck.expect(5, e.get(mode) == b_areas.get(code, {}).get(mode),
+                          f"{w} {mode}: differs from the restated run")
+                for st in (e.get(mode) or {}).get("status", []):
+                    statuses.add(st)
+                for cv in (e.get(mode) or {}).get("caveats", []):
+                    caveats.update(cv)
+        else:
+            ck.expect(3, list(e) == ["match"], f"{w}: a {match} area holds only its match, not {sorted(e)}")
+    for r in ch.get("retired", []):
+        ck.expect(3, c.CODE.match(str(r.get("code"))) and r.get("code") not in areas,
+                  f"B38 retired {r.get('code')!r}: not a code, or still current")
+
+    zips, b_zips = zc.get("zips", {}), restated["zipgrid"]["zips"]
+    ck.expect(3, zc.get("base") == base and zc.get("current") == cur, "B39: base or current differs from B38")
+    ck.expect(5, zc.get("caveat_sets") == restated["zipgrid"].get("caveat_sets"),
+              "B39: caveat_sets differ from the restated run")
+    ck.expect(3, list(zips) == sorted(zips), "B39: zips are not sorted")
+    ck.expect(4, set(zips) == set(zipgrid.get("zips", {})), "B39 and B36 hold different ZIP codes")
+    for z, e in zips.items():
+        w, now = f"B39 {z}", zipgrid.get("zips", {}).get(z, {})
+        ba = e.get("base_area")
+        ck.expect(3, ba is None or ba in ch.get("base_bah", {}), f"{w}: base_area {ba!r} is not a {y - 1} area")
+        ck.expect(5, ba == before["base_area_of"].get(z), f"{w}: base_area {ba} is not its {y - 1} area in B32")
+        if "rent" in now:
+            ck.expect(3, set(e) == {"base_area", "rent", "buy"}, f"{w}: fields {sorted(e)}")
+            for mode in c.MODES:
+                ck.expect(5, e.get(mode) == b_zips.get(z, {}).get(mode), f"{w} {mode}: differs from the restated run")
+                statuses.update((e.get(mode) or {}).get("status", []))
+        else:
+            ck.expect(3, list(e) == ["base_area"], f"{w}: a County Cost Group ZIP holds only its base_area")
+    for ix_set in zc.get("caveat_sets", []):
+        caveats.update(ix_set)
+
+    # The change metrics: rate effect + market effect = change in adequacy, apart from rounding.
+    worst = 0.0
+    for code, e in areas.items():
+        if e.get("match") not in ("same", "boundary_changed"):
+            continue
+        for rank in ("E5", "O3"):
+            for mode in c.MODES:
+                v = c.change_view(grid, ch, code, rank, "with", c.STANDARD, mode)
+                if v["adequacy_change"] is not None:
+                    worst = max(worst, abs(v["rate_effect"] + v["market_effect"] - v["adequacy_change"]))
+    ck.expect(5, worst <= 2e-4, f"B38: rate + market effect misses the change in adequacy by {worst:.6f}")
+    return statuses, caveats
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--year", type=int, required=True)
@@ -371,6 +482,8 @@ def main() -> None:
     ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
     ap.add_argument("--standards", type=Path, default=ht.STANDARDS)
     ap.add_argument("--no-sums", action="store_true", help="skip check 8 (before SHA256SUMS is written)")
+    ap.add_argument("--base-delivery", type=Path, default=None,
+                    help="the year before's delivery (default delivery/<year-1>); from 2027 only")
     args = ap.parse_args()
 
     y, d = args.year, args.data
@@ -385,7 +498,9 @@ def main() -> None:
                                              for n in ("B20", "B21", "B27", "B31", "B32", "B36"))
     b22 = c.read_json(files["B22"], TOOL)
     ck.expect(3, b22.get("node") == "B22" and b22.get("stages"), "B22: not a build manifest")
-    for name, doc in (("B20", payload), ("B21", ui), ("B27", hot), ("B31", grid), ("B32", zips), ("B36", zipgrid)):
+    change = {n: c.read_json(files[n], TOOL) for n in ("B38", "B39") if n in files}
+    for name, doc in (("B20", payload), ("B21", ui), ("B27", hot), ("B31", grid), ("B32", zips), ("B36", zipgrid),
+                      *change.items()):
         check_header(ck, name, doc, y, build_id)
 
     interim, metrics = d / "interim" / f"bah_{y}", d / "interim" / f"metrics_{y}"
@@ -420,6 +535,31 @@ def main() -> None:
     z_statuses, z_caveats = check_zipgrid(ck, zipgrid, payload, sources)
     statuses |= g_statuses | z_statuses
     caveats |= g_caveats | z_caveats
+    if change:
+        base_dir = d / "interim" / f"base_{y}"
+        bb = base_dir / "benchmarks"
+        base_sources = {**sources,
+                        "rent_types": {(r["mha"], r["home_type"]): r for r in c.read_csv(
+                            bb / "mha_rent_by_type.csv", {"mha", "home_type", "rent_monthly", "status"}, TOOL)},
+                        "own_types": {(r["mha"], r["home_type"]): r for r in c.read_csv(
+                            bb / "mha_ownership_by_type.csv", {"mha", "home_type", "own_housing_monthly",
+                                                               "own_total_monthly", "status"}, TOOL)},
+                        "zip_rent": {(r["zip"], r["home_type"]): r for r in c.read_csv(
+                            bb / "zip_rent_by_type.csv", {"zip", "home_type", "rent_monthly", "status"}, TOOL)},
+                        "zip_own": {(r["zip"], r["home_type"]): r for r in c.read_csv(
+                            bb / "zip_ownership_by_type.csv", {"zip", "home_type", "own_housing_monthly",
+                                                               "own_total_monthly", "status"}, TOOL)}}
+        restated = {"grid": c.read_json(base_dir / "grid_base.json", TOOL),
+                    "zipgrid": c.read_json(base_dir / "zipgrid_base.json", TOOL),
+                    "window": c.read_json(bb / "mha_rent_by_type_manifest.json", TOOL).get("window_months"),
+                    "current_window": c.read_json(bench / "mha_rent_by_type_manifest.json", TOOL).get("window_months")}
+        std = ht.load(args.standards)
+        sub_check(ck, "restated run grid", lambda sub: check_grid(sub, restated["grid"], payload, ui, std, base_sources))
+        sub_check(ck, "restated run ZIP grid", lambda sub: check_zipgrid(sub, restated["zipgrid"], payload, base_sources))
+        before = load_before(args.base_delivery or ROOT / "delivery" / str(y - 1), y - 1)
+        ch_statuses, ch_caveats = check_change(ck, y, change["B38"], change["B39"], grid, zipgrid, before, restated)
+        statuses |= ch_statuses
+        caveats |= ch_caveats
     check_ui(ck, ui)
     check_hotspots(ck, hot, payload)
     check_zips(ck, zips, payload, crosswalk_all)

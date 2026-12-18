@@ -55,8 +55,19 @@ FIO_XLSX ?= data/raw/Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_o
 WINDOW   ?=
 WINDOW_ARG = $(if $(WINDOW),--window $(WINDOW),)
 
+# Year-over-year change (plan P4, ICD 5d): from 2027 the build also restates the year before
+# (P4-D1 A). BASE_DIR holds that run, kept apart from the current one (verify_hashes reads
+# it as its own run). BASE_DELIVERY is the year before's delivery: its BAH and cost shares.
+# CHANGE is empty for a year with no delivered year before it (the 2026 build).
+BASE_YEAR     := $(shell echo $$(( $(YEAR) - 1 )))
+BASE_DIR      ?= data/interim/base_$(YEAR)
+BASE_DELIVERY ?= delivery/$(BASE_YEAR)
+CHANGE        := $(if $(wildcard $(BASE_DELIVERY)/grid_$(BASE_YEAR).json),yes,)
+CHANGE_FILES   = $(if $(CHANGE),change_$(YEAR).json zipchange_$(YEAR).json,)
+
 .PHONY: all fetch set-year check-config ingest geometry non-mha components tiles basemap land-masks handoff standards \
-	benchmarks zori zhvi safmr taxins ownership rent-types own-types zip-tiles zip-rent zip-own metrics weights spatial density regression qa layer2 deliver-check deliver test clean
+	benchmarks zori zhvi safmr taxins ownership rent-types own-types zip-tiles zip-rent zip-own metrics weights spatial density regression qa layer2 deliver-check deliver test clean \
+	base-benchmarks
 
 # The stages run in the order written. Most of that order is in the recipes and their
 # comments ("run `make ingest` first"), not in prerequisites, so `make -j` would start a
@@ -207,6 +218,20 @@ zip-rent: rent-types
 
 # B9 + B30 + A8/A9 + A7 -> B34: ownership cost for each home type in every real-MHA ZIP (D36):
 # the ZIP's ZHVI with the MHA's B30 factors, the ZIP's tax rate and premium where published.
+# --- Year-over-year baseline (plan P4, P4-D1 A) -------------------------------
+# The cost stages again, on the same download with the window moved back twelve months
+# (tools/base_window.py) and on the current year's geography, into BASE_DIR. Every other
+# input is the current build's (B5 rent shares, SAFMR bedroom ratios, A8), so the two years
+# differ only where the market moved. `make handoff` turns it into B38 and B39.
+# Skipped for a year with no delivered year before it.
+base-benchmarks:
+ifeq ($(CHANGE),yes)
+	$(MAKE) zori zhvi safmr taxins ownership rent-types own-types zip-rent zip-own \
+		BENCH=$(BASE_DIR)/benchmarks WINDOW=$$($(PYTHON) tools/base_window.py)
+else
+	@echo "base-benchmarks: no $(BASE_DELIVERY)/grid_$(BASE_YEAR).json, so $(YEAR) has no year-over-year change; skipped"
+endif
+
 zip-own: own-types
 	$(PYTHON) pipeline/benchmarks/zip_ownership_by_type.py --zip-zhvi $(BENCH)/zip_zhvi.csv --zhvi $(BENCH)/mha_zhvi.csv \
 		--own-by-type $(BENCH)/mha_ownership_by_type.csv --tax-insurance $(BENCH)/mha_tax_insurance.csv \
@@ -308,9 +333,25 @@ handoff:
 	$(HANDOFF_PY)/build_zip_grid.py --year $(YEAR) --zip-rent $(BENCH)/zip_rent_by_type.csv \
 		--zip-own $(BENCH)/zip_ownership_by_type.csv --features $(PROCESSED)/zipcodes_$(YEAR)_features.csv \
 		--build-manifest $(HANDOFF)/build_manifest_$(YEAR).json --out $(HANDOFF)/zipgrid_$(YEAR).json
+ifeq ($(CHANGE),yes)
+	$(HANDOFF_PY)/build_grid.py --year $(YEAR) --names $(INTERIM)/mha_names.csv \
+		--bah-rates $(INTERIM)/bah_rates.csv --rent-by-type $(BASE_DIR)/benchmarks/mha_rent_by_type.csv \
+		--own-by-type $(BASE_DIR)/benchmarks/mha_ownership_by_type.csv \
+		--ownership $(BASE_DIR)/benchmarks/mha_ownership.csv \
+		--build-manifest $(HANDOFF)/build_manifest_$(YEAR).json --out $(BASE_DIR)/grid_base.json
+	$(HANDOFF_PY)/build_zip_grid.py --year $(YEAR) --zip-rent $(BASE_DIR)/benchmarks/zip_rent_by_type.csv \
+		--zip-own $(BASE_DIR)/benchmarks/zip_ownership_by_type.csv \
+		--features $(PROCESSED)/zipcodes_$(YEAR)_features.csv \
+		--build-manifest $(HANDOFF)/build_manifest_$(YEAR).json --out $(BASE_DIR)/zipgrid_base.json
+	$(HANDOFF_PY)/build_change.py --year $(YEAR) --grid $(HANDOFF)/grid_$(YEAR).json \
+		--zipgrid $(HANDOFF)/zipgrid_$(YEAR).json --base-grid $(BASE_DIR)/grid_base.json \
+		--base-zipgrid $(BASE_DIR)/zipgrid_base.json --base-bench $(BASE_DIR)/benchmarks --bench $(BENCH) \
+		--crosswalk $(INTERIM)/zip_mha.csv --base-delivery $(BASE_DELIVERY) \
+		--build-manifest $(HANDOFF)/build_manifest_$(YEAR).json --out-dir $(HANDOFF)
+endif
 	cd $(HANDOFF) && sha256sum areas_$(YEAR).pmtiles payload_$(YEAR).json ui_metadata_$(YEAR).json \
 		hotspots_$(YEAR).json grid_$(YEAR).json zips_$(YEAR).json zipcodes_$(YEAR).pmtiles zipgrid_$(YEAR).json \
-		build_manifest_$(YEAR).json > SHA256SUMS
+		$(CHANGE_FILES) build_manifest_$(YEAR).json > SHA256SUMS
 	$(HANDOFF_PY)/validate_handoff.py --year $(YEAR) --handoff $(HANDOFF)
 
 # --- 2.8 QA / validation report (B23) ----------------------------------------
@@ -331,6 +372,7 @@ qa:
 layer2:
 	$(MAKE) all
 	$(MAKE) regression
+	$(MAKE) base-benchmarks
 	$(MAKE) handoff
 	$(MAKE) evidence
 	$(MAKE) verify
@@ -375,7 +417,7 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 clean:
-	rm -rf $(CONTEXT) $(SPATIAL) $(METRICS) $(BENCH) $(INTERIM) $(PROCESSED)/mha_$(YEAR).gpkg $(PROCESSED)/mha_$(YEAR).geojson \
+	rm -rf $(CONTEXT) $(SPATIAL) $(METRICS) $(BENCH) $(INTERIM) $(BASE_DIR) $(PROCESSED)/mha_$(YEAR).gpkg $(PROCESSED)/mha_$(YEAR).geojson \
 		$(PROCESSED)/mha_$(YEAR).pmtiles $(PROCESSED)/mha_$(YEAR)_manifest.json \
 		$(PROCESSED)/mha_$(YEAR)_geometry_manifest.json \
 		$(PROCESSED)/non_mha_$(YEAR).gpkg $(PROCESSED)/non_mha_$(YEAR).geojson \
