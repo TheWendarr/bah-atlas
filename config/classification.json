@@ -218,6 +218,62 @@
       "ramp_labels": ["short $500+", "$0", "over $500+"]
     }
   },
+  "change_metrics": {
+    "bah_change_usd": {
+      "label": "Change in monthly BAH since the year before",
+      "short_label": "BAH change ($)",
+      "format": "usd_change",
+      "neutral": 0,
+      "breaks": [-100, -50, -10, 10, 50, 100],
+      "colors": ["#b2182b", "#ef8a62", "#fddbc7", "#f7f7f7", "#d1e5f0", "#67a9cf", "#2166ac"],
+      "class_labels": [
+        "Down more than $100",
+        "Down $50-100",
+        "Down $10-50",
+        "Within $10",
+        "Up $10-50",
+        "Up $50-100",
+        "Up $100 or more"
+      ],
+      "ramp_labels": ["down $100+", "$0", "up $100+"]
+    },
+    "bah_change_pct": {
+      "label": "Change in monthly BAH since the year before, in percent",
+      "short_label": "BAH change (%)",
+      "format": "pct_change",
+      "neutral": 0,
+      "breaks": [-0.04, -0.02, -0.005, 0.005, 0.02, 0.04],
+      "colors": ["#b2182b", "#ef8a62", "#fddbc7", "#f7f7f7", "#d1e5f0", "#67a9cf", "#2166ac"],
+      "class_labels": [
+        "Down more than 4%",
+        "Down 2-4%",
+        "Down 0.5-2%",
+        "Within 0.5%",
+        "Up 0.5-2%",
+        "Up 2-4%",
+        "Up 4% or more"
+      ],
+      "ramp_labels": ["down 4%+", "0%", "up 4%+"]
+    },
+    "adequacy_change": {
+      "label": "Change in how far BAH plus the member cost share goes toward local housing cost",
+      "short_label": "Affordability change",
+      "format": "points",
+      "neutral": 0,
+      "breaks": [-0.05, -0.02, -0.005, 0.005, 0.02, 0.05],
+      "colors": ["#b2182b", "#ef8a62", "#fddbc7", "#f7f7f7", "#d1e5f0", "#67a9cf", "#2166ac"],
+      "class_labels": [
+        "Down more than 5 points",
+        "Down 2-5 points",
+        "Down 0.5-2 points",
+        "Within half a point",
+        "Up 0.5-2 points",
+        "Up 2-5 points",
+        "Up 5 points or more"
+      ],
+      "ramp_labels": ["down 5 pts+", "0", "up 5 pts+"]
+    }
+  },
   "clusters": {
     "variable": "adequacy_gap",
     "alpha": 0.05,

@@ -1,6 +1,6 @@
 # Data contract — Layer 2 → Layer 3 Interface Control Document
 
-**ICD version:** 1.5.0 · **contract `schema_version`:** 1.5.0 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37), 17 Dec 2026 (1.4.0, County Cost Group ZIPs; 1.5.0, the year-over-year change files) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37), 17 Dec 2026 (1.4.0, option C) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
+**ICD version:** 1.6.0 · **contract `schema_version`:** 1.6.0 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37), 17 Dec 2026 (1.4.0, County Cost Group ZIPs; 1.5.0, the year-over-year change files; 1.6.0, the comparison page's wording) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37), 17 Dec 2026 (1.4.0, option C) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
 
 This document fixes everything that crosses the boundary between the offline pipeline (Layer 2, B nodes) and the static map (Layer 3, C nodes): which files are handed over, the exact shape of each, the rules for missing values, and what the map may and may not do with them. Layer 3 is built against this document, not against the pipeline code.
 
@@ -500,6 +500,25 @@ Built by `contract.findings` from the B17–B18 and B19 manifests, so no number 
 
 A predictor `p` of 0 means smaller than 0.00001, the file's resolution. These are model p-values, unlike the permutation p-values in B27. The findings are project results, so the About page may report them on any view; the map panels may not attach them to a view that is not a research view.
 
+### 6.5 `change` (1.6.0, plan P4.9)
+
+From the first year with change files (section 5d), B21 carries the comparison page's wording and scales, built from `config/classification.json` (`change_metrics`) and `config/ui_text.json` (`change`). A build with no change files has no `change` block.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `base_year` | integer | The year compared against |
+| `title` | string | The page title, with `{base_year}` and `{year}` |
+| `windows` | object | `base` and `current`: the months of each year's costs, as "YYYY-MM to YYYY-MM" |
+| `views` | array | The "Show" choices in order, each `id` and `label`: `bah_change_usd`, `bah_change_pct`, `adequacy_ratio` (the current year, on the map's own scale), `adequacy_change` |
+| `default_view` | string | The view a bare visit opens on |
+| `metrics` | object | For `bah_change_usd`, `bah_change_pct` and `adequacy_change`: `label`, `short_label`, `format` (`usd_change`, `pct_change`, `points`), `neutral`, `breaks`, `colors`, `class_labels`, `ramp_labels`, as section 6's metrics |
+| `statuses` | object | A `label` and `text` for each change status of section 5d.4 |
+| `caveats` | object | A `title` and `text` for `rate_protection`, `restated_baseline`, `dod_average`, `boundary_changed`, `zip_moved`, `zip_regrouped` and `base_rate_temporary`; the last lists the `areas` whose baseline rate was a temporary one (2027: TX270) |
+| `labels` | object | `title`, `summary_median`, `summary_decreased`, `summary_mean`, `summary_dod`, `rate_effect`, `market_effect`, `retired_title`, `moved_legend`, `applies_text` |
+| `dod_average` | object | `value` (2027: 0.023) and `source`: DoD's announced average change, shown beside the page's own averages, which count every place once |
+
+Texts may hold `{year}`, `{base_year}`, `{base_window}`, `{dod_average}`, `{zips_in}`, `{zips_out}`, `{area}` and `{base_area}`; the page fills them in. A status or caveat that names a value takes it from the change view, never from the text.
+
 ## 7. B27 — hotspot overlay (`hotspots_2026.json`, optional)
 
 Decision D2 (option C) and D5. Local results for the primary variable `adequacy_gap` only; the `flat95_gap` cluster results stay in the pipeline evidence.
@@ -626,6 +645,7 @@ These are the exit criteria for the handoff. B20–B23 implement them, and M6 do
 | Version | Date | Change |
 |---|---|---|
 | 1.3.0 | 13 Nov 2026 | The ZIP view (D36; ZIP-view plan Z1–Z9). Added: B35 `zipcodes_2026.pmtiles` (section 4b) and B36 `zipgrid_2026.json` (section 5c), so nine delivered files; statuses `zip_no_benchmark` and `zip_outlier`; caveats `zip_bah_constant` (new level `zip`), `zip_safmr_scaled` and `zip_tax_insurance`; B21 `grid.geographies`, `grid.default_geography` and `grid.titles.geography`; must 1 adds the `zips` source, must 6 adds B36, must 11 and must-not 5 are new; checks 4–8 and 11 cover B35 and B36. B20, B27, B31 and B32 are unchanged in shape and value, so the MHA view is the same map. Values: B33 and B34 (section 5c.2) price each real-MHA ZIP with its MHA's home-type factors; ZIP rent comes from the ZIP's ZORI, else its HUD SAFMR scaled to the MHA's ZORI level; a ZIP figure outside one third to three times its MHA's is left out. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026** (took the plan's recommendations, with Z1 changed to build it now). |
+| 1.6.0 | 17 Dec 2026 | B21's `change` block (section 6.5) for the comparison page: scales for the BAH change in dollars and percent and the change in adequacy, the page's statuses, caveats, labels and DoD's announced 2.3% average. The browser's change formulas (`web/src/change-grid.js`) match `contract.change_view` and `zip_change_view` on every view `tools/grid_golden.py` writes. `ratio()` now gives 0.0 for a small negative value, never -0.0, as the browser always did; no delivered value changes apart from that sign. Re-delivered under `make deliver REPLACE=1`. |
 | 1.5.0 | 17 Dec 2026 | The year-over-year change files (plan P4, P4.7): B38 `change_<year>.json` and B39 `zipchange_<year>.json` from 2027 (section 5d), with the reference formulas `contract.change_view` and `contract.zip_change_view`. The year before is restated: its delivered BAH, cost shares and standards against the same download's costs with the window moved back twelve months, on the current geography (`make base-benchmarks`, `data/interim/base_<year>/`). County Cost Groups are `regrouped` (no change); a County Cost Group ZIP carries its `base_area` for a BAH-only change (option C). validate_handoff checks the restated run against its own stage tables the way it checks B31 and B36, both files against the restated run and the year before's delivery, and the decomposition on every matched area. verify_hashes reads the restated run as its own run (the same file names, other contents). No current-year file changes shape. |
 | 1.4.0 | 17 Dec 2026 | County Cost Group ZIPs join the ZIP view (P4, option C, chosen by the author 17 Dec 2026), so the 2026 → 2027 comparison can follow each such ZIP from its 2026 group to its 2027 group. B35 also tiles every County Cost Group ZIP with a ZCTA (`area` the group's code); B36 lists each as `{ "area": "ZZ###" }`, read as its group's B31 entry (5c.3). The territory bucket stays untiled. Contract checks 3–5 accept a `ccg` area in B36 only in that one-field form, with no B33 or B34 row. B21's `zip_bah_constant` text names County Cost Groups. B20, B27, B31 and B32 are unchanged in shape, so the MHA view is the same map; in the ZIP view a click inside a County Cost Group now opens the ZIP code. Re-delivered under `make deliver REPLACE=1`. |
 | 1.3.1 | 13 Nov 2026 | The map opens on the ZIP view (D37). B21 `grid.default_geography` is `zip`, taken from `config/ui_text.json` and checked against the two views; nothing else changes in shape or value. The site writes `geo` into every link, and reads a link without `geo` (every link made before 1.3.1) as the MHA view. At the national zoom the ZIP view draws MHAs, so the first load still fetches neither B35 nor B36. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026.** |

@@ -197,6 +197,21 @@ def check_classification(cfg: dict, target: float | None, errors: list[str]) -> 
             check_off_standard(m.get("off_standard") or {}, len(colors), where, errors)
     if cfg.get("default_metric") not in metrics:
         errors.append(f"classification.json: default_metric '{cfg.get('default_metric')}' is not a metric")
+    # Plan P4.9 (ICD 6.5): the comparison page's scales, centred on no change.
+    for name, m in (cfg.get("change_metrics") or {}).items():
+        where = f"classification.json [change_metrics.{name}]"
+        breaks, colors, labels = m.get("breaks", []), m.get("colors", []), m.get("class_labels", [])
+        if any(b2 <= b1 for b1, b2 in zip(breaks, breaks[1:])):
+            errors.append(f"{where}: breaks must be strictly ascending: {breaks}")
+        if len(colors) != len(breaks) + 1 or len(labels) != len(colors):
+            errors.append(f"{where}: {len(breaks)} breaks need {len(breaks) + 1} colours and class labels")
+        if [c for c in colors if not HEX.match(c)]:
+            errors.append(f"{where}: invalid colours")
+        mid = len(breaks) // 2
+        if len(breaks) % 2 or not breaks[mid - 1] <= (m.get("neutral") if m.get("neutral") is not None else 1e9) < breaks[mid]:
+            errors.append(f"{where}: needs an even number of breaks with neutral in the middle class")
+        if len(m.get("ramp_labels") or []) != 3:
+            errors.append(f"{where}: ramp_labels needs 3 entries (low end, middle, high end)")
     clusters = cfg.get("clusters") or {}
     classes = clusters.get("classes") or {}
     missing = [c for c in CLUSTER_CODES if c not in classes]

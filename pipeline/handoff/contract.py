@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
-SCHEMA_VERSION = "1.5.0"
+SCHEMA_VERSION = "1.6.0"
 CODE = re.compile(r"^[A-Z]{2}[0-9]{3}$")
 ZIP = re.compile(r"^[0-9]{5}$")
 CLASSES = ("mha", "ccg", "unknown")
@@ -130,6 +130,14 @@ CHANGE_MATCH_CLASS = {"same": "mha", "boundary_changed": "mha", "new": "mha", "r
 CHANGE_STATUSES = ("ok", "new_area", "new_zip", "regrouped", "bah_only", "no_rate")
 CHANGE_METRICS = ("bah_change_usd", "bah_change_pct", "adequacy_change", "rate_effect", "market_effect",
                   "gap_change_usd")
+# ICD 6.5 (1.6.0): B21's `change` block, which the comparison page (P4.9) reads.
+CHANGE_SCALES = ("bah_change_usd", "bah_change_pct", "adequacy_change")      # the metrics with a map scale
+CHANGE_VIEWS = ("bah_change_usd", "bah_change_pct", "adequacy_ratio", "adequacy_change")  # the "Show" choices
+CHANGE_FORMATS = {"bah_change_usd": "usd_change", "bah_change_pct": "pct_change", "adequacy_change": "points"}
+CHANGE_CAVEATS = ("rate_protection", "restated_baseline", "dod_average", "boundary_changed",
+                  "zip_moved", "zip_regrouped", "base_rate_temporary")
+CHANGE_LABELS = ("title", "summary_median", "summary_decreased", "summary_mean", "summary_dod", "rate_effect",
+                 "market_effect", "retired_title", "moved_legend", "applies_text")
 
 
 # ICD 2: the delivered files, by node.
@@ -163,9 +171,10 @@ def dollars(raw: object) -> int | None:
 
 
 def ratio(raw: object, places: int = RATIO_PLACES) -> float | None:
-    """A plain decimal rounded to `places`, half away from zero."""
+    """A plain decimal rounded to `places`, half away from zero. A small negative value that
+    rounds to zero is 0.0, never -0.0, as the browser's rounding gives (grid.js, round)."""
     d = _dec(raw)
-    return None if d is None else float(d.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+    return None if d is None else float(d.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)) + 0.0
 
 
 def cents(raw: object) -> float | None:
@@ -276,17 +285,18 @@ def _year_side(view: dict) -> dict:
 
 def _change(base: tuple, cur: tuple, base_view: dict, cur_view: dict) -> dict:
     """The section 5d.4 change metrics from each year's unrounded parts (bah, share, cost)."""
+    # Plain float arithmetic, then the exact binary result rounded half away from zero, as
+    # area_view does: the browser (web/src/change-grid.js) computes the same doubles.
     (_, b26, s26, c26), (_, b27, s27, c27) = base, cur
     out = {m: None for m in CHANGE_METRICS}
     if b26 is not None and b27 is not None:
         out["bah_change_usd"] = b27 - b26
-        out["bah_change_pct"] = ratio(Decimal(b27) / Decimal(b26) - 1) if b26 else None
+        out["bah_change_pct"] = ratio(Decimal(b27 / b26 - 1)) if b26 else None
     if None in (b26, s26, c26, b27, s27, c27):
         return out
-    d26, d27 = Decimal(str(c26)), Decimal(str(c27))
-    out["adequacy_change"] = ratio(Decimal(str(cur_view["adequacy_ratio"])) - Decimal(str(base_view["adequacy_ratio"])))
-    out["rate_effect"] = ratio(Decimal(b27 + s27 - b26 - s26) / d27)
-    out["market_effect"] = ratio(Decimal(b26 + s26) * (1 / d27 - 1 / d26))
+    out["adequacy_change"] = ratio(Decimal(cur_view["adequacy_ratio"] - base_view["adequacy_ratio"]))
+    out["rate_effect"] = ratio(Decimal((b27 + s27 - b26 - s26) / c27))
+    out["market_effect"] = ratio(Decimal((b26 + s26) * (1 / c27 - 1 / c26)))
     out["gap_change_usd"] = cur_view["design_gap_usd"] - base_view["design_gap_usd"]
     return out
 

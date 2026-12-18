@@ -42,6 +42,56 @@ METRIC_KEYS = ("label", "short_label", "role", "modes", "format", "neutral", "br
                "ramp_labels")
 PROFILE_KEYS = ("id", "label", "role", "pay_grade", "has_dependents", "anchor_dwelling", "anchor_bedrooms",
                 "cost_share_monthly")
+# ICD 6.5 (1.6.0): a change scale carries what the legend needs, as the map's metrics do.
+CHANGE_SCALE_KEYS = ("label", "short_label", "format", "neutral", "breaks", "colors", "class_labels", "ramp_labels")
+
+
+def change_block(year: int, cls_cfg: dict, text: dict, b22: dict, current: str | None,
+                 problems: list[str]) -> dict | None:
+    """ICD 6.5: the comparison page's wording, scales and windows (plan P4.9), from 2027."""
+    if year < c.FIRST_CHANGE_YEAR:
+        return None
+    ct, scales = text.get("change") or {}, cls_cfg.get("change_metrics") or {}
+    if set(scales) != set(c.CHANGE_SCALES):
+        problems.append(f"A13 change_metrics must be exactly {c.CHANGE_SCALES}")
+    for mid, m in scales.items():
+        lacking = [k for k in CHANGE_SCALE_KEYS if k not in m]
+        if lacking:
+            problems.append(f"A13 change metric {mid} lacks {lacking}")
+        if m.get("format") != c.CHANGE_FORMATS.get(mid):
+            problems.append(f"A13 change metric {mid}: format must be {c.CHANGE_FORMATS.get(mid)}")
+    if set(ct.get("views") or {}) != set(c.CHANGE_VIEWS) or ct.get("default_view") not in c.CHANGE_VIEWS:
+        problems.append(f"ui_text.json change.views must label exactly {c.CHANGE_VIEWS}, with a default among them")
+    for kind, have, want, fields in (("status", ct.get("statuses") or {}, c.CHANGE_STATUSES, ("label", "text")),
+                                     ("caveat", ct.get("caveats") or {}, c.CHANGE_CAVEATS, ("title", "text"))):
+        if set(have) != set(want):
+            problems.append(f"ui_text.json change {kind}es must be exactly {want}")
+        for k, v in have.items():
+            if not all(v.get(f) for f in fields):
+                problems.append(f"ui_text.json change {kind} {k} needs {' and '.join(fields)}")
+    labels = ct.get("labels") or {}
+    lacking = [k for k in c.CHANGE_LABELS if k != "title" and not labels.get(k)]
+    if lacking or not ct.get("title"):
+        problems.append(f"ui_text.json change needs a title and labels {lacking}")
+    dod = ct.get("dod_average") or {}
+    if not isinstance(dod.get("value"), (int, float)) or not dod.get("source"):
+        problems.append("ui_text.json change.dod_average needs a value and a source")
+    base = (b22.get("windows") or {}).get("baseline_months")
+    if not base:
+        problems.append("B22 records no baseline window: run `make base-benchmarks` before `make handoff`")
+    span = (lambda w: w.replace(":", " to ") if w else None)
+    return {
+        "base_year": year - 1,
+        "title": ct.get("title"),
+        "windows": {"base": span(base), "current": current},
+        "views": [{"id": v, "label": (ct.get("views") or {}).get(v)} for v in c.CHANGE_VIEWS],
+        "default_view": ct.get("default_view"),
+        "metrics": {mid: {k: scales.get(mid, {}).get(k) for k in CHANGE_SCALE_KEYS} for mid in c.CHANGE_SCALES},
+        "statuses": {k: (ct.get("statuses") or {}).get(k) for k in c.CHANGE_STATUSES},
+        "caveats": {k: (ct.get("caveats") or {}).get(k) for k in c.CHANGE_CAVEATS},
+        "labels": {"title": ct.get("title"), **{k: labels.get(k) for k in c.CHANGE_LABELS if k != "title"}},
+        "dod_average": dod,
+    }
 
 
 def main() -> None:
@@ -186,6 +236,11 @@ def main() -> None:
         "findings": c.findings(c.read_json(args.spatial_manifest, TOOL), c.read_json(args.regression_manifest, TOOL)),
         "grid": grid,
     }
+    change = change_block(args.year, cls_cfg, text, c.read_json(args.build_manifest, TOOL),
+                          meta["windows"]["rent_zillow_zori"], problems)
+    c.fail_if(problems, TOOL)
+    if change:
+        meta["change"] = change
     c.write_json(args.out, meta)
     print(f"B21 UI metadata: {len(meta['profiles'])} profiles, {len(metrics)} map layers, "
           f"{len(meta['areas'])} area names, {len(meta['statuses'])} statuses, {len(meta['caveats'])} caveats, "

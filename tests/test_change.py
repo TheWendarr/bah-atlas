@@ -303,9 +303,21 @@ class TestValidateMain(th.Fixture):
             build_change.main()
         ch = json.loads((out / "change_2026.json").read_text())
         self.assertEqual({e["match"] for e in ch["areas"].values()}, {"same", "regrouped", "no_rate"})
-        sums = (out / "SHA256SUMS").read_text()
-        (out / "SHA256SUMS").write_text(sums + "".join(f"{c.sha256(out / n)}  {n}\n"
-                                                       for n in ("change_2026.json", "zipchange_2026.json")))
+        # B21's change block (ICD 6.5), from the repository's wording and scales.
+        import build_ui_metadata as bum
+        ui_path = out / "ui_metadata_2026.json"
+        ui = json.loads(ui_path.read_text())
+        problems: list[str] = []
+        with mock.patch.object(c, "FIRST_CHANGE_YEAR", 2026):
+            ui["change"] = bum.change_block(
+                2026, json.loads((ROOT / "config" / "classification.json").read_text()),
+                json.loads((ROOT / "config" / "ui_text.json").read_text()),
+                {"windows": {"baseline_months": "2025-01:2025-12"}}, "2026-01 to 2026-12", problems)
+        self.assertEqual(problems, [])
+        ui["change"]["caveats"]["base_rate_temporary"]["areas"] = ["CO002"]     # the fixture has no TX270
+        write_json(ui_path, ui)
+        names = [n for n in c.file_names(2026).values()] + ["change_2026.json", "zipchange_2026.json"]
+        (out / "SHA256SUMS").write_text("".join(f"{c.sha256(out / n)}  {n}\n" for n in names))
 
         cfg = Path(th.CONFIG_ENV["BAH_CONFIG_DIR"])
 
@@ -341,6 +353,51 @@ class TestValidateMain(th.Fixture):
         code, text = validate([])
         self.assertEqual(code, 1, text)
         self.assertIn("restated run grid", text)
+
+
+class TestUiChange(unittest.TestCase):
+    """ICD 6.5: B21's change block, built from the repository's wording and scales."""
+
+    def block(self) -> dict:
+        import build_ui_metadata as bum
+        from unittest import mock
+        problems: list[str] = []
+        with mock.patch.object(c, "FIRST_CHANGE_YEAR", 2027):
+            out = bum.change_block(2027, json.loads((ROOT / "config" / "classification.json").read_text()),
+                                   json.loads((ROOT / "config" / "ui_text.json").read_text()),
+                                   {"windows": {"baseline_months": "2024-12:2025-11"}}, "2025-12 to 2026-11", problems)
+        self.assertEqual(problems, [])
+        return out
+
+    def check(self, change: dict) -> list[str]:
+        ck = vh.Check()
+        vh.check_ui_change(ck, {"change": change, "areas": {"TX270": {}}}, 2027)
+        return ck.failed
+
+    def test_the_repository_block_passes(self) -> None:
+        b = self.block()
+        self.assertEqual((b["base_year"], b["windows"]), (2026, {"base": "2024-12 to 2025-11",
+                                                                 "current": "2025-12 to 2026-11"}))
+        self.assertEqual([v["id"] for v in b["views"]], list(c.CHANGE_VIEWS))
+        self.assertEqual(b["dod_average"]["value"], 0.023)
+        self.assertEqual(self.check(b), [])
+
+    def test_gaps_are_caught(self) -> None:
+        for mutate, message in (
+            (lambda b: b["statuses"].pop("bah_only"), "statuses must be"),
+            (lambda b: b["caveats"]["rate_protection"].update({"text": ""}), "caveats must be"),
+            (lambda b: b["metrics"]["bah_change_pct"]["colors"].pop(), "metric bah_change_pct is incomplete"),
+            (lambda b: b["caveats"]["base_rate_temporary"].update({"areas": ["ZZ999"]}), "names areas not in B20"),
+        ):
+            b = self.block()
+            mutate(b)
+            self.assertIn(message, "\n".join(self.check(b)), message)
+
+    def test_a_year_without_change_files_has_no_block(self) -> None:
+        import build_ui_metadata as bum
+        problems: list[str] = []
+        self.assertIsNone(bum.change_block(2026, {}, {}, {}, None, problems))
+        self.assertEqual(problems, [])
 
 
 class TestHelpers(unittest.TestCase):

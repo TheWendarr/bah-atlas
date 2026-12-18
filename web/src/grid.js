@@ -58,6 +58,12 @@ const METRICS = {
 
 // The section 5b.4 formula on one entry shaped like a B31 area (bah, rent, buy).
 export function areaView(grid, area, rank, dependents, homeType, mode) {
+  return areaParts(grid, area, rank, dependents, homeType, mode).view;
+}
+
+// areaView's result and the unrounded BAH, cost share and blended cost (cents) it came from:
+// the year-over-year view (change-grid.js) computes its rate and market effects from these.
+export function areaParts(grid, area, rank, dependents, homeType, mode) {
   const { i, std, indexes } = selection(grid, rank, dependents, homeType);
   const block = area[mode];
 
@@ -87,11 +93,16 @@ export function areaView(grid, area, rank, dependents, homeType, mode) {
   };
 
   if (bah === null || cost === null) {
-    return { ...view, adequacy_ratio: null, design_gap_usd: null, coverage_ratio: null, surplus_usd: null };
+    return {
+      view: { ...view, adequacy_ratio: null, design_gap_usd: null, coverage_ratio: null, surplus_usd: null },
+      bah,
+      share,
+      cost,
+    };
   }
   const out = { ...view };
   for (const [name, compute] of Object.entries(METRICS)) out[name] = compute(bah, share, cost);
-  return out;
+  return { view: out, bah, share, cost };
 }
 
 // C27: one metric for every B36 ZIP code at once, for the map's classes. It runs the same
