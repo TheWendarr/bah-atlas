@@ -282,5 +282,89 @@
       "zip": "ZIP code"
     },
     "default_geography": "zip"
+  },
+  "change": {
+    "title": "How BAH changed, {base_year} to {year}",
+    "views": {
+      "bah_change_usd": "BAH change ($)",
+      "bah_change_pct": "BAH change (%)",
+      "adequacy_ratio": "Affordability, {year}",
+      "adequacy_change": "Affordability change"
+    },
+    "default_view": "bah_change_pct",
+    "statuses": {
+      "ok": {
+        "label": "Compared",
+        "text": "Both years are measured for this place."
+      },
+      "new_area": {
+        "label": "New area",
+        "text": "DoD did not have this Military Housing Area in {base_year}, so there is nothing to compare it with."
+      },
+      "new_zip": {
+        "label": "New ZIP code",
+        "text": "This ZIP code was not in DoD's {base_year} list, so there is nothing to compare it with."
+      },
+      "regrouped": {
+        "label": "Regrouped",
+        "text": "DoD regroups County Cost Groups every year, so this group's code does not cover the same counties as in {base_year}. Switch to ZIP codes to see each ZIP code's BAH change."
+      },
+      "bah_only": {
+        "label": "BAH change only",
+        "text": "This ZIP code is in a County Cost Group, which has no housing-cost benchmark, so only its BAH is compared, against the area or group it was in for {base_year}."
+      },
+      "no_rate": {
+        "label": "No rate",
+        "text": "DoD sets no BAH rate for this area in either year."
+      }
+    },
+    "caveats": {
+      "rate_protection": {
+        "title": "Rate protection",
+        "text": "A member who stays eligible at the same location keeps the higher of the old and new rates, so a lower {year} rate applies only to members who arrive on or after 1 January {year}."
+      },
+      "restated_baseline": {
+        "title": "How {base_year} is measured",
+        "text": "The {base_year} side pays {base_year} BAH and member cost shares against local costs from the same Zillow and Freddie Mac download as {year}, taken twelve months earlier ({base_window}) and measured on the {year} boundaries. The {base_year} map published figures from other months and from Zillow's earlier estimates, so they differ slightly."
+      },
+      "dod_average": {
+        "title": "This page's averages are not DoD's",
+        "text": "DoD reports an average increase of {dod_average} for {year}. The averages on this page count every place once, a small area the same as a large one, so they need not match DoD's figure."
+      },
+      "boundary_changed": {
+        "title": "Boundary changed",
+        "text": "Since {base_year}, {zips_in} ZIP codes joined this area and {zips_out} left it. Both years are measured on the {year} boundary."
+      },
+      "zip_moved": {
+        "title": "ZIP code moved",
+        "text": "This ZIP code was in {base_area} for {base_year} and is in {area} for {year}. Its {base_year} BAH is the rate a member arriving then would have drawn there."
+      },
+      "zip_regrouped": {
+        "title": "County Cost Group regrouped",
+        "text": "DoD regroups County Cost Groups every year. This ZIP code's {base_year} BAH is the rate of {base_area}, the group or area it was in then."
+      },
+      "base_rate_temporary": {
+        "title": "Temporary {base_year} rate",
+        "text": "This area's {base_year} rate includes a temporary increase DoD granted for {base_year}, so its change is measured from the raised rate.",
+        "areas": [
+          "TX270"
+        ]
+      }
+    },
+    "labels": {
+      "summary_median": "Median change",
+      "summary_decreased": "Places with a decrease",
+      "summary_mean": "Average across places",
+      "summary_dod": "DoD's reported average",
+      "rate_effect": "From the new rates",
+      "market_effect": "From local costs",
+      "retired_title": "Areas that no longer exist",
+      "moved_legend": "ZIP code in another area for {base_year}",
+      "applies_text": "BAH does not depend on home type or on renting or buying; those choices apply to the affordability views."
+    },
+    "dod_average": {
+      "value": 0.023,
+      "source": "Department of War, release of the 2027 Basic Allowance for Housing rates, 10 December 2026"
+    }
   }
 }

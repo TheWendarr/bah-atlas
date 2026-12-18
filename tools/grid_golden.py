@@ -9,6 +9,9 @@ C27 (D36): the same for the ZIP view (contract.zip_view) in a second file: every
 at the two research profiles' standard views in both modes, and every 50th ZIP at
 every view.
 
+P4.9 (ICD 5d.4): from the first year with change files, the year-over-year views
+(contract.change_view, zip_change_view) in two more files, in the same views.
+
     python tools/grid_golden.py        (or: make web-golden)
 
 Stdlib only.
@@ -30,6 +33,8 @@ def main() -> int:
     ap.add_argument("--year", type=int, default=2026)
     ap.add_argument("--out", type=Path, default=ROOT / "web" / "test" / ".golden" / "grid.jsonl")
     ap.add_argument("--zip-out", type=Path, default=ROOT / "web" / "test" / ".golden" / "zipgrid.jsonl")
+    ap.add_argument("--change-out", type=Path, default=ROOT / "web" / "test" / ".golden" / "change.jsonl")
+    ap.add_argument("--zipchange-out", type=Path, default=ROOT / "web" / "test" / ".golden" / "zipchange.jsonl")
     args = ap.parse_args()
 
     grid = json.loads((ROOT / "delivery" / str(args.year) / f"grid_{args.year}.json").read_text(encoding="utf-8"))
@@ -60,6 +65,36 @@ def main() -> int:
                     fh.write(json.dumps([z, rank, dependents, home_type, mode, view]) + "\n")
                     count += 1
     print(f"grid_golden: {count:,} ZIP views in {args.zip_out}")
+
+    names = c.file_names(args.year)
+    if "B38" not in names:
+        return 0
+    folder = ROOT / "delivery" / str(args.year)
+    change = json.loads((folder / names["B38"]).read_text(encoding="utf-8"))
+    zipchange = json.loads((folder / names["B39"]).read_text(encoding="utf-8"))
+    count = 0
+    with args.change_out.open("w", encoding="utf-8") as fh:
+        for code in grid["areas"]:
+            for rank in grid["ranks"]:
+                for dependents in grid["dependents"]:
+                    for home_type in [c.STANDARD, *grid["home_types"]]:
+                        for mode in grid["modes"]:
+                            view = c.change_view(grid, change, code, rank, dependents, home_type, mode)
+                            fh.write(json.dumps([code, rank, dependents, home_type, mode, view]) + "\n")
+                            count += 1
+    print(f"grid_golden: {count:,} change views in {args.change_out}")
+    count = 0
+    with args.zipchange_out.open("w", encoding="utf-8") as fh:
+        for n, z in enumerate(zipgrid["zips"]):
+            cells = ([(r, d, h) for r in grid["ranks"] for d in grid["dependents"]
+                      for h in [c.STANDARD, *grid["home_types"]]] if n % 50 == 0
+                     else [(r, d, c.STANDARD) for r, d in research])
+            for rank, dependents, home_type in cells:
+                for mode in grid["modes"]:
+                    view = c.zip_change_view(grid, zipgrid, change, zipchange, z, rank, dependents, home_type, mode)
+                    fh.write(json.dumps([z, rank, dependents, home_type, mode, view]) + "\n")
+                    count += 1
+    print(f"grid_golden: {count:,} ZIP change views in {args.zipchange_out}")
     return 0
 
 

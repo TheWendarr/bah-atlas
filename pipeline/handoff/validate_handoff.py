@@ -167,6 +167,36 @@ def check_ui(ck: Check, ui: dict) -> None:
     ck.expect(3, scale.get("title") and scale.get("subtitle"), "B21 grid: off_standard_scale is incomplete")
 
 
+def check_ui_change(ck: Check, ui: dict, y: int) -> None:
+    """ICD 6.5 (1.6.0): B21's change block, from the first year with change files."""
+    ch = ui.get("change")
+    if not isinstance(ch, dict):
+        ck.fail(3, "B21: no change block, but the build has change files")
+        return
+    ck.expect(3, ch.get("base_year") == y - 1, f"B21 change: base_year {ch.get('base_year')!r} is not {y - 1}")
+    ck.expect(3, [v.get("id") for v in ch.get("views", [])] == list(c.CHANGE_VIEWS)
+              and all(v.get("label") for v in ch.get("views", [])) and ch.get("default_view") in c.CHANGE_VIEWS,
+              f"B21 change: views must be {c.CHANGE_VIEWS}, labelled, with a default among them")
+    ck.expect(3, set(ch.get("metrics", {})) == set(c.CHANGE_SCALES), f"B21 change: metrics must be {c.CHANGE_SCALES}")
+    for mid, m in ch.get("metrics", {}).items():
+        n = len(m.get("breaks") or [])
+        ck.expect(3, len(m.get("colors") or []) == n + 1 == len(m.get("class_labels") or [])
+                  and len(m.get("ramp_labels") or []) == 3 and m.get("format") == c.CHANGE_FORMATS.get(mid),
+                  f"B21 change: metric {mid} is incomplete")
+    ck.expect(3, set(ch.get("statuses", {})) == set(c.CHANGE_STATUSES)
+              and all(v.get("label") and v.get("text") for v in ch.get("statuses", {}).values()),
+              f"B21 change: statuses must be {c.CHANGE_STATUSES}, each with a label and a text")
+    ck.expect(3, set(ch.get("caveats", {})) == set(c.CHANGE_CAVEATS)
+              and all(v.get("title") and v.get("text") for v in ch.get("caveats", {}).values()),
+              f"B21 change: caveats must be {c.CHANGE_CAVEATS}, each with a title and a text")
+    ck.expect(3, all((ch.get("labels") or {}).get(k) for k in c.CHANGE_LABELS),
+              f"B21 change: labels need {c.CHANGE_LABELS}")
+    ck.expect(3, all((ch.get("windows") or {}).get(k) for k in ("base", "current")), "B21 change: windows incomplete")
+    temp = ((ch.get("caveats") or {}).get("base_rate_temporary") or {}).get("areas", [])
+    ck.expect(4, all(code in ui.get("areas", {}) for code in temp),
+              f"B21 change: base_rate_temporary names areas not in B20: {[a for a in temp if a not in ui.get('areas', {})]}")
+
+
 def check_hotspots(ck: Check, h: dict, payload: dict) -> None:
     ck.expect(3, h.get("variable") == c.B27_VARIABLE, f"B27: variable is not {c.B27_VARIABLE}")
     ck.expect(6, h.get("caveats") == ["lisa_exploratory"], "B27: caveats must be ['lisa_exploratory']")
@@ -557,6 +587,7 @@ def main() -> None:
         sub_check(ck, "restated run grid", lambda sub: check_grid(sub, restated["grid"], payload, ui, std, base_sources))
         sub_check(ck, "restated run ZIP grid", lambda sub: check_zipgrid(sub, restated["zipgrid"], payload, base_sources))
         before = load_before(args.base_delivery or ROOT / "delivery" / str(y - 1), y - 1)
+        check_ui_change(ck, ui, y)
         ch_statuses, ch_caveats = check_change(ck, y, change["B38"], change["B39"], grid, zipgrid, before, restated)
         statuses |= ch_statuses
         caveats |= ch_caveats

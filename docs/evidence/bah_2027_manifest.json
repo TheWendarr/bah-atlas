@@ -11,7 +11,7 @@
   "input_file": "BAH-ASCII-2027.zip",
   "input_sha256": "3a614de79ecb337c058c693619eec4023111b4cadab44a3b1c28c3a14dcefea7",
   "source_year": 2027,
-  "ingested_at_utc": "2026-12-18T00:58:17+00:00",
+  "ingested_at_utc": "2026-12-18T01:31:48+00:00",
   "pay_grade_schema": [
     "E1",
     "E2",

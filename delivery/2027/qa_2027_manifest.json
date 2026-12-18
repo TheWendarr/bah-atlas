@@ -2,9 +2,9 @@
   "nodes": [
     "B23"
   ],
-  "generated_at": "2026-12-18T01:01:42+00:00",
-  "build_id": "7748fa7a16f94b96bec8c5983ea16b033e01a6b9a272f25536d6e4fe3ee92c5a",
-  "schema_version": "1.5.0",
+  "generated_at": "2026-12-18T01:36:25+00:00",
+  "build_id": "339f8e002db8d9a39225bc70224eebeb47d4a382625a87c6bbd47bca21c283ad",
+  "schema_version": "1.6.0",
   "inputs": {
     "B7": "areas_2027.pmtiles",
     "B20": "payload_2027.json",
@@ -29,16 +29,16 @@
   },
   "input_sha256": {
     "B7": "d46f4f91f1b6429409211ae9c8d748ec755bcc34daed5dc435367f8b94b0587d",
-    "B20": "5cbd6c10b20013fb565516cfa635c17df0e95e3c3a18993ab2867687abe630bb",
-    "B21": "06674d33afc6fed735aef4fa9265b9a4e2cbd9b6e889eaf56589cdd9daacdd16",
-    "B27": "a22328ad1887d5e34fd1bc0d0f88eed369c6faa6239309cb3a2526a7406ae60d",
-    "B31": "21a11ad74956bc42fa805a2b5c7ed358d98b4e6e1cde3013753e28f58ad61c49",
-    "B32": "0b13d104fc5b45e04acb73225d2f0a91308b1b6c9b8754f46abde7b23a5ec0c4",
+    "B20": "0fa450114a76e5b2b4702eda698bd6d2efe8e7c8dbf2da07fc0b73963fd7db6d",
+    "B21": "aac21635f81f538a8b37a6dcd1490246b2a516233282283592a61eee758a3afd",
+    "B27": "b2011a709764675af709d29f3b48c83e16653fecf4d7ecc778274d0c8b237830",
+    "B31": "01d4430c71ed0edaa625cb1f54a97433226684b2ad54bc220839d34733db93ca",
+    "B32": "bae14ed22907ddc28b76ba6ba09a048d916a212c058e27981aaf770969888fed",
     "B35": "9c2eded7cee284c97c475007bcf6c1998cf629318ee33f00921375a3718c6c84",
-    "B36": "31d9900e2d230e9fc408d4184a74c4b8ca4d197d770ba7693bd5b1204153bbcc",
-    "B38": "6832dda7bdc26b34d7ae40a891cdb031efee01124bb842bd4caf6f0d766283b5",
-    "B39": "5ff5b7ab5cddc65aa6fbef2ec05aaa74c918be29ce789400686e49c9c4273ccc",
-    "B22": "7748fa7a16f94b96bec8c5983ea16b033e01a6b9a272f25536d6e4fe3ee92c5a",
+    "B36": "3cd880364c0cae02a56e42ba4026dad3616453b974d0e1fc0e20dd04967e168c",
+    "B38": "0361bde0997879561e306fa72b5824530a528c90d6babce22e13155972cab473",
+    "B39": "190e8ea6f9394bacc01a05648668a465293ddb69ddf6baecf18fe4ed589ec6fa",
+    "B22": "339f8e002db8d9a39225bc70224eebeb47d4a382625a87c6bbd47bca21c283ad",
     "B12": "f6c95cadc8d302c148a232f7e4d67494fb2eac2ec87f8d511bf1916d9aa76dac",
     "B14": "7dc93e50cc2f4bab43afb71feb4a94c597fc248fcb35fe4c18bee28c6ddb1181",
     "B8": "ea139ed4fce5b4ba0fec7a16b8381f5ee5ad69022bf34b0b6c6fb8f9c9f2fbc0",
@@ -64,7 +64,7 @@
     {
       "check": "Provenance: built from committed code",
       "result": "PASS",
-      "detail": "B22 commit 99dec8b01d72 is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
+      "detail": "B22 commit 674ac20c8fba is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
     },
     {
       "check": "Check 9: file sizes recorded; SHA256SUMS matches",
@@ -123,9 +123,9 @@
     }
   ],
   "provenance": {
-    "b22_commit": "99dec8b01d72676c6d95160f9ed5bc9b3f080d7c",
+    "b22_commit": "674ac20c8fba7db3eda8645063d8623484805b32",
     "b22_dirty": true,
-    "detail": "B22 commit 99dec8b01d72 is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
+    "detail": "B22 commit 674ac20c8fba is an ancestor of HEAD; pipeline, config, tools, Makefile, requirements.txt unchanged since"
   },
   "files": {
     "areas_2027.pmtiles": {
@@ -135,28 +135,28 @@
     },
     "payload_2027.json": {
       "bytes": 461814,
-      "gzip_bytes": 45089,
-      "sha256": "5cbd6c10b20013fb565516cfa635c17df0e95e3c3a18993ab2867687abe630bb"
+      "gzip_bytes": 45090,
+      "sha256": "0fa450114a76e5b2b4702eda698bd6d2efe8e7c8dbf2da07fc0b73963fd7db6d"
     },
     "ui_metadata_2027.json": {
-      "bytes": 53860,
-      "gzip_bytes": 12358,
-      "sha256": "06674d33afc6fed735aef4fa9265b9a4e2cbd9b6e889eaf56589cdd9daacdd16"
+      "bytes": 58887,
+      "gzip_bytes": 13964,
+      "sha256": "aac21635f81f538a8b37a6dcd1490246b2a516233282283592a61eee758a3afd"
     },
     "hotspots_2027.json": {
       "bytes": 134315,
-      "gzip_bytes": 7418,
-      "sha256": "a22328ad1887d5e34fd1bc0d0f88eed369c6faa6239309cb3a2526a7406ae60d"
+      "gzip_bytes": 7416,
+      "sha256": "b2011a709764675af709d29f3b48c83e16653fecf4d7ecc778274d0c8b237830"
     },
     "grid_2027.json": {
       "bytes": 357553,
-      "gzip_bytes": 57779,
-      "sha256": "21a11ad74956bc42fa805a2b5c7ed358d98b4e6e1cde3013753e28f58ad61c49"
+      "gzip_bytes": 57782,
+      "sha256": "01d4430c71ed0edaa625cb1f54a97433226684b2ad54bc220839d34733db93ca"
     },
     "zips_2027.json": {
       "bytes": 331137,
       "gzip_bytes": 101591,
-      "sha256": "0b13d104fc5b45e04acb73225d2f0a91308b1b6c9b8754f46abde7b23a5ec0c4"
+      "sha256": "bae14ed22907ddc28b76ba6ba09a048d916a212c058e27981aaf770969888fed"
     },
     "zipcodes_2027.pmtiles": {
       "bytes": 46378144,
@@ -165,23 +165,23 @@
     },
     "zipgrid_2027.json": {
       "bytes": 4995062,
-      "gzip_bytes": 728092,
-      "sha256": "31d9900e2d230e9fc408d4184a74c4b8ca4d197d770ba7693bd5b1204153bbcc"
+      "gzip_bytes": 728095,
+      "sha256": "3cd880364c0cae02a56e42ba4026dad3616453b974d0e1fc0e20dd04967e168c"
     },
     "change_2027.json": {
       "bytes": 341082,
-      "gzip_bytes": 53772,
-      "sha256": "6832dda7bdc26b34d7ae40a891cdb031efee01124bb842bd4caf6f0d766283b5"
+      "gzip_bytes": 53774,
+      "sha256": "0361bde0997879561e306fa72b5824530a528c90d6babce22e13155972cab473"
     },
     "zipchange_2027.json": {
       "bytes": 5195299,
-      "gzip_bytes": 718123,
-      "sha256": "5ff5b7ab5cddc65aa6fbef2ec05aaa74c918be29ce789400686e49c9c4273ccc"
+      "gzip_bytes": 718126,
+      "sha256": "190e8ea6f9394bacc01a05648668a465293ddb69ddf6baecf18fe4ed589ec6fa"
     },
     "build_manifest_2027.json": {
       "bytes": 22133,
-      "gzip_bytes": 6355,
-      "sha256": "7748fa7a16f94b96bec8c5983ea16b033e01a6b9a272f25536d6e4fe3ee92c5a"
+      "gzip_bytes": 6362,
+      "sha256": "339f8e002db8d9a39225bc70224eebeb47d4a382625a87c6bbd47bca21c283ad"
     }
   },
   "areas_by_class": {
@@ -575,6 +575,6 @@
     "qa_2027_manifest.json"
   ],
   "output_sha256": {
-    "qa_2027.md": "38d8a4bce8600c11a35055d78fc1409c376953f7842edaf16e81f3d16968b7b5"
+    "qa_2027.md": "b59ded6c7e1aa66774469973d88ec7332544196394a0b91fc22b883a10da960c"
   }
 }

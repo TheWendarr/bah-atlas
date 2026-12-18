@@ -5,7 +5,7 @@
   "unit": "USD (typical home value)",
   "input_file": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
   "input_sha256": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
-  "generated_at": "2026-12-18T00:59:54+00:00",
+  "generated_at": "2026-12-18T01:33:57+00:00",
   "window_requested": "2024-12:2025-11",
   "window_months_used": [
     "2024-12",

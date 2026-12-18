@@ -187,6 +187,16 @@ The main breaks sit around the statutory design point. A view of a home DoD does
 - They use the `adequacy_ratio` and `design_gap_usd` classes, so the two benchmarks can be compared on one scale.
 - SAFMR is gross rent (utilities included) at HUD's 40th percentile of recent-mover rents, so it is a lower anchor than ZORI.
 
+### The comparison page's scales (`change_metrics`, plan P4.9, 17 Dec 2026)
+
+The 2026 → 2027 page colours three change metrics. They sit apart from `metrics` so the map's metric list stays the same. Each has `label`, `short_label`, `format`, `neutral` (0), six `breaks`, seven `colors` (the same RdBu ramp: red is a fall, blue a rise), seven `class_labels` and three `ramp_labels`. `make check-config` checks the same rules as for the map's layers, with no change in the middle class.
+
+- **`bah_change_pct`** (format `pct_change`, the page's default view): breaks at ±0.5%, ±2% and ±4%. DoD's 2027 average was 2.3%, and across all 18,252 rate cells the unweighted median change was +2.4%, so a typical place falls in "Up 2–4%" and the scale still separates decreases.
+- **`bah_change_usd`** (format `usd_change`): breaks at ±$10, ±$50 and ±$100 a month; a 2.5% change on an E-5 rate of about $2,000 is about $50.
+- **`adequacy_change`** (format `points`): the change in the adequacy ratio, in percentage points, with breaks at ±0.5, ±2 and ±5 points. The middle class (within half a point) matches the precision the two years' benchmarks can support.
+
+The fourth view, affordability in the current year, uses `adequacy_ratio`'s own scale.
+
 ### Clusters (decision D2, 18 Oct 2026)
 
 LISA and Getis-Ord results come from B18, on `adequacy_gap`, for the hotspot overlay (B27 → C16).
@@ -269,6 +279,7 @@ The wording the map shows, read only by B21 (`build_ui_metadata.py`), which copi
 | `grid.default_geography` | The view a bare visit opens on: `zip` (decision D37). Unset means `mha`; B21 stops on any other value. A link that names no view still opens on MHAs. |
 | `grid.off_standard_scale` | `title` and `subtitle` for the legend when the second scale is active. |
 | `sources` | One entry per incorporated source shown in the map's attribution (C20): `id` (node), `title`, `provider`, `url`, `license`, `used_for`. Follows [SOURCES.md](SOURCES.md). |
+| `change` | The comparison page's wording (plan P4.9, data contract section 6.5), read only from 2027: `title`; `views` (a label for each of `bah_change_usd`, `bah_change_pct`, `adequacy_ratio`, `adequacy_change`) and `default_view`; `statuses` (a `label` and `text` for `ok`, `new_area`, `new_zip`, `regrouped`, `bah_only`, `no_rate`); `caveats` (a `title` and `text` for `rate_protection`, `restated_baseline`, `dod_average`, `boundary_changed`, `zip_moved`, `zip_regrouped`, `base_rate_temporary`, the last with the `areas` it applies to); `labels` for the summary strip, the rate and market split, the retired-areas table, the moved-ZIP legend entry and the note under the home-type and mode controls; and `dod_average` (`value` and `source`: DoD's announced average change, which the page shows beside its own unweighted figures). B21 stops if any part is missing. Texts may hold `{year}`, `{base_year}`, `{base_window}`, `{dod_average}`, `{zips_in}`, `{zips_out}`, `{area}` and `{base_area}`, which the page fills in. |
 
 **Wording rules.** Each text says what the reader is looking at and why a value is missing or qualified, in plain language, without the project's node ids. A text that states a number (a year, a count) is avoided where B21 already carries it, so the file does not go stale when a window changes; `insurance_2022_dollars` names its year because the caveat id does.
 
