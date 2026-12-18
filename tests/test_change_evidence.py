@@ -62,6 +62,45 @@ class TestCoverage(unittest.TestCase):
         self.assertEqual(result["mhas_one_year_only"], ["AA002"])
 
 
+class TestChainLink(unittest.TestCase):
+    """zillow_to_mha.chain_link (plan P4.8): the restated median follows the matched-ZIP change."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "pipeline" / "benchmarks"))
+        import zillow_to_mha
+        self.z = zillow_to_mha
+        self.tmp = tempfile.TemporaryDirectory()
+        folder = Path(self.tmp.name)
+        (folder / "zip_zori.csv").write_text("zip,mha,value,months_used\n00001,AA001,110,12\n00002,AA001,220,12\n"
+                                             "00003,AA001,1000,12\n00009,BB002,500,12\n", encoding="utf-8")
+        (folder / "mha_zori.csv").write_text("mha,zori_median\nAA001,220\nBB002,500\nCC003,\n", encoding="utf-8")
+        self.folder = folder
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_linked_median_is_current_times_the_matched_ratio(self):
+        rows = [{"mha": "AA001", "median": 150.0}, {"mha": "BB002", "median": 480.0}, {"mha": "CC003", "median": 90.0},
+                {"mha": "DD004", "median": None}]
+        zip_values = {"00001": 100.0, "00002": 200.0, "00008": 480.0, "00010": 90.0}
+        crosswalk = {"00001": "AA001", "00002": "AA001", "00008": "BB002", "00010": "CC003"}
+        link = self.z.chain_link(rows, zip_values, crosswalk, self.folder, "zori")
+        a, b, cc, d = rows
+        # AA001: common ZIPs 00001 and 00002, medians 150 and 165; 220 x 150 / 165 = 200.
+        self.assertAlmostEqual(a["median"], 200.0)
+        self.assertEqual((a["median_all_zips"], a["zips_linked"]), (150.0, 2))
+        self.assertAlmostEqual(220 / a["median"] - 1, 165 / 150 - 1)   # the change is the matched change
+        # BB002 has no ZIP in both windows and CC003 no current median: both keep the all-ZIP median.
+        self.assertEqual((b["median"], cc["median"]), (480.0, 90.0))
+        self.assertIsNone(d["median"])
+        self.assertEqual(link["linked"], 1)
+        self.assertEqual(link["kept_all_zip_median"], ["BB002", "CC003"])
+
+    def test_a_missing_current_file_stops_the_stage(self):
+        with self.assertRaises(SystemExit):
+            self.z.chain_link([], {}, {}, self.folder / "nowhere", "zori")
+
+
 class TestYearScope(unittest.TestCase):
     def test_a_path_naming_another_year_is_skipped(self):
         self.assertTrue(coll.in_year("data/interim/bah_2027/bah_2027_manifest.json", 2027))
@@ -122,7 +161,8 @@ class TestRunOnDelivery(unittest.TestCase):
         self.assertEqual(sum(lisa["base"].values()), lisa["n"])
 
     def test_steps_without_their_inputs_are_recorded_as_not_run(self):
-        self.assertIn("not_run", self.manifest["results"]["E0"])
+        self.assertEqual(set(self.manifest["results"]["E0"]), {"zori", "zhvi"})
+        self.assertTrue(all("not_run" in v for v in self.manifest["results"]["E0"].values()))
         self.assertIn("not_run", self.manifest["results"]["E4"])
         self.assertIn("Not run", self.report)
         self.assertEqual(self.manifest["node"], "B40")

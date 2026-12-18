@@ -325,7 +325,7 @@
       },
       "restated_baseline": {
         "title": "How {base_year} is measured",
-        "text": "The {base_year} side pays {base_year} BAH and member cost shares against local costs from the same Zillow and Freddie Mac download as {year}, taken twelve months earlier ({base_window}) and measured on the {year} boundaries. The {base_year} map published figures from other months and from Zillow's earlier estimates, so they differ slightly."
+        "text": "The {base_year} side pays {base_year} BAH and member cost shares against local costs from the same Zillow and Freddie Mac download as {year}, taken twelve months earlier ({base_window}) and measured on the {year} boundaries. Each area's rent and home values are compared over the ZIP codes Zillow measured in both years, so a change in which ZIP codes Zillow covers is not counted as a change in cost. The {base_year} map published figures from other months and from Zillow's earlier estimates, so they differ slightly."
       },
       "dod_average": {
         "title": "This page's averages are not DoD's",

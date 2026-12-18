@@ -194,7 +194,9 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
   baseline's rent and buy blocks. The baseline pays the year before's delivered BAH and
   cost share (delivery/<year-1>, checked against its SHA256SUMS) against costs from the
   same download with the window moved back twelve months (`make base-benchmarks` into
-  data/interim/base_<year>/, then build_grid.py and build_zip_grid.py on it). The
+  data/interim/base_<year>/, then build_grid.py and build_zip_grid.py on it). Its ZORI and
+  ZHVI medians are chain-linked to the current window over the ZIPs measured in both
+  (`zillow_to_mha.py --link-to`, plan P4.8), so Zillow's changing coverage is not a change. The
   reference formulas are `contract.change_view` and `contract.zip_change_view`.
 - `validate_handoff.py` — contract checks 3-8, independent of the builders: types
   and rounding, B7 codes against B20, B36 ZIPs against B35, every B20, B31 and B36

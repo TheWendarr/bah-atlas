@@ -19,12 +19,14 @@ E1-E3 run anywhere the delivery is.
 ------------------------------------------------------------------------------
 Steps
 ------------------------------------------------------------------------------
-  E0  Rent-index coverage. Each MHA's rent index (B8) is the median over its ZIPs with
-      at least three months in the window. Zillow's coverage changes between windows, so a
-      small MHA's median can move because the set of ZIPs moved. For each real MHA, the
-      change in the all-ZIP median (what the pipeline uses) is set beside the change in
-      the median over the ZIPs measured in both windows (matched). The difference is the
-      composition effect; MHAs where it reaches FLAG are listed.
+  E0  Zillow coverage. Each MHA's rent index (B8, ZORI) and home value index (B9, ZHVI)
+      is the median over its ZIPs with at least three months in the window. Zillow's
+      coverage changes between windows, so a small MHA's median can move because the set
+      of ZIPs moved. For each real MHA, the change in the all-ZIP median is set beside the
+      change over the ZIPs measured in both windows (matched). The difference is the
+      composition effect; MHAs where it reaches FLAG are listed. Since 18 Dec 2026 the
+      restated year before is chain-linked over those matched ZIPs (plan P4.8), so the
+      change the site shows is the matched one and E0 records the effect that removed.
   E1  How the rates moved: BAH change in percent for every rank and dependency status
       across the MHAs compared on both years (B38 match same or boundary_changed), each
       MHA counted once, beside DoD's reported average (B21 change.dod_average).
@@ -42,7 +44,7 @@ Steps
 Output
 ------------------------------------------------------------------------------
   <out>/change_evidence_manifest.json   inputs and their SHA-256, method, every result
-  <out>/mha_rent_coverage.csv           E0, one row per real MHA
+  <out>/mha_zori_coverage.csv, mha_zhvi_coverage.csv   E0, one row per real MHA
   <report>                              the same results as Markdown, for docs/evidence
 """
 from __future__ import annotations
@@ -62,6 +64,7 @@ import contract as c  # noqa: E402
 TOOL = "change_evidence"
 NODE = "B40"
 FLAG = 0.05                      # E0: composition effect of 5 points or more is listed
+E0_SERIES = ("zori", "zhvi")     # B8 rent index, B9 home value index
 CROSSINGS = (("adequacy_ratio", 1.0), ("coverage_ratio", 0.95))
 COMPARED = ("same", "boundary_changed")
 E2_RANK, E2_DEPENDENTS = "E5", "with"
@@ -139,8 +142,12 @@ def zip_values(path: Path) -> dict[str, dict[str, float]]:
     return out
 
 
-def mha_medians(path: Path) -> dict[str, float]:
-    return {r["mha"]: v for r in read_rows(path, {"mha", "zori_median"}) if (v := num(r["zori_median"])) is not None}
+def mha_medians(path: Path, series: str) -> dict[str, float]:
+    """Each MHA's all-ZIP median. A chain-linked run (the restated year before, plan P4.8) keeps it
+    in <series>_median_all_zips, beside the linked median the pipeline uses."""
+    rows = read_rows(path, {"mha", f"{series}_median"})
+    col = f"{series}_median_all_zips" if rows and f"{series}_median_all_zips" in rows[0] else f"{series}_median"
+    return {r["mha"]: v for r in rows if (v := num(r[col])) is not None}
 
 
 def e0_coverage(base_zips: dict, cur_zips: dict, base_med: dict, cur_med: dict) -> tuple[dict, list[dict]]:
@@ -384,24 +391,32 @@ def report(year: int, base_year: int, res: dict, files: dict) -> str:
         f"on the {year} areas. Every average counts each MHA once.")
     add("")
 
-    e0 = res["E0"]
-    add("## E0. Rent-index coverage between the two windows")
+    add("## E0. Zillow coverage between the two windows")
     add("")
-    if "not_run" in e0:
-        add(f"Not run: {e0['not_run']}")
-    else:
-        add(f"An MHA's rent index is the median over its ZIP codes with data. Of {e0['mhas_with_both']} MHAs "
-            f"with a value in both windows, {e0['flagged']} have a composition effect of {FLAG * 100:.0f} points "
-            f"or more: the change in the all-ZIP median (what the pipeline uses) differs from the change over "
-            f"the ZIP codes measured in both windows. Median absolute effect: {pts(e0['median_abs_effect'])}. "
+    add("An MHA's rent index (ZORI) and home value index (ZHVI) are medians over its ZIP codes with data, and "
+        "Zillow's coverage changes between windows. The tables compare each MHA's change in the all-ZIP median "
+        "with its change over the ZIP codes measured in both windows (matched). Since 18 December 2026 the "
+        "restated year before is chain-linked over the matched ZIP codes, so the comparison on the site uses "
+        "the matched change; this section records the effect that removes.")
+    add("")
+    for series, label in (("zori", "Rent index (ZORI)"), ("zhvi", "Home value index (ZHVI)")):
+        e0 = res["E0"][series]
+        add(f"### {label}")
+        add("")
+        if "not_run" in e0:
+            add(f"Not run: {e0['not_run']}")
+            add("")
+            continue
+        add(f"Of {e0['mhas_with_both']} MHAs with a value in both windows, {e0['flagged']} have a composition effect "
+            f"of {FLAG * 100:.0f} points or more. Median absolute effect: {pts(e0['median_abs_effect'])}. "
             f"MHAs with a value in one window only: {len(e0['mhas_one_year_only'])}"
             + (f" ({', '.join(e0['mhas_one_year_only'])})." if e0['mhas_one_year_only'] else "."))
         add("")
-        add(f"| | All ZIP codes | Matched ZIP codes |")
+        add("| | All ZIP codes | Matched ZIP codes |")
         add("|---|---|---|")
-        for key, label in (("median", "Median change"), ("mean", "Mean change"), ("decreased", "MHAs that fell")):
+        for key, name in (("median", "Median change"), ("mean", "Mean change"), ("decreased", "MHAs that fell")):
             a, m = e0["all_zip_change"].get(key), e0["matched_change"].get(key)
-            add(f"| {label} | {a if key == 'decreased' else pct(a)} | {m if key == 'decreased' else pct(m)} |")
+            add(f"| {name} | {a if key == 'decreased' else pct(a)} | {m if key == 'decreased' else pct(m)} |")
         add("")
         add("Largest composition effects:")
         add("")
@@ -410,7 +425,7 @@ def report(year: int, base_year: int, res: dict, files: dict) -> str:
         for r in e0["largest"]:
             add(f"| {r['mha']} | {r['zips_base']} | {r['zips_current']} | {r['zips_common']} | "
                 f"{pct(r['all_zip_change'])} | {pct(r['matched_change'])} | {pts(r['composition_effect'])} |")
-    add("")
+        add("")
 
     e1 = res["E1"]
     a = e1["all_cells"]
@@ -438,7 +453,7 @@ def report(year: int, base_year: int, res: dict, files: dict) -> str:
     add("")
     add("| Rent measure | n | Slope | SE (HC3) | t | R² |")
     add("|---|---|---|---|---|---|")
-    for key, label in (("all_zip", "All-ZIP median (pipeline)"), ("matched_zip", "Matched ZIP codes (E0)")):
+    for key, label in (("all_zip", "Standard home's rent (pipeline)"), ("matched_zip", "Matched-ZIP rent index (E0)")):
         r = e2.get(key)
         if r and "slope" in r:
             add(f"| {label} | {r['n']} | {r['slope']:.3f} | {r['slope_se_hc3']:.3f} | {r['slope_t']} | {r['r2']} |")
@@ -515,21 +530,24 @@ def main() -> None:
     inputs = dict(files["sha256"])
     res: dict = {}
 
-    e0_rows = None
-    e0_files = [p for b in (args.base_bench, args.bench) if b for p in (b / "zip_zori.csv", b / "mha_zori.csv")]
-    if args.bench and args.base_bench and all(p.exists() for p in e0_files):
-        res["E0"], e0_rows = e0_coverage(zip_values(args.base_bench / "zip_zori.csv"),
-                                         zip_values(args.bench / "zip_zori.csv"),
-                                         mha_medians(args.base_bench / "mha_zori.csv"),
-                                         mha_medians(args.bench / "mha_zori.csv"))
-        for p in e0_files:
-            inputs[p.relative_to(ROOT).as_posix() if p.is_absolute() and ROOT in p.parents else str(p)] = c.sha256(p)
-    else:
-        res["E0"] = {"not_run": "needs zip_zori.csv and mha_zori.csv from both benchmark runs "
-                                "(`make layer2` on the build machine)"}
-    flagged = {r["mha"] for r in (e0_rows or []) if r["flagged"]}
+    e0_rows: dict[str, list[dict]] = {}
+    res["E0"] = {}
+    for series in E0_SERIES:
+        e0_files = [p for b in (args.base_bench, args.bench) if b
+                    for p in (b / f"zip_{series}.csv", b / f"mha_{series}.csv")]
+        if args.bench and args.base_bench and all(p.exists() for p in e0_files):
+            res["E0"][series], e0_rows[series] = e0_coverage(
+                zip_values(args.base_bench / f"zip_{series}.csv"), zip_values(args.bench / f"zip_{series}.csv"),
+                mha_medians(args.base_bench / f"mha_{series}.csv", series),
+                mha_medians(args.bench / f"mha_{series}.csv", series))
+            for p in e0_files:
+                inputs[str(p)] = c.sha256(p)
+        else:
+            res["E0"][series] = {"not_run": f"needs zip_{series}.csv and mha_{series}.csv from both benchmark runs "
+                                            "(`make layer2` on the build machine)"}
+    flagged = {r["mha"] for r in e0_rows.get("zori", []) if r["flagged"]}
     res["E1"] = e1_rates(files)
-    res["E2"] = e2_tracking(files, e0_rows)
+    res["E2"] = e2_tracking(files, e0_rows.get("zori"))
     res["E3"] = e3_gap(files, flagged)
     if args.geometry and args.geometry.exists():
         res["E4"] = e4_spatial(files, args.geometry, args.permutations, args.seed, args.k)
@@ -538,12 +556,11 @@ def main() -> None:
         res["E4"] = {"not_run": f"needs the MHA polygons ({args.geometry or 'no --geometry given'}; `make geometry`)"}
 
     args.out.mkdir(parents=True, exist_ok=True)
-    if e0_rows is not None:
-        fields = list(e0_rows[0])
-        with (args.out / "mha_rent_coverage.csv").open("w", newline="", encoding="utf-8") as fh:
-            wr = csv.DictWriter(fh, fieldnames=fields)
+    for series, rows in e0_rows.items():
+        with (args.out / f"mha_{series}_coverage.csv").open("w", newline="", encoding="utf-8") as fh:
+            wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
             wr.writeheader()
-            for r in e0_rows:
+            for r in rows:
                 wr.writerow({k: (f"{v:.6f}" if isinstance(v, float) else v) for k, v in r.items()})
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(report(args.year, base_year, res, files), encoding="utf-8")
@@ -559,11 +576,12 @@ def main() -> None:
                    "e4_k": args.k, "permutations": args.permutations, "seed": args.seed},
         "results": res,
         "outputs": ["change_evidence_manifest.json", args.report.name]
-                   + (["mha_rent_coverage.csv"] if e0_rows is not None else []),
+                   + [f"mha_{series}_coverage.csv" for series in e0_rows],
     }
     (args.out / "change_evidence_manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n",
                                                            encoding="utf-8")
-    ran = [k for k, v in res.items() if "not_run" not in v]
+    ran = [k for k, v in res.items()
+           if "not_run" not in v and not (k == "E0" and all("not_run" in x for x in v.values()))]
     print(f"{TOOL}: {', '.join(ran)} written to {args.out} and {args.report}"
           + (f"; not run: {', '.join(k for k in res if k not in ran)}" if len(ran) < len(res) else ""))
 
