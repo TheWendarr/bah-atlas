@@ -55,7 +55,8 @@ after(async () => {
 async function open(path, colorScheme) {
   const page = await browser.newPage({ colorScheme, viewport: { width: 1280, height: 800 } });
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  // The stack names the file and function that threw: a bare message can be just "Error".
+  page.on("pageerror", (error) => errors.push(error.stack || error.message));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     if (LIVE && BLOCKED_INLINE_SCRIPT.test(message.text())) return;
@@ -167,7 +168,8 @@ test("a change of colour scheme repaints the ground and keeps every area's state
 async function openIn(context, path = "") {
   const page = await context.newPage();
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  // The stack names the file and function that threw: a bare message can be just "Error".
+  page.on("pageerror", (error) => errors.push(error.stack || error.message));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     if (LIVE && BLOCKED_INLINE_SCRIPT.test(message.text())) return;

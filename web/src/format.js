@@ -26,8 +26,27 @@ export function percent(value) {
   return `${sign}${(tenths / 10).toFixed(1)}%`;
 }
 
+// P4.9: a change in percent, with its sign: "+2.4%", "−0.6%", "0.0%".
+export function signedPercent(value) {
+  if (value === null || value === undefined) return "—";
+  const text = percent(value);
+  return value > 0 && text !== "0.0%" ? `+${text}` : text;
+}
+
+// P4.9: a change in a ratio, in percentage points with one decimal: "+1.2 pts". The
+// rounding is percent()'s, on the same whole number of ten-thousandths.
+export function points(value) {
+  if (value === null || value === undefined) return "—";
+  const text = percent(value).slice(0, -1);
+  const sign = value > 0 && text !== "0.0" ? "+" : "";
+  return `${sign}${text} pts`;
+}
+
 export function formatMetric(value, format) {
-  return format === "usd" ? signedUsd(value) : percent(value);
+  if (format === "usd" || format === "usd_change") return signedUsd(value);
+  if (format === "pct_change") return signedPercent(value);
+  if (format === "points") return points(value);
+  return percent(value);
 }
 
 // A B21 data window ("2025-11 to 2026-10") in words ("November 2025 to October 2026").

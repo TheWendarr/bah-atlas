@@ -1,0 +1,110 @@
+/* P4.9: the comparison page. Layout, map, controls, legend and panel are the map page's
+   (app.css); this file adds the summary strip, the rate and market split and the notes. */
+
+/* The summary strip, under the controls in place of the map page's notice. */
+.change-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 8px 20px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: var(--tint);
+  border-bottom: 1px solid var(--rule);
+}
+
+.change-summary[hidden] { display: none; }
+
+.change-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; }
+
+.change-figures { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
+
+.change-figures[hidden] { display: none; }
+
+.change-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+
+.change-figure dt { color: var(--ink-muted); }
+
+.change-figure dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.change-figure .change-figure-note { flex-basis: 100%; font-size: 11px; font-weight: 400; color: var(--ink-muted); }
+
+.change-notes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+.change-method { color: var(--ink); text-underline-offset: 2px; }
+
+.change-note summary { cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+
+.change-note[open] { flex-basis: 100%; }
+
+.change-note p { max-width: 70ch; margin: 4px 0 2px; }
+
+.change-source { font-size: 11px; color: var(--ink-muted); }
+
+.change-retired ul { margin: 4px 0 2px; padding-left: 18px; }
+
+/* Home type and housing do not change the BAH views: shown, but quieter, with B21's note. */
+.control-idle { opacity: 0.6; }
+
+.control-note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--ink-muted); }
+
+.control-note[hidden] { display: none; }
+
+/* The panel's table: the change column is the one the page is about. */
+.change-table td.change { font-weight: 600; color: var(--ink); }
+
+/* The rate and market split: two bars from a centre line. */
+.change-split { margin-top: 12px; font-size: 13px; }
+
+.change-split-title { margin: 0 0 6px; font-weight: 600; }
+
+.change-split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.change-split-label { color: var(--ink-muted); }
+
+.change-split-track {
+  position: relative;
+  height: 12px;
+  background: var(--rule-soft);
+  border-radius: 2px;
+}
+
+.change-split-track::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: var(--ink-muted);
+}
+
+.change-split-bar { position: absolute; top: 0; bottom: 0; border: 1px solid var(--swatch-edge); }
+
+.change-split-bar.up { left: 50%; }
+
+.change-split-bar.down { right: 50%; }
+
+.change-split-value { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5em; }
+
+.change-map-link { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--ink); }
+
+/* The moved-ZIP outline in the legend. */
+.legend-swatch-moved { background: transparent; border: 2px dotted var(--ink); }
+
+@media (max-width: 640px) {
+  .change-summary { gap: 4px 14px; padding: 6px 14px 8px; font-size: 12px; }
+
+  .change-title { flex-basis: 100%; font-size: 14px; }
+
+  .change-figures { gap: 2px 12px; }
+
+  .change-figure .change-figure-note { display: none; }
+}

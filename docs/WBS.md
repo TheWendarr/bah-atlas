@@ -2,8 +2,8 @@
 
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
-**Status as of:** 17 December 2026  
-**Nodes tracked:** 87  ·  ⚫ Complete (before this week): 79  ·  🟢 Completed this week: 2  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
+**Status as of:** 18 December 2026  
+**Nodes tracked:** 88  ·  ⚫ Complete (before this week): 79  ·  🟢 Completed this week: 3  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -145,6 +145,7 @@ flowchart LR
             C26["C26 Geography selector"]
             C27["C27 ZIP layer and values"]
             C28["C28 ZIP detail panel, search, compare and export"]
+            C30["C30 Year-over-year comparison page"]
         end
         subgraph S3_3["3.3 Build and Delivery"]
             W3["W3 Layer 3 writeup"]
@@ -322,6 +323,11 @@ flowchart LR
     C15 --> C28
     C19 --> C28
     C27 --> C28
+    B21 --> C30
+    B38 --> C30
+    B39 --> C30
+    C14 --> C30
+    C27 --> C30
     classDef done fill:#1f1f1f,stroke:#000,color:#ffffff
     classDef week fill:#2e7d32,stroke:#000,color:#ffffff
     classDef prog fill:#7b1fa2,stroke:#000,color:#ffffff
@@ -329,9 +335,9 @@ flowchart LR
     classDef gone fill:#e0e0e0,stroke:#000,color:#616161
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
     class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,A17,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,B37,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28 done
-    class B38,B39 week
+    class B38,B39,C30 week
     class A10,B25,B26,W3,C16,C18 gone
-    class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19 opt
+    class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19,C30 opt
 ```
 
 ## Master node list
@@ -485,6 +491,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 | ⚫ | **C26** | Geography selector (MHA or ZIP code) | required | C6, C7 | D36 (13 Nov): 'Show by' select first in the controls, labels from B21 grid.geographies; state.geography; link key geo=zip, written only for the ZIP view so older links keep their meaning; a ZIP code open or pinned becomes its MHA on return to MHAs; the cluster switch is disabled in the ZIP view with its reason. D37 (13 Nov): the map opens on the ZIP view (B21 grid.default_geography, ICD 1.3.1); every link carries geo, and a link without it opens on MHAs; B35/B36 load from zoom 5, so the first load is unchanged; completed 13 Nov |
 | ⚫ | **C27** | ZIP layer and values | required | B35, B36, C14 | D36 (13 Nov): web/src/map.js addZipLayers, setLayers; B35 tiles and B36 load on first use (none on the first load), B36 refused unless it shares the build id (must 6); ZIP fills from zoom 6 with the MHA fills cleared and MHA outlines widened, a note to zoom in below that; classes from grid.js zipMetricValues, checked against zipView for every ZIP; X9 ZIP repaint measured in make web-perf; completed 13 Nov |
 | ⚫ | **C28** | ZIP detail panel, search, compare and export | required | C11, C12, C15, C19, C27 | D36 (13 Nov): ZIP panel with its MHA and the MHA's figure for the chosen measure in both modes, the zip-level caveat open; ZIP search opens the ZIP in the ZIP view; ZIP codes can be pinned; CSV export has one row per ZIP with its MHA in a new `area` column; E2E web/test/e2e/zip.test.mjs; completed 13 Nov |
+| 🟢 | **C30** | Year-over-year comparison page | optional | B21, B38, B39, C14, C27 | Plan P4.9b (17-18 Dec): web/historical.html and src/historical.js replace the placeholder with the year-over-year comparison; Show selects B21's four change views (BAH change in dollars and percent, the current year's adequacy, the change in adequacy), each on its B21 scale; Show by, rank, dependents, home type and housing as on the map, with B21's note that home type and housing change only the adequacy views; summary strip with the unweighted median, share of places with a decrease and mean beside DoD's reported 2.3%, and the rate-protection, averages and baseline notes; panel with both years, the change, the rate and market split and the change caveats (boundary changed, ZIP regrouped or moved, TX270's temporary rate); option C: County Cost Groups regrouped in the MHA view, their ZIP codes compared on BAH alone in the ZIP view; ZIP codes that moved between MHAs dotted (none in 2027); B36, B39 and the ZIP tiles load on first use; search, CSV, permalink (show=), link to the map; src/change-render.js, change-state.js, change-panel.js, change-controls.js; unit test/change-render.test.mjs (every ZIP path equals zipChangeView), E2E test/e2e/historical.test.mjs; X7 scan covers B21's change block; completed 18 Dec |
 
 #### 3.3 Build and Delivery — due 16 November 2026 (M7)
 

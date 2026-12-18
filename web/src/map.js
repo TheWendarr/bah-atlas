@@ -158,10 +158,23 @@ export function jumpTo(map, region) {
 
 // Each area's feature-state holds a class index, so the class rule lives in one tested
 // function and a null value never reaches the paint expression.
-export function addAreaLayers(map, { colors, noDataColor }) {
+function fillExpression(colors, noDataColor) {
   const fill = ["match", ["coalesce", ["feature-state", "class"], NO_CLASS]];
   colors.forEach((color, index) => fill.push(index, color));
   fill.push(noDataColor);
+  return fill;
+}
+
+// P4.9: the comparison page draws each view on its own B21 scale, so its colours change
+// with the view. Only the paint changes; every area keeps its feature-state.
+export function setFillColors(map, { colors, noDataColor }) {
+  const fill = fillExpression(colors, noDataColor);
+  map.setPaintProperty("area-fill", "fill-color", fill);
+  if (map.getLayer("zip-fill")) map.setPaintProperty("zip-fill", "fill-color", fill);
+}
+
+export function addAreaLayers(map, { colors, noDataColor }) {
+  const fill = fillExpression(colors, noDataColor);
 
   // D25: below water, boundaries and labels.
   const before = map.getStyle().metadata["bah-atlas:areas-before"];
@@ -230,9 +243,7 @@ export function addZipLayers(map, { zipsUrl, attribution, colors, noDataColor })
     promoteId: "zip",
     attribution,
   });
-  const fill = ["match", ["coalesce", ["feature-state", "class"], NO_CLASS]];
-  colors.forEach((color, index) => fill.push(index, color));
-  fill.push(noDataColor);
+  const fill = fillExpression(colors, noDataColor);
   const common = { source: ZIP_SOURCE, "source-layer": ZIP_SOURCE, minzoom: ZIP_MIN_ZOOM, layout: { visibility: "none" } };
   map.addLayer({ id: "zip-fill", type: "fill", ...common, paint: { "fill-color": fill } }, "mha-outline");
   map.addLayer(
@@ -267,6 +278,35 @@ export function addZipLayers(map, { zipsUrl, attribution, colors, noDataColor })
     "area-selected",
   );
   pointerOver(map, "zip-fill");
+}
+
+// P4.9: a ZIP code in another MHA than the year before keeps a dotted outline in the
+// comparison's ZIP view, below the pinned and selected outlines.
+export function addMovedLayer(map) {
+  if (map.getLayer("zip-moved") || !map.getSource(ZIP_SOURCE)) return;
+  map.addLayer(
+    {
+      id: "zip-moved",
+      type: "line",
+      source: ZIP_SOURCE,
+      "source-layer": ZIP_SOURCE,
+      minzoom: ZIP_MIN_ZOOM,
+      layout: { visibility: "none" },
+      paint: {
+        "line-color": "#1b2327",
+        "line-width": 1.5,
+        "line-dasharray": [0.6, 1.4],
+        "line-opacity": ["case", ["boolean", ["feature-state", "moved"], false], 1, 0],
+      },
+    },
+    "zip-pinned",
+  );
+  ZIP_LAYERS.push("zip-moved");
+}
+
+export function setMoved(map, zips) {
+  if (!map.getSource(ZIP_SOURCE)) return;
+  for (const zip of zips) map.setFeatureState({ source: ZIP_SOURCE, sourceLayer: ZIP_SOURCE, id: zip }, { moved: true });
 }
 
 const ZIP_LAYERS = ["zip-fill", "zip-outline", "zip-pinned", "zip-selected"];

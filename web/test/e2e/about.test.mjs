@@ -37,7 +37,8 @@ after(async () => {
 async function about(context = {}, route = null) {
   const page = await browser.newPage(context);
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  // The stack names the file and function that threw: a bare message can be just "Error".
+  page.on("pageerror", (error) => errors.push(error.stack || error.message));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     if (LIVE && BLOCKED_INLINE_SCRIPT.test(message.text())) return;

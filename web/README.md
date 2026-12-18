@@ -28,6 +28,11 @@ requests PMTiles depends on. `make web-dev` serves ranges correctly.
 | `src/contract.js` | Loads the delivered files and B22; refuses to render if they do not share one build |
 | `src/grid.js` | The ICD 5b.4 formula, compared in tests with `contract.grid_view`; the same formula for a ZIP code (`zipView`, ICD 5c.3) and for every ZIP code's map class at once (`zipMetricValues`) |
 | `src/change-grid.js` | The year-over-year view (ICD 5d.4, plan P4.9): `changeView` and `zipChangeView`, compared in tests with `contract.change_view` and `zip_change_view` on every view `make web-golden` writes |
+| `src/historical.js` | C30: the Historical page, the year-over-year comparison: the contract gate with B38, the map, the ZIP view's lazy load of B36, B39 and the ZIP tiles, the summary strip, search, CSV and the address |
+| `src/change-render.js` | C30: from the page's state to what it shows: each place's change view and class on B21's change scales, every ZIP code's figure (fast paths for the BAH views, each checked against `zipChangeView`), the summary, the caveats each place needs, the CSV rows |
+| `src/change-state.js` | C30: the page's state (`view` in place of the map's metric, no pinned places) and its address keys (`show=` names the view) |
+| `src/change-controls.js` | C30: Show (the four change views), Show by, rank, dependents, home type and housing; home type and housing are quieter, with B21's note, in the BAH views |
+| `src/change-panel.js` | C30: one place's two years and their change, the rate and market split, side statuses and the change caveats |
 | `src/classify.js` | The ICD section 6 class rule, and the choice of colour scale (D27) |
 | `src/state.js` | The one state object; every change is checked against the B21 lists |
 | `src/render.js` | State to classes, scale, notice and panel values, with no DOM |
@@ -39,9 +44,9 @@ requests PMTiles depends on. `make web-dev` serves ranges correctly.
 | `src/sources.js` | Map attribution, the footer and the Sources and method dialog (B21 sources, B22 build) |
 | `src/sheet.js` | On phones, the panel as a bottom sheet that drags down to a strip with the area's name, keeping the selection, and back up |
 | `src/compare.js` | The A/B comparison of up to two pinned areas, in the current selection and mode |
-| `src/format.js` | Dollar and percent display |
+| `src/format.js` | Dollar and percent display; signed changes in percent and in percentage points (C30) |
 | `src/map.js` | MapLibre setup, area layers, selection and pinned outlines, the value join, and the label tests joined to the basemap style (`withLandTests`, D39) |
-| `src/permalink.js` | C17: the selection in the address hash, read at start and on every hash change |
+| `src/permalink.js` | C17: the selection in the address hash, read at start and on every hash change; the comparison page passes its own keys (C30) |
 | `src/search.js` | C15: ZIP search on B32, loaded on first use and checked against the map's build |
 | `src/locate.js` | C15, C17: moves the map to an area, leaving room for the panel |
 | `src/export.js` | C19: the current view as CSV, one row per area, from `gridView` |
