@@ -6,7 +6,7 @@
   "unit": "USD per month (gross rent: rent plus tenant-paid utilities)",
   "input_file": "FY27_safmrs.xlsx",
   "input_sha256": "532d862a0a95ebb6ef7ff35a9a12924d2451a5fc985ca57a83fc334f229f0a8a",
-  "generated_at": "2026-12-18T00:59:56+00:00",
+  "generated_at": "2026-12-18T01:34:00+00:00",
   "header_map": {
     "sheet": "SAFMRs",
     "header_row": "1",

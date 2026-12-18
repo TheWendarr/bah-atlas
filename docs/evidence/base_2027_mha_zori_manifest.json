@@ -5,7 +5,7 @@
   "unit": "USD per month (asking rent, excludes utilities)",
   "input_file": "Zip_zori_uc_sfrcondomfr_sm_month.csv",
   "input_sha256": "36e2f6339cced1284281b31ae8917fb37f63359239a25d70de882813d8f39a9b",
-  "generated_at": "2026-12-18T00:59:53+00:00",
+  "generated_at": "2026-12-18T01:33:56+00:00",
   "window_requested": "2024-12:2025-11",
   "window_months_used": [
     "2024-12",
