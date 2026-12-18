@@ -194,7 +194,9 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
   baseline's rent and buy blocks. The baseline pays the year before's delivered BAH and
   cost share (delivery/<year-1>, checked against its SHA256SUMS) against costs from the
   same download with the window moved back twelve months (`make base-benchmarks` into
-  data/interim/base_<year>/, then build_grid.py and build_zip_grid.py on it). The
+  data/interim/base_<year>/, then build_grid.py and build_zip_grid.py on it). Its ZORI and
+  ZHVI medians are chain-linked to the current window over the ZIPs measured in both
+  (`zillow_to_mha.py --link-to`, plan P4.8), so Zillow's changing coverage is not a change. The
   reference formulas are `contract.change_view` and `contract.zip_change_view`.
 - `validate_handoff.py` — contract checks 3-8, independent of the builders: types
   and rounding, B7 codes against B20, B36 ZIPs against B35, every B20, B31 and B36
@@ -212,6 +214,15 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
   ZORI against SAFMR, the H1 and H2
   statistical caveats, and every caveat text the map shows. Writes
   `data/processed/qa/qa_YYYY.md` and its manifest; exit 1 if a check fails.
+- `change_evidence.py` — B40 (`make change-evidence`, after `make deliver`; plan P4.8):
+  evidence on the year-over-year change, not shown on the site. E0 sets each MHA's
+  change in the all-ZIP rent index beside the change over the ZIPs measured in both
+  windows (Zillow's coverage changes between windows); E1 the BAH change for every rank
+  and dependency status; E2 how BAH tracked rents (OLS, HC3); E3 MHAs crossing adequacy
+  1.00 and coverage 0.95, with the rate and market effects; E4 Moran's I and the LISA
+  transitions on the B16 specification. E1-E3 read only `delivery/<year>/`; a step
+  without its inputs is recorded as not run. Writes `docs/evidence/change_YYYY.md` and a
+  manifest that `make evidence` collects.
 
 ## Verifying a build
 
@@ -219,7 +230,8 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
 record: committed evidence copies, config hashes, the chain from fetched raw
 files through each stage, and, where `data/` holds pipeline output, the live
 files. Run it after `make evidence`; it should end with "all recorded hashes
-agree".
+agree". `make evidence` collects only the build year's files (a path that names
+another year is skipped), so an older year's outputs can stay under `data/`.
 
 ## End to end, and delivery
 

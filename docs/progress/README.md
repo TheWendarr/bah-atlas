@@ -22,7 +22,7 @@ One note per reporting week, each written against a planned milestone using the 
 
 ## How a note connects to the rest of the project
 
-Every task has a **stable node id** (`A1`–`A17`, `B1`–`B39`, `C1`–`C30`, `W1`–`W3`), and that id is the key everywhere:
+Every task has a **stable node id** (`A1`–`A17`, `B1`–`B40`, `C1`–`C30`, `W1`–`W3`), and that id is the key everywhere:
 
 | Where | How the id appears | Example |
 |---|---|---|

@@ -1,11 +1,11 @@
 {
   "node": "B16",
-  "generated_at": "2026-12-18T01:32:41+00:00",
+  "generated_at": "2026-12-18T20:24:40+00:00",
   "inputs": {
     "B6": "mha_2027.gpkg"
   },
   "input_sha256": {
-    "B6": "a64c18adde7ccec6b6c103af8579865ed4b07c41dc06f79ded224601002795b3"
+    "B6": "3efebf2170afe23def5ad100cc7a284d8a553586cf04bf436f09186271b43683"
   },
   "scope": {
     "rule": "CONUS only: MHA codes starting AK, HI, PR, GU, VI, AS, MP are excluded",

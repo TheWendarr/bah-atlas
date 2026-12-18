@@ -189,6 +189,55 @@ def load_rent_shares(path: Path) -> dict[str, float]:
         return {r["mha"].strip().upper(): float(r["rent_share"]) for r in reader}
 
 
+def chain_link(rows: list[dict], zip_values: dict[str, float], crosswalk: dict[str, str], folder: Path,
+               series: str) -> dict:
+    """Plan P4.8 (decision 18 Dec 2026): the restated year before, chain-linked to the current window.
+
+    An MHA median over whichever ZIPs Zillow measured moves when its coverage changes, so a
+    small MHA's change could be mostly a change of ZIPs. Here each MHA's value becomes
+        current median x median(this window, common ZIPs) / median(current window, common ZIPs)
+    over the ZIPs measured in both windows, so its change is the matched-ZIP change and the
+    current value is untouched. An MHA with no ZIP in both windows, or no current median, keeps
+    its all-ZIP median and is listed. The all-ZIP median is kept in <series>_median_all_zips.
+    The current files are recorded under chain_link, not as inputs: they share their names with
+    this run's own outputs, which verify_hashes keys by name within a run.
+    """
+    zip_path, mha_path = folder / f"zip_{series}.csv", folder / f"mha_{series}.csv"
+    for path in (zip_path, mha_path):
+        if not path.exists():
+            agg.die(TOOL, f"--link-to: {path} not found; build the current window first (`make {series}`)")
+    with zip_path.open(newline="", encoding="utf-8") as fh:
+        current_zip = {r["zip"]: float(r["value"]) for r in csv.DictReader(fh) if r["value"].strip()}
+    with mha_path.open(newline="", encoding="utf-8") as fh:
+        current_mha = {r["mha"]: float(r[f"{series}_median"]) for r in csv.DictReader(fh)
+                       if r[f"{series}_median"].strip()}
+    by_mha: dict[str, list[str]] = {}
+    for z in zip_values:
+        if z in crosswalk:
+            by_mha.setdefault(crosswalk[z], []).append(z)
+    linked, kept = 0, []
+    for r in rows:
+        r["median_all_zips"] = r["median"]
+        if r["median"] is None:
+            continue
+        common = sorted(z for z in by_mha.get(r["mha"], []) if z in current_zip)
+        if not common or r["mha"] not in current_mha:
+            kept.append(r["mha"])
+            continue
+        ratio = statistics.median(zip_values[z] for z in common) / statistics.median(current_zip[z] for z in common)
+        r["median"] = current_mha[r["mha"]] * ratio
+        r["zips_linked"] = len(common)
+        linked += 1
+    return {
+        "rule": "current median x median(this window, common ZIPs) / median(current window, common ZIPs)",
+        "decision": "plan P4.8, 18 Dec 2026: matched-ZIP baseline",
+        "files": {"zip": zip_path.name, "mha": mha_path.name, "folder": folder.name},
+        "sha256": {"zip": agg.sha256(zip_path), "mha": agg.sha256(mha_path)},
+        "linked": linked,
+        "kept_all_zip_median": kept,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--series", choices=sorted(SERIES), required=True)
@@ -199,6 +248,9 @@ def main() -> None:
     ap.add_argument("--window", help="YYYY-MM:YYYY-MM (default: BAH year from config/profiles.json)")
     ap.add_argument("--min-months", type=int, default=3, help="minimum months per ZIP (default 3)")
     ap.add_argument("--profiles", type=Path, default=config_file("profiles.json"))
+    ap.add_argument("--link-to", type=Path,
+                    help="plan P4.8: the current window's benchmark folder; chain-link each MHA median to it "
+                         "over the ZIPs measured in both windows (the restated year before only)")
     args = ap.parse_args()
 
     spec = SERIES[args.series]
@@ -219,6 +271,7 @@ def main() -> None:
     agg.fail_if(problems[:25] + ([f"... and {len(problems) - 25} more"] if len(problems) > 25 else []), TOOL)
 
     rows, agg_stats = agg.aggregate(zip_values, crosswalk)
+    link = chain_link(rows, zip_values, crosswalk, args.link_to, args.series) if args.link_to else None
     warnings: list[str] = []
     if short:
         warnings.append(f"{short} ZIP(s) had fewer than {args.min_months} months in the window and were left out")
@@ -239,9 +292,14 @@ def main() -> None:
             f"{s}_median": agg.fmt(r["median"]), f"{s}_mean": agg.fmt(r["mean"]),
             f"{s}_min": agg.fmt(r["min"]), f"{s}_max": agg.fmt(r["max"]),
         }
+        if link is not None:
+            out[f"{s}_median_all_zips"] = agg.fmt(r.get("median_all_zips"))
+            out["zips_linked"] = r.get("zips_linked", "")
         out_rows.append(out)
     fields = ["mha", "n_zips", "n_zips_with_data", "zip_coverage",
               f"{s}_median", f"{s}_mean", f"{s}_min", f"{s}_max"]
+    if link is not None:
+        fields += [f"{s}_median_all_zips", "zips_linked"]
 
     adjust_note = None
     if s == "zori":
@@ -278,7 +336,9 @@ def main() -> None:
         "window_requested": f"{window[0]}:{window[1]}",
         "window_months_used": window_months,
         "min_months_per_zip": args.min_months,
-        "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only",
+        "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only"
+                       + ("; then chain-linked to the current window (see chain_link)" if link else ""),
+        "chain_link": link,
         "utilities_adjustment": adjust_note,
         "crosswalk": cw_stats,
         "coverage": agg_stats,

@@ -156,6 +156,40 @@ class TestZillow(Fixture):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("--rate-components", p.stderr)
 
+    def test_restated_window_chain_links_to_the_current_one(self) -> None:
+        """Plan P4.8: --link-to makes the restated median follow the matched-ZIP change."""
+        head = ["RegionID", "SizeRank", "RegionName", "RegionType", "StateName", "State", "City", "Metro",
+                "CountyName", "2025-01-31", "2025-02-28", "2025-03-31", "2026-01-31", "2026-02-28", "2026-03-31"]
+        csv_path = write(self.d / "Zip_zori_two_years.csv", [
+            head,
+            [1, 1, "501", "zip", "", "NY", "", "", "", 1000, 1000, 1000, 1100, 1100, 1100],
+            [2, 2, "502", "zip", "", "NY", "", "", "", 2000, 2000, 2000, 2200, 2200, 2200],
+            [3, 3, "10001", "zip", "", "NY", "", "", "", 3000, 3000, 3000, 3300, 3300, 3300],
+            [4, 4, "10002", "zip", "", "NY", "", "", "", "", "", "", 1000, 1000, 1000],   # new in 2026
+        ])
+        common = ["--series", "zori", "--csv", str(csv_path), "--crosswalk", str(self.crosswalk),
+                  "--rate-components", str(self.components)]
+        cur, base = self.out / "cur", self.out / "base"
+        p = run("zillow_to_mha.py", *common, "--out", str(cur), "--window", "2026-01:2026-12")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        p = run("zillow_to_mha.py", *common, "--out", str(base), "--window", "2025-01:2025-12", "--link-to", str(cur))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        now = {r["mha"]: r for r in read(cur / "mha_zori.csv")}
+        then = {r["mha"]: r for r in read(base / "mha_zori.csv")}
+        # AA002: 2026 median(3300, 1000) = 2150; over the one ZIP in both, 3000 / 3300, so 2025 = 1954.55.
+        # Without the link it would be 3000, a 28% fall where the one matched ZIP rose 10%.
+        self.assertEqual(now["AA002"]["zori_median"], "2150.00")
+        self.assertEqual(then["AA002"]["zori_median"], "1954.55")
+        self.assertEqual(then["AA002"]["zori_median_all_zips"], "3000.00")
+        self.assertEqual(then["AA002"]["zips_linked"], "1")
+        self.assertEqual(then["AA002"]["zori_utilities_adjusted"], "2606.06")     # linked median / 0.75
+        # AA001: same ZIPs both years, so the link changes nothing.
+        self.assertEqual(then["AA001"]["zori_median"], then["AA001"]["zori_median_all_zips"])
+        man = json.loads((base / "mha_zori_manifest.json").read_text())
+        self.assertEqual(man["chain_link"]["linked"], 2)
+        self.assertIn("chain-linked", man["aggregation"])
+        self.assertNotIn("zori_median_all_zips", read(cur / "mha_zori.csv")[0])   # the current run is untouched
+
     def test_zhvi_b9_and_short_window(self) -> None:
         with self.zori.open(newline="") as fh:
             rows = list(csv.reader(fh))

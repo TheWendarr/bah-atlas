@@ -1,6 +1,6 @@
 {
   "node": "B6",
-  "generated_at": "2026-12-18T01:31:53+00:00",
+  "generated_at": "2026-12-18T20:23:56+00:00",
   "method": "ZCTA polygons dissolved to MHA through the DTMO ZIP-to-MHA crosswalk (direct zip == zcta match unless --zip-to-zcta is given); no DoD MHA polygons exist",
   "inputs": {
     "A2": "cb_2020_us_zcta520_500k.zip",
@@ -22,7 +22,7 @@
     "mha_2027.geojson"
   ],
   "output_sha256": {
-    "mha_2027.gpkg": "a64c18adde7ccec6b6c103af8579865ed4b07c41dc06f79ded224601002795b3",
+    "mha_2027.gpkg": "3efebf2170afe23def5ad100cc7a284d8a553586cf04bf436f09186271b43683",
     "mha_2027.geojson": "8bf0b8f8a66e491bf1ac1e891fff13ebb4add2709d5dee1d989b100ff130b178"
   }
 }

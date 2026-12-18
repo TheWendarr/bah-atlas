@@ -1,6 +1,6 @@
-2026-12-17 — 91 web tests, 91 passed, 0 failed
+2026-12-18 — 100 web tests, 100 passed, 0 failed
 
-make[2]: Entering directory '~/Coding/Cloned-Repos/bah-atlas'
+make[1]: Entering directory '~/Coding/Cloned-Repos/bah-atlas'
 python3 tools/grid_golden.py --year 2027
 grid_golden: 218,316 views in web/test/.golden/grid.jsonl
 grid_golden: 565,256 ZIP views in web/test/.golden/zipgrid.jsonl
@@ -11,556 +11,610 @@ TAP version 13
 # Subtest: methodology.html quotes numbers from the QA report
 ok 1 - methodology.html quotes numbers from the QA report
   ---
-  duration_ms: 1.622829
+  duration_ms: 1.188538
   type: 'test'
   ...
 # Subtest: every number methodology.html quotes equals the QA report (C21)
 ok 2 - every number methodology.html quotes equals the QA report (C21)
   ---
-  duration_ms: 0.309145
+  duration_ms: 0.226909
   type: 'test'
   ...
 # Subtest: both profiles' cross-check rows are quoted in full
 ok 3 - both profiles' cross-check rows are quoted in full
   ---
-  duration_ms: 0.266514
+  duration_ms: 0.206821
   type: 'test'
   ...
 # Subtest: the statements the page makes still stand in the QA report
 ok 4 - the statements the page makes still stand in the QA report
   ---
-  duration_ms: 0.415916
+  duration_ms: 0.289126
   type: 'test'
   ...
 # Subtest: every change view matches contract.change_view (P4.9)
 ok 5 - every change view matches contract.change_view (P4.9)
   ---
-  duration_ms: 2744.090542
+  duration_ms: 2473.938152
   type: 'test'
   ...
 # Subtest: every reference ZIP change view matches contract.zip_change_view (P4.9)
 ok 6 - every reference ZIP change view matches contract.zip_change_view (P4.9)
   ---
-  duration_ms: 6684.608476
+  duration_ms: 5625.708492
   type: 'test'
   ...
 # Subtest: rate effect + market effect = change in adequacy, apart from rounding (ICD 5d.4)
 ok 7 - rate effect + market effect = change in adequacy, apart from rounding (ICD 5d.4)
   ---
-  duration_ms: 99.215206
+  duration_ms: 89.264608
+  type: 'test'
+  ...
+# Subtest: the change formats sign every change and round half away from zero
+ok 8 - the change formats sign every change and round half away from zero
+  ---
+  duration_ms: 2.015422
+  type: 'test'
+  ...
+# Subtest: a B21 text is filled from the values it names, and an unknown name is left
+ok 9 - a B21 text is filled from the values it names, and an unknown name is left
+  ---
+  duration_ms: 0.235495
+  type: 'test'
+  ...
+# Subtest: the summary counts each place once and ignores places with no figure
+ok 10 - the summary counts each place once and ignores places with no figure
+  ---
+  duration_ms: 1.136158
+  type: 'test'
+  ...
+# Subtest: the page's state takes only B21's choices, and its address round-trips
+ok 11 - the page's state takes only B21's choices, and its address round-trips
+  ---
+  duration_ms: 104.258033
+  type: 'test'
+  ...
+# Subtest: each ZIP path gives zipChangeView's figure for every ZIP code
+ok 12 - each ZIP path gives zipChangeView's figure for every ZIP code
+  ---
+  duration_ms: 2411.830043
+  type: 'test'
+  ...
+# Subtest: each area's class is its change view's figure on B21's change scale
+ok 13 - each area's class is its change view's figure on B21's change scale
+  ---
+  duration_ms: 25.454971
+  type: 'test'
+  ...
+# Subtest: County Cost Groups are regrouped in the MHA view and compared on BAH in the ZIP view (option C)
+ok 14 - County Cost Groups are regrouped in the MHA view and compared on BAH in the ZIP view (option C)
+  ---
+  duration_ms: 13.28779
+  type: 'test'
+  ...
+# Subtest: each place gets the caveats its change calls for
+ok 15 - each place gets the caveats its change calls for
+  ---
+  duration_ms: 0.665578
+  type: 'test'
+  ...
+# Subtest: the CSV rows hold every place, with every figure from its change view
+ok 16 - the CSV rows hold every place, with every figure from its change view
+  ---
+  duration_ms: 268.782142
   type: 'test'
   ...
 # Subtest: a link round-trips every field of the state (C17)
-ok 8 - a link round-trips every field of the state (C17)
+ok 17 - a link round-trips every field of the state (C17)
   ---
-  duration_ms: 3.600639
+  duration_ms: 2.252249
   type: 'test'
   ...
 # Subtest: the default view writes the selection and the geography only (C17, C26)
-ok 9 - the default view writes the selection and the geography only (C17, C26)
+ok 18 - the default view writes the selection and the geography only (C17, C26)
   ---
-  duration_ms: 0.296862
+  duration_ms: 0.189037
   type: 'test'
   ...
 # Subtest: a bare visit takes the B21 default geography; a link without geo opens on MHAs (C26, D37)
-ok 10 - a bare visit takes the B21 default geography; a link without geo opens on MHAs (C26, D37)
+ok 19 - a bare visit takes the B21 default geography; a link without geo opens on MHAs (C26, D37)
   ---
-  duration_ms: 0.266584
+  duration_ms: 0.192674
   type: 'test'
   ...
 # Subtest: a link with bad or missing values falls back field by field (C17)
-ok 11 - a link with bad or missing values falls back field by field (C17)
+ok 20 - a link with bad or missing values falls back field by field (C17)
   ---
-  duration_ms: 1.045738
+  duration_ms: 0.240114
   type: 'test'
   ...
 # Subtest: a hash that is not valid percent-encoding is ignored, not thrown (C17)
-ok 12 - a hash that is not valid percent-encoding is ignored, not thrown (C17)
+ok 21 - a hash that is not valid percent-encoding is ignored, not thrown (C17)
   ---
-  duration_ms: 0.372194
+  duration_ms: 0.19569
   type: 'test'
   ...
 # Subtest: the map computes no cluster overlay, and an old clusters=on link opens the plain view (C16 scrapped)
-ok 13 - the map computes no cluster overlay, and an old clusters=on link opens the plain view (C16 scrapped)
+ok 22 - the map computes no cluster overlay, and an old clusters=on link opens the plain view (C16 scrapped)
   ---
-  duration_ms: 3.503115
+  duration_ms: 2.032544
   type: 'test'
   ...
 # Subtest: ZIP input accepts five digits or ZIP+4, nothing else (C15)
-ok 14 - ZIP input accepts five digits or ZIP+4, nothing else (C15)
+ok 23 - ZIP input accepts five digits or ZIP+4, nothing else (C15)
   ---
-  duration_ms: 0.401078
+  duration_ms: 0.178257
   type: 'test'
   ...
 # Subtest: every delivered ZIP finds its area: an MHA, a County Cost Group, the territory bucket (C15)
-ok 15 - every delivered ZIP finds its area: an MHA, a County Cost Group, the territory bucket (C15)
+ok 24 - every delivered ZIP finds its area: an MHA, a County Cost Group, the territory bucket (C15)
   ---
-  duration_ms: 9.173297
+  duration_ms: 6.385486
   type: 'test'
   ...
 # Subtest: an unknown ZIP and a malformed one say so and select nothing (C15)
-ok 16 - an unknown ZIP and a malformed one say so and select nothing (C15)
+ok 25 - an unknown ZIP and a malformed one say so and select nothing (C15)
   ---
-  duration_ms: 3.556446
+  duration_ms: 3.744321
   type: 'test'
   ...
 # Subtest: the ZIP list must come from the map's build and a known major version (C15, must 6)
-ok 17 - the ZIP list must come from the map's build and a known major version (C15, must 6)
+ok 26 - the ZIP list must come from the map's build and a known major version (C15, must 6)
   ---
-  duration_ms: 0.430484
+  duration_ms: 0.619041
   type: 'test'
   ...
 # Subtest: every area has a bounding box from the tiles, and only the territory bucket is too wide to fit (C15, C17)
-ok 18 - every area has a bounding box from the tiles, and only the territory bucket is too wide to fit (C15, C17)
+ok 27 - every area has a bounding box from the tiles, and only the territory bucket is too wide to fit (C15, C17)
   ---
-  duration_ms: 227.223351
+  duration_ms: 177.271707
   type: 'test'
   ...
 # Subtest: the CSV has one row per area and every value equals gridView (C19)
-ok 19 - the CSV has one row per area and every value equals gridView (C19)
+ok 28 - the CSV has one row per area and every value equals gridView (C19)
   ---
-  duration_ms: 7.003144
+  duration_ms: 6.433196
   type: 'test'
   ...
 # Subtest: the CSV parses back to the same rows (C19)
-ok 20 - the CSV parses back to the same rows (C19)
+ok 29 - the CSV parses back to the same rows (C19)
   ---
-  duration_ms: 13.744272
+  duration_ms: 8.442817
   type: 'test'
   ...
 # Subtest: a text cell that a spreadsheet would run as a formula is written as text (C19)
-ok 21 - a text cell that a spreadsheet would run as a formula is written as text (C19)
+ok 30 - a text cell that a spreadsheet would run as a formula is written as text (C19)
   ---
-  duration_ms: 4.093361
+  duration_ms: 2.540925
   type: 'test'
   ...
 # Subtest: a link in either view round-trips with its geography (C26)
-ok 22 - a link in either view round-trips with its geography (C26)
+ok 31 - a link in either view round-trips with its geography (C26)
   ---
-  duration_ms: 0.341035
+  duration_ms: 0.300629
   type: 'test'
   ...
 # Subtest: the ZIP-view CSV has one row per B36 ZIP, its MHA in `area`, and zipView's values (C28)
-ok 23 - the ZIP-view CSV has one row per B36 ZIP, its MHA in `area`, and zipView's values (C28)
+ok 32 - the ZIP-view CSV has one row per B36 ZIP, its MHA in `area`, and zipView's values (C28)
   ---
-  duration_ms: 107.193263
+  duration_ms: 86.376295
   type: 'test'
   ...
 # Subtest: the ZIP tiles hold exactly the B36 ZIPs, each inside its MHA's box (C27)
-ok 24 - the ZIP tiles hold exactly the B36 ZIPs, each inside its MHA's box (C27)
+ok 33 - the ZIP tiles hold exactly the B36 ZIPs, each inside its MHA's box (C27)
   ---
-  duration_ms: 3375.688776
+  duration_ms: 2918.016585
   type: 'test'
   ...
 # Subtest: every view matches contract.grid_view
-ok 25 - every view matches contract.grid_view
+ok 34 - every view matches contract.grid_view
   ---
-  duration_ms: 1218.743383
+  duration_ms: 1054.512118
   type: 'test'
   ...
 # Subtest: every reference ZIP view matches contract.zip_view
-ok 26 - every reference ZIP view matches contract.zip_view
+ok 35 - every reference ZIP view matches contract.zip_view
   ---
-  duration_ms: 2695.473202
+  duration_ms: 2366.528759
   type: 'test'
   ...
 # Subtest: a blended cost on an exact tie rounds half away from zero
-ok 27 - a blended cost on an exact tie rounds half away from zero
+ok 36 - a blended cost on an exact tie rounds half away from zero
   ---
-  duration_ms: 0.388264
+  duration_ms: 0.32795
   type: 'test'
   ...
 # Subtest: a small negative gap rounds to 0, not -0
-ok 28 - a small negative gap rounds to 0, not -0
+ok 37 - a small negative gap rounds to 0, not -0
   ---
-  duration_ms: 0.131749
+  duration_ms: 0.136188
   type: 'test'
   ...
 # Subtest: a view with no cost has null metrics and keeps its status
-ok 29 - a view with no cost has null metrics and keeps its status
+ok 38 - a view with no cost has null metrics and keeps its status
   ---
-  duration_ms: 0.208885
+  duration_ms: 0.202472
   type: 'test'
   ...
 # Subtest: the caveats of a blended view are the union of its home types
-ok 30 - the caveats of a blended view are the union of its home types
+ok 39 - the caveats of a blended view are the union of its home types
   ---
-  duration_ms: 0.094699
+  duration_ms: 0.091593
   type: 'test'
   ...
 # Subtest: a ZIP takes its MHA's BAH and its own costs
-ok 31 - a ZIP takes its MHA's BAH and its own costs
+ok 40 - a ZIP takes its MHA's BAH and its own costs
   ---
-  duration_ms: 0.142168
+  duration_ms: 0.113154
   type: 'test'
   ...
 # Subtest: no B21 text is written into web/src or the pages (X7)
-ok 32 - no B21 text is written into web/src or the pages (X7)
+ok 41 - no B21 text is written into web/src or the pages (X7)
   ---
-  duration_ms: 12.128406
+  duration_ms: 7.87874
   type: 'test'
   ...
 # Subtest: no B21 colour is written into web/src or the pages (X7)
-ok 33 - no B21 colour is written into web/src or the pages (X7)
+ok 42 - no B21 colour is written into web/src or the pages (X7)
   ---
-  duration_ms: 3.148153
+  duration_ms: 1.278668
   type: 'test'
   ...
 # Subtest: no B21 class breaks are written into web/src or the pages (X7)
-ok 34 - no B21 class breaks are written into web/src or the pages (X7)
+ok 43 - no B21 class breaks are written into web/src or the pages (X7)
   ---
-  duration_ms: 10.162929
+  duration_ms: 12.97565
   type: 'test'
   ...
 # Subtest: the style passes the MapLibre style specification
-ok 35 - the style passes the MapLibre style specification
+ok 44 - the style passes the MapLibre style specification
   ---
-  duration_ms: 41.269395
+  duration_ms: 30.226124
   type: 'test'
   ...
 # Subtest: the first label range ships for every font the layers use
-ok 36 - the first label range ships for every font the layers use
+ok 45 - the first label range ships for every font the layers use
   ---
-  duration_ms: 0.596047
+  duration_ms: 0.400969
   type: 'test'
   ...
 # Subtest: the sprite sheet ships at both pixel densities
-ok 37 - the sprite sheet ships at both pixel densities
+ok 46 - the sprite sheet ships at both pixel densities
   ---
-  duration_ms: 0.258559
+  duration_ms: 0.155804
   type: 'test'
   ...
 # Subtest: water, boundaries and labels draw above the place where the areas go
-ok 38 - water, boundaries and labels draw above the place where the areas go
+ok 47 - water, boundaries and labels draw above the place where the areas go
   ---
-  duration_ms: 0.330155
+  duration_ms: 0.282143
   type: 'test'
   ...
 # Subtest: the land polygons ship: a box, U.S. land, core and far for each region, and foreign land
-ok 39 - the land polygons ship: a box, U.S. land, core and far for each region, and foreign land
+ok 48 - the land polygons ship: a box, U.S. land, core and far for each region, and foreign land
   ---
-  duration_ms: 0.270392
+  duration_ms: 0.262677
   type: 'test'
   ...
 # Subtest: the ground draws water, foreign land, earth, then U.S. land, all below the areas
-ok 40 - the ground draws water, foreign land, earth, then U.S. land, all below the areas
+ok 49 - the ground draws water, foreign land, earth, then U.S. land, all below the areas
   ---
-  duration_ms: 0.26447
+  duration_ms: 0.192424
   type: 'test'
   ...
 # Subtest: every label but water names keeps to one side of the border
-ok 41 - every label but water names keeps to one side of the border
+ok 50 - every label but water names keeps to one side of the border
   ---
-  duration_ms: 0.318232
+  duration_ms: 0.273537
   type: 'test'
   ...
 # Subtest: with the land tests joined, the style still passes the specification
-ok 42 - with the land tests joined, the style still passes the specification
+ok 51 - with the land tests joined, the style still passes the specification
   ---
-  duration_ms: 100.611405
+  duration_ms: 74.647113
   type: 'test'
   ...
 # Subtest: the map still draws a style from before D39, with no land sources
-ok 43 - the map still draws a style from before D39, with no land sources
+ok 52 - the map still draws a style from before D39, with no land sources
   ---
-  duration_ms: 15.834044
+  duration_ms: 13.039661
   type: 'test'
   ...
 # Subtest: the system's dark set and the chosen dark set are the same (D41)
-ok 44 - the system's dark set and the chosen dark set are the same (D41)
+ok 53 - the system's dark set and the chosen dark set are the same (D41)
   ---
-  duration_ms: 2.879375
+  duration_ms: 2.331349
   type: 'test'
   ...
 # Subtest: every page loads the early theme script before its stylesheet, and has the switch (D41)
-ok 45 - every page loads the early theme script before its stylesheet, and has the switch (D41)
+ok 54 - every page loads the early theme script before its stylesheet, and has the switch (D41)
   ---
-  duration_ms: 0.711125
+  duration_ms: 0.411257
   type: 'test'
   ...
 # Subtest: the early script reads the same key and values as the theme module (D41)
-ok 46 - the early script reads the same key and values as the theme module (D41)
+ok 55 - the early script reads the same key and values as the theme module (D41)
   ---
-  duration_ms: 1.220719
+  duration_ms: 1.037092
   type: 'test'
   ...
 # Subtest: the dark theme sets every colour token the light theme sets
-ok 47 - the dark theme sets every colour token the light theme sets
+ok 56 - the dark theme sets every colour token the light theme sets
   ---
-  duration_ms: 0.310297
+  duration_ms: 0.21165
   type: 'test'
   ...
 # Subtest: text keeps 4.5:1 contrast on its grounds in both themes (X10)
-ok 48 - text keeps 4.5:1 contrast on its grounds in both themes (X10)
+ok 57 - text keeps 4.5:1 contrast on its grounds in both themes (X10)
   ---
-  duration_ms: 0.867951
+  duration_ms: 0.558286
   type: 'test'
   ...
 # Subtest: control edges and rules stay visible on the page ground in both themes
-ok 49 - control edges and rules stay visible on the page ground in both themes
+ok 58 - control edges and rules stay visible on the page ground in both themes
   ---
-  duration_ms: 0.201391
+  duration_ms: 0.155875
   type: 'test'
   ...
 # Subtest: the map's background before the style draws is the style's water, in both themes
-ok 50 - the map's background before the style draws is the style's water, in both themes
+ok 59 - the map's background before the style draws is the style's water, in both themes
   ---
-  duration_ms: 0.253509
+  duration_ms: 0.187254
   type: 'test'
   ...
 # Subtest: the style starts light and draws its ground from the theme
-ok 51 - the style starts light and draws its ground from the theme
+ok 60 - the style starts light and draws its ground from the theme
   ---
-  duration_ms: 0.307331
+  duration_ms: 0.232259
   type: 'test'
   ...
 # Subtest: the U.S. stays the lightest ground and foreign land the darkest, in both themes (D39)
-ok 52 - the U.S. stays the lightest ground and foreign land the darkest, in both themes (D39)
+ok 61 - the U.S. stays the lightest ground and foreign land the darkest, in both themes (D39)
   ---
-  duration_ms: 0.493353
+  duration_ms: 0.363297
   type: 'test'
   ...
 # Subtest: every page asks for both colour schemes and colours the browser bar for each
-ok 53 - every page asks for both colour schemes and colours the browser bar for each
+ok 62 - every page asks for both colour schemes and colours the browser bar for each
   ---
-  duration_ms: 0.727406
+  duration_ms: 0.497882
   type: 'test'
   ...
 # Subtest: the initial state is the B21 default view
-ok 54 - the initial state is the B21 default view
+ok 63 - the initial state is the B21 default view
   ---
-  duration_ms: 2.075335
+  duration_ms: 2.020671
   type: 'test'
   ...
 # Subtest: values outside the B21 lists fall back to the defaults and are reported
-ok 55 - values outside the B21 lists fall back to the defaults and are reported
+ok 64 - values outside the B21 lists fall back to the defaults and are reported
   ---
-  duration_ms: 0.462425
+  duration_ms: 0.371373
   type: 'test'
   ...
 # Subtest: a metric the grid cannot show falls back to the default metric
-ok 56 - a metric the grid cannot show falls back to the default metric
+ok 65 - a metric the grid cannot show falls back to the default metric
   ---
-  duration_ms: 0.151577
+  duration_ms: 0.112753
   type: 'test'
   ...
 # Subtest: the store tells subscribers the new and previous state
-ok 57 - the store tells subscribers the new and previous state
+ok 66 - the store tells subscribers the new and previous state
   ---
-  duration_ms: 0.336787
+  duration_ms: 0.264961
   type: 'test'
   ...
 # Subtest: an off-standard view uses the metric's wider scale and its own labels (D27)
-ok 58 - an off-standard view uses the metric's wider scale and its own labels (D27)
+ok 67 - an off-standard view uses the metric's wider scale and its own labels (D27)
   ---
-  duration_ms: 0.206089
+  duration_ms: 0.15356
   type: 'test'
   ...
 # Subtest: every one of the 322 selections gets a filled notice in the right wording (C25)
-ok 59 - every one of the 322 selections gets a filled notice in the right wording (C25)
+ok 68 - every one of the 322 selections gets a filled notice in the right wording (C25)
   ---
-  duration_ms: 219.280821
+  duration_ms: 184.553178
   type: 'test'
   ...
 # Subtest: the anchor home type of a rank is a statutory view (E-5 with dependents, 2 BR townhouse)
-ok 60 - the anchor home type of a rank is a statutory view (E-5 with dependents, 2 BR townhouse)
+ok 69 - the anchor home type of a rank is a statutory view (E-5 with dependents, 2 BR townhouse)
   ---
-  duration_ms: 0.807848
+  duration_ms: 0.691919
   type: 'test'
   ...
 # Subtest: the default view classes match the delivered values
-ok 61 - the default view classes match the delivered values
+ok 70 - the default view classes match the delivered values
   ---
-  duration_ms: 2.92929
+  duration_ms: 2.923268
   type: 'test'
   ...
 # Subtest: a selected area carries one view per mode, equal to the payload for E-5 with dependents
-ok 62 - a selected area carries one view per mode, equal to the payload for E-5 with dependents
+ok 71 - a selected area carries one view per mode, equal to the payload for E-5 with dependents
   ---
-  duration_ms: 1.608362
+  duration_ms: 1.031511
   type: 'test'
   ...
 # Subtest: buy-mode PITI equals B20's own_housing_monthly for both research profiles in every area (C11)
-ok 63 - buy-mode PITI equals B20's own_housing_monthly for both research profiles in every area (C11)
+ok 72 - buy-mode PITI equals B20's own_housing_monthly for both research profiles in every area (C11)
   ---
-  duration_ms: 3.757586
+  duration_ms: 2.788774
   type: 'test'
   ...
 # Subtest: rent views carry no PITI
-ok 64 - rent views carry no PITI
+ok 73 - rent views carry no PITI
   ---
-  duration_ms: 0.294046
+  duration_ms: 0.157537
   type: 'test'
   ...
 # Subtest: pinned areas keep known codes, once each, at most two (C12)
-ok 65 - pinned areas keep known codes, once each, at most two (C12)
+ok 74 - pinned areas keep known codes, once each, at most two (C12)
   ---
-  duration_ms: 0.22724
+  duration_ms: 0.16929
   type: 'test'
   ...
 # Subtest: each pinned area is computed in the current mode and follows the controls (C12)
-ok 66 - each pinned area is computed in the current mode and follows the controls (C12)
+ok 75 - each pinned area is computed in the current mode and follows the controls (C12)
   ---
-  duration_ms: 1.44369
+  duration_ms: 1.275853
   type: 'test'
   ...
 # Subtest: every B21 data window belongs to a B21 source (C20)
-ok 67 - every B21 data window belongs to a B21 source (C20)
+ok 76 - every B21 data window belongs to a B21 source (C20)
   ---
-  duration_ms: 0.167818
+  duration_ms: 0.135487
   type: 'test'
   ...
 # Subtest: the Sources page places every B21 source in exactly one group (C20)
-ok 68 - the Sources page places every B21 source in exactly one group (C20)
+ok 77 - the Sources page places every B21 source in exactly one group (C20)
   ---
-  duration_ms: 0.113535
+  duration_ms: 0.11646
   type: 'test'
   ...
 # Subtest: a data window reads in words, and other periods are left as they are
-ok 69 - a data window reads in words, and other periods are left as they are
+ok 78 - a data window reads in words, and other periods are left as they are
   ---
-  duration_ms: 0.187274
+  duration_ms: 0.175382
   type: 'test'
   ...
 # Subtest: the map credits each provider whose licence asks for attribution, once (C20)
-ok 70 - the map credits each provider whose licence asks for attribution, once (C20)
+ok 79 - the map credits each provider whose licence asks for attribution, once (C20)
   ---
-  duration_ms: 0.299557
+  duration_ms: 0.286762
   type: 'test'
   ...
 # Subtest: B21 offers the MHA and the ZIP view, and opens on ZIP codes (D37)
-ok 71 - B21 offers the MHA and the ZIP view, and opens on ZIP codes (D37)
+ok 80 - B21 offers the MHA and the ZIP view, and opens on ZIP codes (D37)
   ---
-  duration_ms: 0.099428
+  duration_ms: 0.095621
   type: 'test'
   ...
 # Subtest: a ZIP code is kept in the ZIP view and becomes its MHA outside it
-ok 72 - a ZIP code is kept in the ZIP view and becomes its MHA outside it
+ok 81 - a ZIP code is kept in the ZIP view and becomes its MHA outside it
   ---
-  duration_ms: 0.282364
+  duration_ms: 0.283025
   type: 'test'
   ...
 # Subtest: the store checks ZIP codes again when B36 arrives
-ok 73 - the store checks ZIP codes again when B36 arrives
+ok 82 - the store checks ZIP codes again when B36 arrives
   ---
-  duration_ms: 0.116821
+  duration_ms: 0.128733
   type: 'test'
   ...
 # Subtest: the ZIP view classes every B36 ZIP by the same rule and scale
-ok 74 - the ZIP view classes every B36 ZIP by the same rule and scale
+ok 83 - the ZIP view classes every B36 ZIP by the same rule and scale
   ---
-  duration_ms: 25.869622
+  duration_ms: 23.034222
   type: 'test'
   ...
 # Subtest: every ZIP view carries BAH from its MHA
-ok 75 - every ZIP view carries BAH from its MHA
+ok 84 - every ZIP view carries BAH from its MHA
   ---
-  duration_ms: 6.188533
+  duration_ms: 6.033501
   type: 'test'
   ...
 # Subtest: the map's fast ZIP values equal zipView for every ZIP code (C27)
-ok 76 - the map's fast ZIP values equal zipView for every ZIP code (C27)
+ok 85 - the map's fast ZIP values equal zipView for every ZIP code (C27)
   ---
-  duration_ms: 319.2534
+  duration_ms: 243.958735
   type: 'test'
   ...
 # Subtest: a value equal to a break falls in the class above
-ok 77 - a value equal to a break falls in the class above
+ok 86 - a value equal to a break falls in the class above
   ---
-  duration_ms: 2.119989
+  duration_ms: 1.212183
   type: 'test'
   ...
 # Subtest: values below the first break and above the last take the end classes
-ok 78 - values below the first break and above the last take the end classes
+ok 87 - values below the first break and above the last take the end classes
   ---
-  duration_ms: 0.247238
+  duration_ms: 0.169381
   type: 'test'
   ...
 # Subtest: null has no class
-ok 79 - null has no class
+ok 88 - null has no class
   ---
-  duration_ms: 0.117252
+  duration_ms: 0.07954
   type: 'test'
   ...
 # Subtest: B23's two rounding cases classify on the rounded value
-ok 80 - B23's two rounding cases classify on the rounded value
+ok 89 - B23's two rounding cases classify on the rounded value
   ---
-  duration_ms: 0.112082
+  duration_ms: 0.081584
   type: 'test'
   ...
 # Subtest: a percent rounds a tie half away from zero, as the contract rounds
-ok 81 - a percent rounds a tie half away from zero, as the contract rounds
+ok 90 - a percent rounds a tie half away from zero, as the contract rounds
   ---
-  duration_ms: 0.264821
+  duration_ms: 0.193867
   type: 'test'
   ...
 # Subtest: a percent away from a tie, a whole ratio and a missing value read as before
-ok 82 - a percent away from a tie, a whole ratio and a missing value read as before
+ok 91 - a percent away from a tie, a whole ratio and a missing value read as before
   ---
-  duration_ms: 0.159512
+  duration_ms: 0.12679
   type: 'test'
   ...
 # Subtest: a negative percent takes the same minus sign as a dollar value, and never reads -0.0%
-ok 83 - a negative percent takes the same minus sign as a dollar value, and never reads -0.0%
+ok 92 - a negative percent takes the same minus sign as a dollar value, and never reads -0.0%
   ---
-  duration_ms: 0.832905
+  duration_ms: 0.532918
   type: 'test'
   ...
 # Subtest: matching files pass
-ok 84 - matching files pass
+ok 93 - matching files pass
   ---
-  duration_ms: 1.520355
+  duration_ms: 1.045226
   type: 'test'
   ...
 # Subtest: a minor version step passes
-ok 85 - a minor version step passes
+ok 94 - a minor version step passes
   ---
-  duration_ms: 0.420685
+  duration_ms: 0.399074
   type: 'test'
   ...
 # Subtest: a different build id is refused
-ok 86 - a different build id is refused
+ok 95 - a different build id is refused
   ---
-  duration_ms: 0.566321
+  duration_ms: 0.389977
   type: 'test'
   ...
 # Subtest: another major version is refused
-ok 87 - another major version is refused
+ok 96 - another major version is refused
   ---
-  duration_ms: 0.234073
+  duration_ms: 0.162217
   type: 'test'
   ...
 # Subtest: the build manifest whose hash is the build id passes
-ok 88 - the build manifest whose hash is the build id passes
+ok 97 - the build manifest whose hash is the build id passes
   ---
-  duration_ms: 0.188226
+  duration_ms: 0.131007
   type: 'test'
   ...
 # Subtest: a build manifest from another build is refused
-ok 89 - a build manifest from another build is refused
+ok 98 - a build manifest from another build is refused
   ---
-  duration_ms: 0.12164
+  duration_ms: 0.088568
   type: 'test'
   ...
 # Subtest: a build manifest of another major version is refused
-ok 90 - a build manifest of another major version is refused
+ok 99 - a build manifest of another major version is refused
   ---
-  duration_ms: 0.105419
+  duration_ms: 0.122211
   type: 'test'
   ...
 # Subtest: the delivered build manifest hashes to the delivered build id
-ok 91 - the delivered build manifest hashes to the delivered build id
+ok 100 - the delivered build manifest hashes to the delivered build id
   ---
-  duration_ms: 17.665477
+  duration_ms: 14.052246
   type: 'test'
   ...
-1..91
-# tests 91
+1..100
+# tests 100
 # suites 0
-# pass 91
+# pass 100
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 9684.298221
-make[2]: Leaving directory '~/Coding/Cloned-Repos/bah-atlas'
+# duration_ms 8316.468739
+make[1]: Leaving directory '~/Coding/Cloned-Repos/bah-atlas'

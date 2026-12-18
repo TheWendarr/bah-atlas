@@ -123,6 +123,7 @@ make verify         # check every recorded SHA-256 against configs, evidence and
 make qa             # QA / validation report (B23) in data/processed/qa
 make layer2         # all of the above from data/raw (no fetch), end to end, with evidence and checks
 make deliver-check  # the six D10 gates; `make deliver` copies the handoff into delivery/ when they pass
+make change-evidence  # year-over-year change evidence E0-E4 (B40), after `make deliver`
 ```
 
 `make all` runs check-config, geometry, non-mha, components, tiles, benchmarks, metrics,

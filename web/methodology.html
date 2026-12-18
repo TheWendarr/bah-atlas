@@ -27,8 +27,9 @@
      delivered build.
 
   Numbers quoted by hand from evidence files carry data-evidence="<file>#<key>".
-  test/about.test.mjs checks each one against that file, so a new delivery that
-  changes a number fails the tests until this page is updated.
+  test/about.test.mjs checks each one against that file (test/change-note.test.mjs for
+  docs/evidence/change_2027.md), so a new delivery that changes a number fails the tests
+  until this page is updated.
 -->
 <header class="site-header">
   <p class="site-title"><a href="./">BAH Atlas</a></p>
@@ -61,6 +62,7 @@
       <li><a href="#standards">Housing standards</a></li>
       <li><a href="#window">Time window</a></li>
       <li><a href="#comparing-years">Comparing years</a></li>
+      <li><a href="#changed-2027">What changed in 2027</a></li>
       <li><a href="#results">Research findings</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#caveats">Caveats on the map</a></li>
@@ -185,12 +187,72 @@
         from the same downloads with the window moved back twelve months, on the later year's
         areas, at the earlier year's BAH and cost share. That way Zillow's later revisions
         cannot show up as a change.</p>
+      <p>Zillow does not measure the same ZIP codes every year, and an area's rent and home value
+        are medians over the ZIP codes it measures. So each area's earlier year is linked to the
+        later one over the ZIP codes measured in both: a ZIP code Zillow adds or drops cannot show
+        up as a change either.</p>
       <div class="formula left">
         <p><strong>Change in adequacy</strong> = rate effect + market effect</p>
         <p class="mono">rate effect = (BAH₂ + share₂ − BAH₁ − share₁) ÷ cost₂</p>
         <p class="mono">market effect = (BAH₁ + share₁) × (1 ÷ cost₂ − 1 ÷ cost₁)</p>
       </div>
       <p style="margin-top: 10px">The rate effect is what the new rates did. The market effect is what local prices did.</p>
+    </div>
+  </section>
+
+  <section id="changed-2027" aria-labelledby="changed-title">
+    <h2 id="changed-title">What changed in 2027</h2>
+    <div class="prose" data-prose="changed-2027">
+      <p>DoD's 2027 rates took effect on 1 January 2027. DoD reported an average increase of
+        2.3%, weighted by where members live. Counting each area once, across the
+        <span data-evidence="change_2027.md#e1-areas">299</span> Military Housing Areas compared
+        in both years and every rank, with and without dependents, the median rate rose
+        <span data-evidence="change_2027.md#e1-median">2.03%</span> and the mean
+        <span data-evidence="change_2027.md#e1-mean">2.22%</span>.
+        <span data-evidence="change_2027.md#e1-fell">3,698</span> of the
+        <span data-evidence="change_2027.md#e1-rates">13,754</span> rates went down, in
+        <span data-evidence="change_2027.md#e1-fell-areas">143</span> areas. A member who stays
+        eligible at the same location keeps the higher 2026 rate, so a lower rate reaches only
+        members who arrive on or after 1 January 2027.</p>
+      <p>Rents rose faster than BAH. Over the ZIP codes Zillow measured in both years, the
+        median area's rent index rose <span data-evidence="change_2027.md#e0-rent-median">3.2%</span>.
+        For an E-5 with dependents renting the DoD standard home, adequacy fell by a median of
+        <span data-evidence="change_2027.md#e3-e5-rent-change">1.6</span> points: the new rates
+        added <span data-evidence="change_2027.md#e3-e5-rent-rate">1.7</span> points and local
+        rents took away <span data-evidence="change_2027.md#e3-e5-rent-market">3.6</span>. The
+        number of areas where BAH and the member's cost share fall short of the local rent went
+        from <span data-evidence="change_2027.md#e3-e5-rent-below-before">26</span> to
+        <span data-evidence="change_2027.md#e3-e5-rent-below-now">31</span> for an E-5, and from
+        <span data-evidence="change_2027.md#e3-o3-rent-below-before">48</span> to
+        <span data-evidence="change_2027.md#e3-o3-rent-below-now">66</span> for an O-3 with
+        dependents.</p>
+      <p>Buying moved the other way. Home values changed little (median
+        <span data-evidence="change_2027.md#e0-value-median">1.6%</span>), so for an E-5 buying
+        with a VA loan adequacy rose by a median of
+        <span data-evidence="change_2027.md#e3-e5-buy-change">1.3</span> points, and the areas
+        that fall short went from <span data-evidence="change_2027.md#e3-e5-buy-below-before">170</span>
+        to <span data-evidence="change_2027.md#e3-e5-buy-below-now">163</span>.</p>
+      <p>BAH followed local rents, but loosely. Across areas, a rent rise one point larger went
+        with a BAH rise <span data-evidence="change_2027.md#e2-slope">0.35</span> points larger,
+        and rent explains about <span data-evidence="change_2027.md#e2-r2">12%</span> of the
+        spread in BAH changes. DoD sets each year's rates from rental data gathered during the
+        year before, so a one-year comparison against Zillow's twelve months can show a lag
+        rather than a shortfall. The rate changes were strongly clustered in space (Moran's I
+        <span data-evidence="change_2027.md#e4-bah-moran">0.2955</span>); the change in adequacy
+        only weakly (<span data-evidence="change_2027.md#e4-adequacy-moran">0.0801</span>), and
+        the areas where BAH goes furthest or least far mostly stayed where they were:
+        <span data-evidence="change_2027.md#e4-kept">253</span> of
+        <span data-evidence="change_2027.md#e4-kept-of">274</span> areas kept their local
+        cluster class.</p>
+      <p>One correction went into these figures before publication. Zillow measured more ZIP
+        codes in the later twelve months than in the earlier ones, and an area's rent is a median
+        over the ZIP codes measured. In
+        <span data-evidence="change_2027.md#e0-rent-flagged">49</span> of
+        <span data-evidence="change_2027.md#e0-rent-both">279</span> areas, the change in which
+        ZIP codes were measured moved the rent change by five points or more. The comparison is
+        therefore made over the ZIP codes measured in both years. The full results are in the
+        project's
+        <a href="https://github.com/TheWendarr/bah-atlas/blob/main/docs/evidence/change_2027.md">change evidence file</a>.</p>
     </div>
   </section>
 

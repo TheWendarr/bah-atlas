@@ -54,6 +54,9 @@ FIO_XLSX ?= data/raw/Supporting_Underlying_Metrics_and_Disclaimer_for_Analyses_o
 # `make set-year`), or the BAH calendar year when the config has none (the 2026 build).
 WINDOW   ?=
 WINDOW_ARG = $(if $(WINDOW),--window $(WINDOW),)
+# Plan P4.8 (decision 18 Dec 2026): the restated year before chain-links its ZORI and ZHVI
+# MHA medians to the current window over the ZIPs measured in both (base-benchmarks sets LINK).
+LINK_ARG = $(if $(LINK),--link-to $(LINK),)
 
 # Year-over-year change (plan P4, ICD 5d): from 2027 the build also restates the year before
 # (P4-D1 A). BASE_DIR holds that run, kept apart from the current one (verify_hashes reads
@@ -166,12 +169,12 @@ benchmarks: zori zhvi safmr taxins ownership standards rent-types own-types zip-
 zori:
 	$(PYTHON) pipeline/benchmarks/zillow_to_mha.py --series zori --csv $(ZORI_CSV) \
 		--crosswalk $(INTERIM)/zip_mha.csv --rate-components $(INTERIM)/rate_components.csv \
-		--out $(BENCH) $(WINDOW_ARG)
+		--out $(BENCH) $(WINDOW_ARG) $(LINK_ARG)
 
 # A4 -> B9: ZHVI at MHA.
 zhvi:
 	$(PYTHON) pipeline/benchmarks/zillow_to_mha.py --series zhvi --csv $(ZHVI_CSV) \
-		--crosswalk $(INTERIM)/zip_mha.csv --out $(BENCH) $(WINDOW_ARG)
+		--crosswalk $(INTERIM)/zip_mha.csv --out $(BENCH) $(WINDOW_ARG) $(LINK_ARG)
 
 # A5 -> B10: 0-4 bedroom SAFMRs at MHA.
 safmr:
@@ -222,12 +225,14 @@ zip-rent: rent-types
 # The cost stages again, on the same download with the window moved back twelve months
 # (tools/base_window.py) and on the current year's geography, into BASE_DIR. Every other
 # input is the current build's (B5 rent shares, SAFMR bedroom ratios, A8), so the two years
-# differ only where the market moved. `make handoff` turns it into B38 and B39.
+# differ only where the market moved. ZORI and ZHVI are chain-linked to the current window over
+# the ZIPs measured in both (plan P4.8, LINK), so Zillow's changing coverage is not counted as
+# a change. `make handoff` turns it into B38 and B39.
 # Skipped for a year with no delivered year before it.
 base-benchmarks:
 ifeq ($(CHANGE),yes)
 	$(MAKE) zori zhvi safmr taxins ownership rent-types own-types zip-rent zip-own \
-		BENCH=$(BASE_DIR)/benchmarks WINDOW=$$($(PYTHON) tools/base_window.py)
+		BENCH=$(BASE_DIR)/benchmarks WINDOW=$$($(PYTHON) tools/base_window.py) LINK=$(BENCH)
 else
 	@echo "base-benchmarks: no $(BASE_DELIVERY)/grid_$(BASE_YEAR).json, so $(YEAR) has no year-over-year change; skipped"
 endif
@@ -428,6 +433,7 @@ clean:
 
 # --- Project tracking (living WBS) -------------------------------------------
 # Source of truth: docs/wbs/nodes.csv and docs/wbs/milestones.csv.
+.PHONY: change-evidence
 .PHONY: wbs wbs-week wbs-show start done scrap wbs-sync wbs-sync-dry evidence verify hooks host-check site-check web-e2e-live web-deps web-build web-dev web-style web-golden web-test web-e2e web-perf
 
 # Mark nodes in progress / complete / scrapped and regenerate docs/WBS.md and the
@@ -459,7 +465,18 @@ wbs-week:
 # Copy pipeline manifests and the unit-test result into docs/evidence/ so
 # progress notes can link to results. Run after the pipeline, before wbs-week.
 evidence:
-	$(PYTHON) tools/collect_evidence.py
+	$(PYTHON) tools/collect_evidence.py --year $(YEAR)
+
+# B40 (plan P4.8): evidence on the year-over-year change, after the delivery. E1-E3 read
+# delivery/$(YEAR); E0 needs both rent-index runs and E4 the MHA polygons, so the full run is
+# on the build machine. Then `make evidence` copies its manifest into docs/evidence/.
+CHANGE_EVIDENCE ?= data/interim/change_$(YEAR)
+EVIDENCE_PERMUTATIONS ?= 9999
+change-evidence:
+	$(PYTHON) pipeline/qa/change_evidence.py --year $(YEAR) --delivery $(DELIVERY) \
+		--bench $(BENCH) --base-bench $(BASE_DIR)/benchmarks --geometry $(PROCESSED)/mha_$(YEAR).gpkg \
+		--out $(CHANGE_EVIDENCE) --report docs/evidence/change_$(YEAR).md \
+		--permutations $(EVIDENCE_PERMUTATIONS) --seed $(YEAR)
 
 # C1, C4, C24: check that a host serves a PMTiles archive correctly by range.
 #   make host-check URL=https://tiles.bah-atlas.com/areas_2026.c79d3723.pmtiles
