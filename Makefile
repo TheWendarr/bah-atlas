@@ -428,6 +428,7 @@ clean:
 
 # --- Project tracking (living WBS) -------------------------------------------
 # Source of truth: docs/wbs/nodes.csv and docs/wbs/milestones.csv.
+.PHONY: change-evidence
 .PHONY: wbs wbs-week wbs-show start done scrap wbs-sync wbs-sync-dry evidence verify hooks host-check site-check web-e2e-live web-deps web-build web-dev web-style web-golden web-test web-e2e web-perf
 
 # Mark nodes in progress / complete / scrapped and regenerate docs/WBS.md and the
@@ -459,7 +460,18 @@ wbs-week:
 # Copy pipeline manifests and the unit-test result into docs/evidence/ so
 # progress notes can link to results. Run after the pipeline, before wbs-week.
 evidence:
-	$(PYTHON) tools/collect_evidence.py
+	$(PYTHON) tools/collect_evidence.py --year $(YEAR)
+
+# B40 (plan P4.8): evidence on the year-over-year change, after the delivery. E1-E3 read
+# delivery/$(YEAR); E0 needs both rent-index runs and E4 the MHA polygons, so the full run is
+# on the build machine. Then `make evidence` copies its manifest into docs/evidence/.
+CHANGE_EVIDENCE ?= data/interim/change_$(YEAR)
+EVIDENCE_PERMUTATIONS ?= 9999
+change-evidence:
+	$(PYTHON) pipeline/qa/change_evidence.py --year $(YEAR) --delivery $(DELIVERY) \
+		--bench $(BENCH) --base-bench $(BASE_DIR)/benchmarks --geometry $(PROCESSED)/mha_$(YEAR).gpkg \
+		--out $(CHANGE_EVIDENCE) --report docs/evidence/change_$(YEAR).md \
+		--permutations $(EVIDENCE_PERMUTATIONS) --seed $(YEAR)
 
 # C1, C4, C24: check that a host serves a PMTiles archive correctly by range.
 #   make host-check URL=https://tiles.bah-atlas.com/areas_2026.c79d3723.pmtiles

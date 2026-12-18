@@ -21,9 +21,15 @@ copies them into docs/evidence/, where they are committed and linkable.
 File names stay the same from week to week, so `git log -p docs/evidence/` shows
 how the results changed over the project.
 
+Only the build year's files are collected (`--year`, default the config's bah_year): a path
+that names a year must name this one (bah_2027/, base_2027/, mha_2027_manifest.json); a path
+that names none (data/raw/fetch_manifest.json) is shared. Another year's outputs left under
+data/ are skipped, so two years can sit side by side without clashing in index.csv.
+
 Usage:
     python tools/collect_evidence.py            (or: make evidence)
     python tools/collect_evidence.py --no-tests
+    python tools/collect_evidence.py --year 2027
 
 Stdlib only.
 """
@@ -85,11 +91,25 @@ def run_of(source: str) -> str:
     return parts[2] if len(parts) > 3 and parts[:2] == ["data", "interim"] and parts[2].startswith("base_") else ""
 
 
-def collect() -> list[dict]:
+YEAR_TOKEN = re.compile(r"(?<!\d)(20\d{2})(?!\d)")
+
+
+def in_year(source: str, year: int | None) -> bool:
+    """True when a data/ path belongs to the build year: it names no year, or names this one."""
+    if year is None:
+        return True
+    years = set(YEAR_TOKEN.findall(source))
+    return not years or str(year) in years
+
+
+def collect(year: int | None = None) -> list[dict]:
     OUT.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
     used: set[str] = set()
     for src in sorted(DATA.rglob("*manifest*.json")):
+        if not in_year(src.relative_to(ROOT).as_posix(), year):
+            print(f"  skip {src.relative_to(ROOT)} (another year than {year})")
+            continue
         if src.stat().st_size > MAX_BYTES:
             print(f"  skip {src.relative_to(ROOT)} (over {MAX_BYTES // 1000} kB)")
             continue
@@ -118,7 +138,7 @@ def collect() -> list[dict]:
             "copy_sha256": hashlib.sha256((OUT / name).read_bytes()).hexdigest(),
         })
         print(f"  {src.relative_to(ROOT)} -> docs/evidence/{name}  [{rows[-1]['nodes'] or 'no node id'}]")
-    rows += collect_maps(used)
+    rows += collect_maps(used, year)
     with (OUT / "index.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=["file", "nodes", "source", "generated_at", "sha256", "copy_sha256"])
         wr.writeheader()
@@ -126,10 +146,12 @@ def collect() -> list[dict]:
     return rows
 
 
-def collect_maps(used: set[str]) -> list[dict]:
+def collect_maps(used: set[str], year: int | None = None) -> list[dict]:
     """Copy result maps (*_map.png) and credit each to the manifest that lists it as an output."""
     rows: list[dict] = []
     for src in sorted(DATA.rglob("*_map.png")):
+        if not in_year(src.relative_to(ROOT).as_posix(), year):
+            continue
         if src.stat().st_size > MAX_BYTES:
             print(f"  skip {src.relative_to(ROOT)} (over {MAX_BYTES // 1000} kB)")
             continue
@@ -192,12 +214,18 @@ def run_web_tests() -> str | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-tests", action="store_true", help="skip running the unit tests")
+    ap.add_argument("--year", type=int, default=None,
+                    help="collect only this build year's files (default: the config's bah_year)")
     args = ap.parse_args()
+    if args.year is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+        from configpath import config_file  # noqa: E402
+        args.year = json.loads(config_file("profiles.json").read_text(encoding="utf-8"))["bah_year"]
     if not DATA.is_dir():
         sys.exit("collect_evidence: no data/ folder; run the pipeline first")
     print("Pipeline manifests")
     if has_manifests():
-        rows = collect()
+        rows = collect(args.year)
         maps = sum(r["file"].endswith(".png") for r in rows)
         print(f"copied {len(rows) - maps} manifest(s) and {maps} map(s) to docs/evidence/")
     else:

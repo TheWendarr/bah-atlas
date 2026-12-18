@@ -69,15 +69,19 @@ class CollectEvidenceTest(unittest.TestCase):
         self.assertIn("left as they are", printed)
 
     def test_pipeline_output_rewrites_the_index_from_the_manifests(self) -> None:
-        stage = self.data / "interim" / "bah_2026"
-        stage.mkdir(parents=True)
-        (stage / "manifest.json").write_text(json.dumps({"nodes": ["B1", "B2"], "ingested_at_utc": "t"}),
-                                             encoding="utf-8")
+        # The build year's stage is collected; another year's, left under data/, is not.
+        year = json.loads((Path(__file__).resolve().parents[1] / "config" / "profiles.json").read_text(encoding="utf-8"))["bah_year"]
+        for y, nodes in ((year, ["B1", "B2"]), (year - 1, ["B1"])):
+            stage = self.data / "interim" / f"bah_{y}"
+            stage.mkdir(parents=True)
+            (stage / "manifest.json").write_text(json.dumps({"nodes": nodes, "ingested_at_utc": "t"}),
+                                                 encoding="utf-8")
         self.run_main()
         rows = self.index_rows()
-        self.assertEqual([r["file"] for r in rows], ["bah_2026_manifest.json"])
+        self.assertEqual([r["file"] for r in rows], [f"bah_{year}_manifest.json"])
         self.assertEqual(rows[0]["nodes"], "B1 B2")
-        self.assertTrue((self.out / "bah_2026_manifest.json").exists())
+        self.assertTrue((self.out / f"bah_{year}_manifest.json").exists())
+        self.assertFalse((self.out / f"bah_{year - 1}_manifest.json").exists())
 
 
 class WbsStatusTest(unittest.TestCase):
