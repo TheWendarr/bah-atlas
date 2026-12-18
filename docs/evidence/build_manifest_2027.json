@@ -1,10 +1,10 @@
 {
   "node": "B22",
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "bah_year": 2027,
-  "generated_at": "2026-12-18T00:16:10+00:00",
+  "generated_at": "2026-12-18T01:00:08+00:00",
   "git": {
-    "commit": "d8c24c7ae86cfb923382f3b5ba27ace3d40c4c37",
+    "commit": "99dec8b01d72676c6d95160f9ed5bc9b3f080d7c",
     "dirty": true
   },
   "software": {
@@ -167,15 +167,15 @@
     {
       "nodes": "B1-B4",
       "file": "manifest.json",
-      "sha256": "8ff804e0669340814a1b855fd281ff62b11ee0743489783f9e5f12b4f1df6563",
-      "generated_at": "2026-12-18T00:14:34+00:00",
+      "sha256": "47d2c6b7b9ea21cb3436ad955329b1283731d21b42fca5d50c91e467d77c305f",
+      "generated_at": "2026-12-18T00:58:17+00:00",
       "warnings": []
     },
     {
       "nodes": "B5",
       "file": "rate_components_manifest.json",
-      "sha256": "2b052dbff7012246627a7ac8966a41d3fdab85f557cc4a5dbc226d272f6f5b87",
-      "generated_at": "2026-12-18T00:14:49+00:00",
+      "sha256": "239448e0586d034fb74630ebd670df38c9909b83f2855ef225bbe9524c0ee4ac",
+      "generated_at": "2026-12-18T00:58:33+00:00",
       "warnings": [
         "MS168 (GULFPORT, MS) is listed more than once with identical values in the source; kept one row"
       ]
@@ -183,29 +183,29 @@
     {
       "nodes": "B6",
       "file": "mha_2027_geometry_manifest.json",
-      "sha256": "b10a573632510222b88913fc4d370be817b2c35b9cf036aa92d3d412d35985d6",
-      "generated_at": "2026-12-18T00:14:39+00:00",
+      "sha256": "0b134528e12105578513bbabd0d0dde53a0373c1fff67a8e11f2910dd344706e",
+      "generated_at": "2026-12-18T00:58:22+00:00",
       "warnings": []
     },
     {
       "nodes": "B28",
       "file": "non_mha_2027_geometry_manifest.json",
-      "sha256": "02f5a514eb89b0894dfc7f35fcf6a0f7f86660aee06688b99d8176959a1eb17a",
-      "generated_at": "2026-12-18T00:14:49+00:00",
+      "sha256": "e78f4e15325bf7d78c23b676fa553ec321a641af2bbf905cfd4c17bc9b1b29ed",
+      "generated_at": "2026-12-18T00:58:33+00:00",
       "warnings": []
     },
     {
       "nodes": "B7",
       "file": "areas_2027_manifest.json",
-      "sha256": "865e04041c2b92b720336dec4f833480f8075a87aab4763b5c36aa2232708d11",
-      "generated_at": "2026-12-18T00:14:55+00:00",
+      "sha256": "dde69fe3fd1ee79f3f4774f01178ebc25e7132df97c687100fe9fabd39ee1eef",
+      "generated_at": "2026-12-18T00:58:39+00:00",
       "warnings": []
     },
     {
       "nodes": "B8",
       "file": "mha_zori_manifest.json",
-      "sha256": "87202bb42b0ceaced6a00b456b99048b32e9f3a8de3a1cb017414a6938871a6f",
-      "generated_at": "2026-12-18T00:15:07+00:00",
+      "sha256": "bfe08821c88d785b1f855060c60cd65d9a0046620bad5ffde4118fa2d856f9cb",
+      "generated_at": "2026-12-18T00:58:50+00:00",
       "warnings": [
         "616 ZIP(s) had fewer than 3 months in the window and were left out",
         "10 ZIP(s) above 25,000 in the window, kept (seasonal luxury markets; the MHA median limits their pull): 11930 (NY218, peak 100,695), 11932 (NY218, peak 66,506), 11937 (NY218, peak 36,715), 11954 (NY218, peak 27,323), 11959 (NY218, peak 54,634), 11962 (NY218, peak 85,000), 11963 (NY218, peak 47,191), 11968 (NY218, peak 62,573), 11976 (NY218, peak 90,531), 11978 (NY218, peak 28,333)"
@@ -214,8 +214,8 @@
     {
       "nodes": "B9",
       "file": "mha_zhvi_manifest.json",
-      "sha256": "fac0b0363fd7477c342ce1db4f80efcbf86691ed3bd79a5ba25e3df284823cb8",
-      "generated_at": "2026-12-18T00:15:08+00:00",
+      "sha256": "87c53c97bbcc422eb6766b5312741a9b0a5cfb3c4dfc86ee95745ede0a34f0a3",
+      "generated_at": "2026-12-18T00:58:51+00:00",
       "warnings": [
         "23 ZIP(s) had fewer than 3 months in the window and were left out"
       ]
@@ -223,8 +223,8 @@
     {
       "nodes": "B10",
       "file": "mha_safmr_manifest.json",
-      "sha256": "f6545a73e6c8d5459135d966e1802ddb750c03929bf57ccb3dcc57081f0da246",
-      "generated_at": "2026-12-18T00:15:10+00:00",
+      "sha256": "d1cb239f151b55e64ec014ef5109cb51fc320972aad468597c9b952f801decf8",
+      "generated_at": "2026-12-18T00:58:53+00:00",
       "warnings": [
         "10093 ZIP(s) appear under more than one HUD area; their rows were averaged"
       ]
@@ -232,15 +232,15 @@
     {
       "nodes": "A8",
       "file": "mha_tax_insurance_manifest.json",
-      "sha256": "ee5581f8f30598730fbdc56f27f04e7fcf2aa94f747b00b9dafa4df4426119b3",
-      "generated_at": "2026-12-18T00:15:12+00:00",
+      "sha256": "52e7e115a05b7d879614c0ff091036777f66f2fc58119a646049f63b044941a8",
+      "generated_at": "2026-12-18T00:58:56+00:00",
       "warnings": []
     },
     {
       "nodes": "B11",
       "file": "mha_ownership_manifest.json",
-      "sha256": "6babc4de62fa877c35da0d9ebc880c977156d85da4fcf407167d787f045e0b7a",
-      "generated_at": "2026-12-18T00:15:12+00:00",
+      "sha256": "4203fca94c4d6115a785b79ffba24345e711cffd0ff9a23254155723460fee6b",
+      "generated_at": "2026-12-18T00:58:56+00:00",
       "warnings": [
         "9 MHA(s) have a home value but no ZORI utilities estimate; own_total_monthly is blank there"
       ]
@@ -248,15 +248,15 @@
     {
       "nodes": "A14",
       "file": "standards_check_manifest.json",
-      "sha256": "3a219a5afd7a3ca1f2e47683ec8279ed537250cdc7fb2f9853d9d3888b6fa9f9",
-      "generated_at": "2026-12-18T00:15:12+00:00",
+      "sha256": "dbb8d0bb901db3e795e1721aed400ae514d290dd1e1aeacffe55c87352db5999",
+      "generated_at": "2026-12-18T00:58:56+00:00",
       "warnings": []
     },
     {
       "nodes": "B29",
       "file": "mha_rent_by_type_manifest.json",
-      "sha256": "77047b0973348e492deb05ea18c0aca64be313a516ffbe28d78773bfc72ca7da",
-      "generated_at": "2026-12-18T00:15:13+00:00",
+      "sha256": "cc4e0013b842e039a4469f0066d2a75a2951390ba2050c4cbaf436b4c06da20d",
+      "generated_at": "2026-12-18T00:58:57+00:00",
       "warnings": [
         "13 MHA(s) take the national apartment factor (0.9132): none of their ZIPs lies in a metro with the A15 series",
         "13 MHA(s) take the national single_family factor (1.173): none of their ZIPs lies in a metro with the A15 series",
@@ -266,8 +266,8 @@
     {
       "nodes": "B30",
       "file": "mha_ownership_by_type_manifest.json",
-      "sha256": "dfae4e959033a2efddf1d64973e6c8329d18499d94ce493e730f6c47f52d9612",
-      "generated_at": "2026-12-18T00:15:17+00:00",
+      "sha256": "4ab717d02c247cc94366fbf2e0330e28c46af9d3b3915bc07c9e2008375805ab",
+      "generated_at": "2026-12-18T00:59:01+00:00",
       "warnings": [
         "28 MHA(s) take the national bedrooms 1 ratio (0.6998)",
         "1 MHA(s) take the national bedrooms 3 ratio (1.3639)",
@@ -285,8 +285,8 @@
     {
       "nodes": "B33",
       "file": "zip_rent_by_type_manifest.json",
-      "sha256": "683fe382317aade9104142a9054e59cc68f42d39333366792c5e049303213237",
-      "generated_at": "2026-12-18T00:15:18+00:00",
+      "sha256": "e81e96a21af498ecb6c919ffae5a1a52004902fc4e719f7d238be398616e7173",
+      "generated_at": "2026-12-18T00:59:01+00:00",
       "warnings": [
         "19 ZIP(s) have a ZORI outside the band and use the scaled SAFMR: 08402, 11930, 11932, 11937, 11954, 11963, 11968, 11976, 11978, 32963"
       ]
@@ -294,8 +294,8 @@
     {
       "nodes": "B34",
       "file": "zip_ownership_by_type_manifest.json",
-      "sha256": "cd84b92e56a687529668fb352dfd91d18d14ddb3fc46900e70bf4fd2140102f3",
-      "generated_at": "2026-12-18T00:15:21+00:00",
+      "sha256": "c40502fdce89f21c6cfba0a243a45bbb99bf39441e8c539a23a0c5cf0f2c87fb",
+      "generated_at": "2026-12-18T00:59:04+00:00",
       "warnings": [
         "254 ZIP(s) have a ZHVI outside the band (status zip_outlier)"
       ]
@@ -303,15 +303,15 @@
     {
       "nodes": "B35",
       "file": "zipcodes_2027_manifest.json",
-      "sha256": "ccee5e09d1ec8bc9550bfcc2dc06e1d95b407cc198bb159f6af366df6e30f32b",
-      "generated_at": "2026-12-18T00:15:06+00:00",
+      "sha256": "099e023d4dad868b4255e5f0ae93e5451dcb011b72efa4649df299a839575973",
+      "generated_at": "2026-12-18T00:58:50+00:00",
       "warnings": []
     },
     {
       "nodes": "B12-B15",
       "file": "coverage_metrics_manifest.json",
-      "sha256": "fa871b6ca1266d8fd0978168bf4b6214c931e81fb44f15aa0ea275466e4c3a19",
-      "generated_at": "2026-12-18T00:15:21+00:00",
+      "sha256": "8ff5f708427c818dd9caecb5ce6c4338040fce642fd8bfe04df876079e710a34",
+      "generated_at": "2026-12-18T00:59:04+00:00",
       "warnings": [
         "1 buy primary coverage ratio(s) outside 0.3-2.5; check joins and units: o3_dep/MA119=0.2425"
       ]
@@ -319,8 +319,8 @@
     {
       "nodes": "B16",
       "file": "weights_manifest.json",
-      "sha256": "735c17338fe6c46dec6ddaa4e3bce38bb3496fe8fc203d88660c6c794e0d5c52",
-      "generated_at": "2026-12-18T00:15:22+00:00",
+      "sha256": "d53c66c7aef990eaf84f3f32bcf396f7524fb24c5f82a3ead92c0134791f9d34",
+      "generated_at": "2026-12-18T00:59:06+00:00",
       "warnings": [
         "25 KNN link(s) longer than 500 km; longest MT175->WA313 724.0 km",
         "queen contiguity leaves 81 of 289 MHAs with no neighbour and splits the map into 122 pieces; KNN is the primary weights"
@@ -329,17 +329,108 @@
     {
       "nodes": "B17-B18",
       "file": "spatial_stats_manifest.json",
-      "sha256": "10889e9239ccbaa8a3b8fea8b4ab1cfb26226b7271285d86645d42f6cb4c404f",
-      "generated_at": "2026-12-18T00:16:06+00:00",
+      "sha256": "cac599e12539f6a992846b0263bb9e4aa4ba68cd7c8384210a25879ee8a5c80d",
+      "generated_at": "2026-12-18T00:59:50+00:00",
       "warnings": []
     },
     {
       "nodes": "B19",
       "file": "regression_manifest.json",
-      "sha256": "283a48712bbc7ea3cf026d99d0084a573a2c48eabc703e96536f4121cf6222e5",
-      "generated_at": "2026-12-18T00:16:09+00:00",
+      "sha256": "ce481cb057ed5849468b7bad755db01d3e091ee63d014c2ec19321e50d974572",
+      "generated_at": "2026-12-18T00:59:52+00:00",
       "warnings": [
         "e5_dep: the 80 MHAs left out for want of 5-year rent growth differ from the 204 modelled MHAs in adequacy_gap, ln_density, ln_rent (Mann-Whitney, alpha 0.05); the H2 result describes the modelled sample"
+      ]
+    },
+    {
+      "nodes": "B8 base",
+      "file": "mha_zori_manifest.json",
+      "sha256": "d38acf300e2420e8924b5100f9163a6a7a62df029ce84b8e430f79c18761ff05",
+      "generated_at": "2026-12-18T00:59:53+00:00",
+      "warnings": [
+        "1796 ZIP(s) had fewer than 3 months in the window and were left out",
+        "3 ZIP(s) above 25,000 in the window, kept (seasonal luxury markets; the MHA median limits their pull): 11937 (NY218, peak 33,671), 11963 (NY218, peak 42,803), 11968 (NY218, peak 46,780)"
+      ]
+    },
+    {
+      "nodes": "B9 base",
+      "file": "mha_zhvi_manifest.json",
+      "sha256": "6f16a4b3e812ce6724ff3ef4f7fdf421b039a48dab344537a7f4b6517910ebc3",
+      "generated_at": "2026-12-18T00:59:54+00:00",
+      "warnings": [
+        "332 ZIP(s) had fewer than 3 months in the window and were left out"
+      ]
+    },
+    {
+      "nodes": "B10 base",
+      "file": "mha_safmr_manifest.json",
+      "sha256": "45f27796b93f318452524381d32cc80ff0897e31d2d1b587219e082d62828788",
+      "generated_at": "2026-12-18T00:59:56+00:00",
+      "warnings": [
+        "10093 ZIP(s) appear under more than one HUD area; their rows were averaged"
+      ]
+    },
+    {
+      "nodes": "A8 base",
+      "file": "mha_tax_insurance_manifest.json",
+      "sha256": "bf18f757141306097a33f6560c152fe11b6a5a0909dc1c815fcf7e09e947b689",
+      "generated_at": "2026-12-18T00:59:59+00:00",
+      "warnings": []
+    },
+    {
+      "nodes": "B11 base",
+      "file": "mha_ownership_manifest.json",
+      "sha256": "d5706b38e1a07ed4d096b29730da8f3078a2e9d8967fa08066d29156c53e8167",
+      "generated_at": "2026-12-18T00:59:59+00:00",
+      "warnings": [
+        "20 MHA(s) have a home value but no ZORI utilities estimate; own_total_monthly is blank there"
+      ]
+    },
+    {
+      "nodes": "B29 base",
+      "file": "mha_rent_by_type_manifest.json",
+      "sha256": "3661ef6f826d5aee5d1fbc84928dc79781e8bdd99ee4f7bfef3194eef17cd365",
+      "generated_at": "2026-12-18T01:00:00+00:00",
+      "warnings": [
+        "18 MHA(s) take the national apartment factor (0.9183): none of their ZIPs lies in a metro with the A15 series",
+        "19 MHA(s) take the national single_family factor (1.1659): none of their ZIPs lies in a metro with the A15 series",
+        "34 metro name(s) in the ZIP file have no A15 all-homes row, even by principal city (mostly micropolitan areas Zillow does not cover): Alexander City, AL, Alice, TX, Altus, OK, Bluffton, IN, Cadillac, MI, Cambridge, MD, DeRidder, LA, Eufaula, AL-GA"
+      ]
+    },
+    {
+      "nodes": "B30 base",
+      "file": "mha_ownership_by_type_manifest.json",
+      "sha256": "23e31e8766cc1409c2b04d21c2e691c7823818266957c93dff9a9ff9d40b8f12",
+      "generated_at": "2026-12-18T01:00:04+00:00",
+      "warnings": [
+        "31 MHA(s) take the national bedrooms 1 ratio (0.7059)",
+        "1 MHA(s) take the national bedrooms 3 ratio (1.3562)",
+        "1 MHA(s) take the national bedrooms 4 ratio (1.7139)",
+        "32 MHA(s) take the national building apartment ratio (0.6804)",
+        "32 MHA(s) build the townhouse factor from at least one national ratio (caveat type_factor_national)",
+        "2 MHA(s) price a smaller or lower-ranked home above the next one in DoD's order, from the MHA's own bedroom ratios: NC183 (apt1 > apt2); SC258 (apt1 > apt2)",
+        "44 MHA(s) take at least one type or bedroom ratio from a single ZIP, where the MHA median limits nothing: AK400, AK402, AK403, AR010, AR012, AZ014, CA021, GA072, GA076, GA081, ID086, KS100, KS102, KY106, KY110 and 29 more (ratios.*.mhas_on_one_zip)",
+        "31 ZIP bedrooms 4 ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+        "11 ZIP building apartment ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+        "2 ZIP building single family ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull"
+      ]
+    },
+    {
+      "nodes": "B33 base",
+      "file": "zip_rent_by_type_manifest.json",
+      "sha256": "1958ca655bdf907fb81e1794bc943ada7b92e2ec40280a695233022695c5175e",
+      "generated_at": "2026-12-18T01:00:04+00:00",
+      "warnings": [
+        "9 ZIP(s) have a ZORI outside the band and use the scaled SAFMR: 11937, 11963, 11968, 33480, 90077, 90210, 90265, 90272, 93108"
+      ]
+    },
+    {
+      "nodes": "B34 base",
+      "file": "zip_ownership_by_type_manifest.json",
+      "sha256": "b4e2aa4be858aa868a8e8eeced1af794c632cd8cf856822e4c8b9f3e7ddc7a22",
+      "generated_at": "2026-12-18T01:00:08+00:00",
+      "warnings": [
+        "219 ZIP(s) have a ZHVI outside the band (status zip_outlier)"
       ]
     }
   ],
@@ -375,7 +466,8 @@
     "mortgage_rate_window": "2025-12:2026-11",
     "safmr": "HUD FY2027 SAFMR (fixed vintage, no monthly window)",
     "property_tax_acs": "2020-2024",
-    "insurance_fio_year": 2022
+    "insurance_fio_year": 2022,
+    "baseline_months": "2024-12:2025-11"
   },
   "spatial": {
     "permutations": 99999,

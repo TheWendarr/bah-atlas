@@ -14,7 +14,10 @@ checks four things:
   3. chain      every file named by more than one manifest carries the same hash
                 everywhere: a stage's recorded input equals what the fetcher or the
                 producing stage recorded for that file, and two stages that read
-                the same file read the same version
+                the same file read the same version. The year-over-year baseline
+                (data/interim/base_<year>/, plan P4) is its own run: its stages write
+                files under the same names as the build's, so names are compared within
+                a run, except raw sources and configs, which both runs share
   4. live       with data/ present (your workstation), every hashed file found
                 under data/ or config/ matches its recorded hash, and every
                 evidence copy is current with the pipeline manifest it came from
@@ -37,7 +40,7 @@ import csv
 import hashlib
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,6 +66,7 @@ class Claim:
     sha: str
     where: str
     role: str  # "input" (a stage read it) or "output" (fetched or written by a stage)
+    run: str = ""  # "" for the build; "base_<year>" for the restated year before (plan P4)
 
 
 def claims_in(manifest: object, label: str) -> list[Claim]:
@@ -144,11 +148,12 @@ def load_claims(root: Path, rows: list[dict]) -> list[Claim]:
             manifest = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        claims += claims_in(manifest, r["file"])
+        run = run_of(r.get("source", ""))
+        claims += [replace(cl, run=run) for cl in claims_in(manifest, r["file"])]
         # A manifest that another stage reads (B16's weights manifest) is itself a
         # produced file: its pipeline-side hash is the one index.csv records.
         if is_sha(r.get("sha256")):
-            claims.append(Claim(Path(r["source"]).name, r["sha256"], f"index.csv {r['file']}", "output"))
+            claims.append(Claim(Path(r["source"]).name, r["sha256"], f"index.csv {r['file']}", "output", run))
     # Authored config that records a hash of a raw artifact (A12 cost-share PDF).
     profiles = root / "config" / "profiles.json"
     if profiles.exists():
@@ -185,11 +190,20 @@ def check_configs(root: Path, claims: list[Claim], rep: Report) -> None:
                                 f"(recorded {c.sha[:12]}, now {sha256_file(target)[:12]}); rerun the stage")
 
 
-def check_chain(claims: list[Claim], rep: Report) -> None:
-    by_name: dict[str, list[Claim]] = {}
+def run_of(source: str) -> str:
+    """collect_evidence.run_of: "base_<year>" for a file under data/interim/base_<year>/, else ""."""
+    parts = source.split("/")
+    return parts[2] if len(parts) > 3 and parts[:2] == ["data", "interim"] and parts[2].startswith("base_") else ""
+
+
+def check_chain(claims: list[Claim], rep: Report, config_names: set[str] = frozenset()) -> None:
+    # Raw sources (the fetch manifest's files) and configs are one file for every run; any
+    # other name is one file within a run (plan P4: the baseline rewrites the stage outputs).
+    shared = {c.name for c in claims if c.where.startswith("fetch_manifest.json")} | set(config_names)
+    by_name: dict[tuple[str, str], list[Claim]] = {}
     for c in claims:
-        by_name.setdefault(c.name, []).append(c)
-    for name, group in sorted(by_name.items()):
+        by_name.setdefault((c.name, "" if c.name in shared else c.run), []).append(c)
+    for (name, run), group in sorted(by_name.items()):
         if len(group) < 2:
             continue
         shas = {c.sha for c in group}
@@ -197,7 +211,8 @@ def check_chain(claims: list[Claim], rep: Report) -> None:
             rep.ok("chain")
         else:
             detail = "; ".join(f"{c.where} = {c.sha[:12]}" for c in group)
-            rep.fail("chain", f"{name} is recorded with {len(shas)} different hashes: {detail}")
+            label = f"{name} ({run})" if run else name
+            rep.fail("chain", f"{label} is recorded with {len(shas)} different hashes: {detail}")
 
 
 def find_live(root: Path, name: str) -> list[Path]:
@@ -253,7 +268,7 @@ def verify(root: Path, repo_only: bool = False) -> Report:
     claims = load_claims(root, rows)
     check_evidence(root, rows, rep)
     check_configs(root, claims, rep)
-    check_chain(claims, rep)
+    check_chain(claims, rep, {p.name for p in (root / "config").glob("*.json")})
     if not repo_only:
         check_live(root, rows, claims, rep)
     return rep

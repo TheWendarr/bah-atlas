@@ -61,7 +61,20 @@ def stage_paths(data: Path, year: int) -> list[tuple[str, Path]]:
         ("B16", spatial / "weights_manifest.json"),
         ("B17-B18", spatial / "spatial_stats_manifest.json"),
         ("B19", spatial / "regression_manifest.json"),
-    ]
+    ] + base_stage_paths(data, year)
+
+
+def base_stage_paths(data: Path, year: int) -> list[tuple[str, Path]]:
+    """The year-over-year baseline's cost stages (plan P4, `make base-benchmarks`), when the
+    build has one: from 2027, a build restates the year before into data/interim/base_<year>."""
+    base = data / "interim" / f"base_{year}" / "benchmarks"
+    if not base.is_dir():
+        return []
+    return [(f"{node} base", base / name) for node, name in (
+        ("B8", "mha_zori_manifest.json"), ("B9", "mha_zhvi_manifest.json"), ("B10", "mha_safmr_manifest.json"),
+        ("A8", "mha_tax_insurance_manifest.json"), ("B11", "mha_ownership_manifest.json"),
+        ("B29", "mha_rent_by_type_manifest.json"), ("B30", "mha_ownership_by_type_manifest.json"),
+        ("B33", "zip_rent_by_type_manifest.json"), ("B34", "zip_ownership_by_type_manifest.json"))]
 
 
 def git_state(repo: Path) -> dict:
@@ -114,6 +127,8 @@ def main() -> None:
         "property_tax_acs": tax.get("property_tax", {}).get("acs_period"),
         "insurance_fio_year": tax.get("insurance", {}).get("data_year"),
     }
+    if "B29 base" in manifests:                # plan P4: the restated year before's cost window
+        windows["baseline_months"] = manifests["B29 base"].get("window_months")
     if not b7.get("output_file") or not b7.get("output_sha256"):
         c.die(TOOL, "the B7 manifest has no output_file / output_sha256; rerun `make tiles`")
     b35_sha = (b35.get("output_sha256") or {}).get(b35.get("output_file") or "")

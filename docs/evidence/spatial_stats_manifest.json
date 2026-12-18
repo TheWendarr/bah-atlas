@@ -3,7 +3,7 @@
     "B17",
     "B18"
   ],
-  "generated_at": "2026-12-18T00:16:06+00:00",
+  "generated_at": "2026-12-18T00:59:50+00:00",
   "inputs": {
     "A12": "profiles.json",
     "A13": "classification.json",
@@ -15,9 +15,9 @@
   "input_sha256": {
     "A12": "186ce8a4da935ccecae94d4c9565c38454cea10492b42446cca2dfac75e8d188",
     "A13": "db6d31cc8daa7887bf6c1bc96f81f236fc551d6f3737ca501ce36dcb96bf7ab7",
-    "B6": "579d0d91706cf3008765499a9b1c509f9e4d6d5ff39313caa7ad4f54f896d8ad",
+    "B6": "885c3b927ce019cc70a062a3e4d94b521f485069bd4feed75c6f72ee86e33797",
     "B12": "f6c95cadc8d302c148a232f7e4d67494fb2eac2ec87f8d511bf1916d9aa76dac",
-    "B16": "735c17338fe6c46dec6ddaa4e3bce38bb3496fe8fc203d88660c6c794e0d5c52",
+    "B16": "d53c66c7aef990eaf84f3f32bcf396f7524fb24c5f82a3ead92c0134791f9d34",
     "B14": "7dc93e50cc2f4bab43afb71feb4a94c597fc248fcb35fe4c18bee28c6ddb1181"
   },
   "hypothesis": "H1: adequacy gaps are spatially autocorrelated across CONUS MHAs, not randomly placed",

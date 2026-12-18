@@ -1,6 +1,6 @@
 # Data contract — Layer 2 → Layer 3 Interface Control Document
 
-**ICD version:** 1.4.0 · **contract `schema_version`:** 1.4.0 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37), 17 Dec 2026 (1.4.0, County Cost Group ZIPs) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37), 17 Dec 2026 (1.4.0, option C) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
+**ICD version:** 1.5.0 · **contract `schema_version`:** 1.5.0 · **BAH year:** 2026 · **written:** 18 Oct 2026 · **revised:** 24 Oct 2026 (1.1.0, the grid), 1 Nov 2026 (D22 wording), 3 Nov 2026 (1.2.0, ZIP lookup and map wording), 7 Nov 2026 (1.2.1, home types at equal bedrooms, D34), 13 Nov 2026 (1.3.0, the ZIP view, D36; 1.3.1, ZIP view by default, D37), 17 Dec 2026 (1.4.0, County Cost Group ZIPs; 1.5.0, the year-over-year change files) · **approved:** 3 Nov 2026 (1.2.0, D26, D27, D29), 7 Nov 2026 (1.2.1, D34), 13 Nov 2026 (1.3.0, D36; 1.3.1, D37), 17 Dec 2026 (1.4.0, option C) · **tracked as:** W2 (M6) · plan: [M6 plan](plans/m6-plan.md) · tracker: [WBS](WBS.md)
 
 This document fixes everything that crosses the boundary between the offline pipeline (Layer 2, B nodes) and the static map (Layer 3, C nodes): which files are handed over, the exact shape of each, the rules for missing values, and what the map may and may not do with them. Layer 3 is built against this document, not against the pipeline code.
 
@@ -30,8 +30,10 @@ It is the "data contract" named in the nodal architecture (September 2026), wide
 | **B32** | `zips_2026.json` | JSON | C2 → C15 (optional) | Every ZIP in the DTMO crosswalk under its area code (section 7b) |
 | **B35** | `zipcodes_2026.pmtiles` | PMTiles v3, one vector layer | C27 | ZIP code polygons for the ZIP view, with the join key and the MHA code. No values (section 4b). |
 | **B36** | `zipgrid_2026.json` | JSON | C27, C28 | The ZIP view's costs: per ZIP its MHA code and the six home-type costs to rent and to buy (section 5c) |
+| **B38** | `change_2027.json` | JSON | the comparison page (P4.9) | From 2027: how each area matches the year before, the restated baseline's costs, the year before's BAH, cost shares and standards, and the areas that no longer exist (section 5d) |
+| **B39** | `zipchange_2027.json` | JSON | the comparison page (P4.9) | From 2027: per ZIP its area the year before and, for a real-MHA ZIP, the restated baseline's costs (section 5d) |
 | **B22** | `build_manifest_2026.json` | JSON | C20, C21 (provenance) | Inputs, checksums, windows, software and the commit the build came from |
-| — | `SHA256SUMS` | text, `sha256sum` format | delivery check | SHA-256 of the nine files above |
+| — | `SHA256SUMS` | text, `sha256sum` format | delivery check | SHA-256 of the files above (nine; eleven from 2027) |
 
 B28 (County Cost Group and territory polygons) is not delivered on its own. Under decision D9 it is merged into B7 at tile time, so the map reads one set of polygons.
 
@@ -371,6 +373,64 @@ The section 5b.4 formula, unchanged, on an entry made of the ZIP's `rent` and `b
 
 A County Cost Group ZIP (no blocks) is the section 5b.4 formula on `B31.areas[zip.area]` itself, so its view is its group's view: the group's BAH, status `ccg_no_benchmark`, no metrics (1.4.0).
 
+## 5d. B38, B39 — the year-over-year change (`change_2027.json`, `zipchange_2027.json`)
+
+Plan P4 (decisions P4-D1 A, P4-D2 B and option C; 10 and 17 Dec 2026). From 2027, each build compares itself with the year before. Neither file repeats the current year: the browser takes that from B31 and B36. A build of a year with no delivered year before it (2026) has neither file (`contract.FIRST_CHANGE_YEAR`).
+
+### 5d.1 The restated baseline
+
+The year before is restated (P4-D1 A), not read from its own delivery, because its costs were measured on another window and Zillow has since revised its history. The baseline pays the year before's BAH and cost share (its delivered B31, checked against its SHA256SUMS) against costs from the current build's download with the window moved back twelve months (`tools/base_window.py`; 2027: 2024-12 to 2025-11 against 2025-12 to 2026-11), on the current year's geography. Every other cost input is the current build's (B5 rent shares, SAFMR bedroom ratios, A8 tax and insurance), so the two years differ only where the market or DoD's rates moved. `make base-benchmarks` runs the cost stages into `data/interim/base_<year>/`; `make handoff` runs `build_grid.py` and `build_zip_grid.py` on them and `build_change.py` assembles B38 and B39. The baseline uses the year before's DoD standards for "DoD standard".
+
+### 5d.2 B38 top level and area entry
+
+| Key | Type | Meaning |
+|---|---|---|
+| `schema_version`, `bah_year`, `build_id` | | As every file (section 3) |
+| `base` | object | `bah_year` (the year before), `build_id` (its B22 hash), `window` (the restated costs' months) |
+| `current` | object | `window`: the current build's months |
+| `base_cost_share_monthly` | object | `with`, `without`: 23 whole dollars each, the year before's (as B31) |
+| `base_standards` | object | `with`, `without`: the year before's DoD standards (as B31) |
+| `base_bah` | object | For every area of the year before, retired ones included: `with`, `without`, 23 whole dollars or nulls (as B31 `bah`) |
+| `areas` | object | One entry per current B31 area, sorted by code |
+| `retired` | array | Each MHA of the year before with no current MHA: `code`, `name`, `zips_to` (current area → number of its ZIPs), `zips_gone` |
+
+An area entry's `match` is one of:
+
+| `match` | Class | Fields | Meaning |
+|---|---|---|---|
+| `same` | mha | `zips_in` = `zips_out` = 0, `rent`, `buy` | The same code with the same ZIP codes |
+| `boundary_changed` | mha | `zips_in`, `zips_out`, `rent`, `buy` | The same code; ZIP codes moved in or out (B1 against the year before's B32) |
+| `new` | mha | none | A code the year before did not have as an MHA: no baseline |
+| `regrouped` | ccg | none | A County Cost Group. DTMO regroups them every year (2027: 16,943 ZIPs changed group), so a code does not name the same place twice and no change is shown for the group (option C) |
+| `no_rate` | unknown | none | The territory bucket |
+
+`rent` and `buy` are the restated baseline's blocks, exactly as B31 writes them (costs in cents, statuses, caveat lists).
+
+### 5d.3 B39
+
+| Key | Type | Meaning |
+|---|---|---|
+| `schema_version`, `bah_year`, `build_id`, `base`, `current` | | As B38 |
+| `caveat_sets` | array | As B36, for the restated blocks |
+| `zips` | object | One entry per current B36 ZIP, sorted |
+
+A ZIP entry holds `base_area`, the area its ZIP code belonged to the year before (B32), or null for a ZIP code the year before did not list. A real-MHA ZIP also holds `rent` and `buy`, the restated baseline's blocks as B36 writes them. A ZIP now in a County Cost Group holds `base_area` alone: it has no benchmark, so only its BAH is compared, from its old area or group to its new group (option C).
+
+### 5d.4 The change view
+
+`pipeline/handoff/contract.py` (`change_view`, `zip_change_view`) is the reference implementation. Each year is the section 5b.4 formula: the current year on B31 (or B36), the baseline on B38's base BAH, cost shares and standards with its restated blocks. With `B` BAH, `S` the cost share and `C` the unrounded local cost, 26 the baseline and 27 the current year:
+
+| Field | Formula | Rounding |
+|---|---|---|
+| `bah_change_usd` | `B27 − B26` | whole dollars |
+| `bah_change_pct` | `B27 / B26 − 1` | 4 places |
+| `adequacy_change` | `A27 − A26`, each year's rounded adequacy ratio | 4 places |
+| `rate_effect` | `(B27 + S27 − B26 − S26) / C27` | 4 places |
+| `market_effect` | `(B26 + S26) × (1/C27 − 1/C26)` | 4 places |
+| `gap_change_usd` | each year's design gap, current minus baseline | whole dollars |
+
+The rate and market effects add up to the change in adequacy; any difference is rounding (validate_handoff allows 0.0002). A ZIP's `B26` is the BAH of its `base_area`, which is what a member arriving there that year would have drawn. The view's `status` is `ok`, `new_area`, `new_zip`, `regrouped`, `bah_only` (a County Cost Group ZIP: BAH change only) or `no_rate`; `ok` views still have no adequacy change where either year has no cost (each year's B31 status says why). A decrease applies only to members who arrive on or after 1 January: DoD's rate protection keeps a member at the same location on the higher rate. The comparison page (P4.9) says so, and its wording comes with B21 in that release.
+
 ## 6. B21 — UI metadata (`ui_metadata_2026.json`)
 
 Everything the map needs to label and colour B20, so no wording or class break is hard-coded in Layer 3.
@@ -566,6 +626,7 @@ These are the exit criteria for the handoff. B20–B23 implement them, and M6 do
 | Version | Date | Change |
 |---|---|---|
 | 1.3.0 | 13 Nov 2026 | The ZIP view (D36; ZIP-view plan Z1–Z9). Added: B35 `zipcodes_2026.pmtiles` (section 4b) and B36 `zipgrid_2026.json` (section 5c), so nine delivered files; statuses `zip_no_benchmark` and `zip_outlier`; caveats `zip_bah_constant` (new level `zip`), `zip_safmr_scaled` and `zip_tax_insurance`; B21 `grid.geographies`, `grid.default_geography` and `grid.titles.geography`; must 1 adds the `zips` source, must 6 adds B36, must 11 and must-not 5 are new; checks 4–8 and 11 cover B35 and B36. B20, B27, B31 and B32 are unchanged in shape and value, so the MHA view is the same map. Values: B33 and B34 (section 5c.2) price each real-MHA ZIP with its MHA's home-type factors; ZIP rent comes from the ZIP's ZORI, else its HUD SAFMR scaled to the MHA's ZORI level; a ZIP figure outside one third to three times its MHA's is left out. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026** (took the plan's recommendations, with Z1 changed to build it now). |
+| 1.5.0 | 17 Dec 2026 | The year-over-year change files (plan P4, P4.7): B38 `change_<year>.json` and B39 `zipchange_<year>.json` from 2027 (section 5d), with the reference formulas `contract.change_view` and `contract.zip_change_view`. The year before is restated: its delivered BAH, cost shares and standards against the same download's costs with the window moved back twelve months, on the current geography (`make base-benchmarks`, `data/interim/base_<year>/`). County Cost Groups are `regrouped` (no change); a County Cost Group ZIP carries its `base_area` for a BAH-only change (option C). validate_handoff checks the restated run against its own stage tables the way it checks B31 and B36, both files against the restated run and the year before's delivery, and the decomposition on every matched area. verify_hashes reads the restated run as its own run (the same file names, other contents). No current-year file changes shape. |
 | 1.4.0 | 17 Dec 2026 | County Cost Group ZIPs join the ZIP view (P4, option C, chosen by the author 17 Dec 2026), so the 2026 → 2027 comparison can follow each such ZIP from its 2026 group to its 2027 group. B35 also tiles every County Cost Group ZIP with a ZCTA (`area` the group's code); B36 lists each as `{ "area": "ZZ###" }`, read as its group's B31 entry (5c.3). The territory bucket stays untiled. Contract checks 3–5 accept a `ccg` area in B36 only in that one-field form, with no B33 or B34 row. B21's `zip_bah_constant` text names County Cost Groups. B20, B27, B31 and B32 are unchanged in shape, so the MHA view is the same map; in the ZIP view a click inside a County Cost Group now opens the ZIP code. Re-delivered under `make deliver REPLACE=1`. |
 | 1.3.1 | 13 Nov 2026 | The map opens on the ZIP view (D37). B21 `grid.default_geography` is `zip`, taken from `config/ui_text.json` and checked against the two views; nothing else changes in shape or value. The site writes `geo` into every link, and reads a link without `geo` (every link made before 1.3.1) as the MHA view. At the national zoom the ZIP view draws MHAs, so the first load still fetches neither B35 nor B36. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 13 Nov 2026.** |
 | 1.2.1 | 7 Nov 2026 | Values and wording (D34); no field, code or id changes, so the map reads it unchanged. A local sense check found B29 and B30 counting a single-family home's extra bedrooms twice: Zillow's single-family ÷ all-homes ratio compares typical homes of different sizes, and the bedroom ratio was then applied on top. B30 also scaled bedrooms from 2 BR although the all-homes home value measures as a 3 BR home. B29 and B30 now size-match each type ratio before adding bedrooms, B30 scales bedrooms from 3 BR, and at equal bedrooms neither mode prices a single-family home below a townhouse (B30 also keeps a townhouse at or above an apartment, raising single-family homes to the condo level in the 94 MHAs where condos cost more). Changed values: rent, single-family home types; buy, townhouse and single-family home types; and every B20, B31 and B23 value built on them (O-3 in both modes, E-5 in buy mode). Unchanged: apartments in both modes, townhouses in rent mode, so E-5's rent benchmark and the B17–B19 findings. Section 5 `cost_monthly` and section 5b.2 `cost` say so, and the B21 `home_type_benchmarks` text describes the method. Re-delivered under `make deliver REPLACE=1`. **Approved by the author 7 Nov 2026.** |

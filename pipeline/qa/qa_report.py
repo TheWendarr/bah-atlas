@@ -695,7 +695,7 @@ def main() -> None:
         "before B22 runs, so `dirty: true` alone does not mean code was uncommitted; the check above compares the "
         "code paths directly.", "",
         "## 3. Delivered files (check 9)", "", md_table(["Node", "File", "Bytes", "gzip bytes", "SHA-256"], file_rows), "",
-        f"`SHA256SUMS` matches all nine: {'yes' if sums_ok else '**no**'}.", "",
+        f"`SHA256SUMS` matches all {len(names)}: {'yes' if sums_ok else '**no**'}.", "",
         "## 4. Counts by status (check 9)", "",
         "Areas by class: " + ", ".join(f"{k} {v}" for k, v in sorted(by_class.items())) + ".", "",
         md_table(["Profile", "Mode", "Status", "Areas"], status_rows), "",

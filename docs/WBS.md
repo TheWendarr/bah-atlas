@@ -2,8 +2,8 @@
 
 <!-- GENERATED FILE. Edit docs/wbs/nodes.csv or docs/wbs/milestones.csv, then run `make wbs`. -->
 
-**Status as of:** 02 December 2026  
-**Nodes tracked:** 85  ·  ⚫ Complete (before this week): 76  ·  🟢 Completed this week: 3  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
+**Status as of:** 17 December 2026  
+**Nodes tracked:** 87  ·  ⚫ Complete (before this week): 79  ·  🟢 Completed this week: 2  ·  🟣 In progress: 0  ·  🔴 Not started: 0  ·  ⚪ Scrapped: 6
 
 This page is the live project tracker. It is regenerated from [`docs/wbs/nodes.csv`](wbs/nodes.csv) every time progress changes, so the commit history of that file is the project's change log. Narrative updates (what was done, what is next, setbacks and changes) are in the [weekly progress log](#weekly-progress-log).
 
@@ -18,7 +18,7 @@ Progress counts **required** nodes only; optional and scrapped nodes are tracked
 | **M3** 2.3 MHA Benchmarks + 2.4 Ownership Metrics | Sat 10 Oct | 4 / 4 | `██████████ 100%` | ✅ Complete |
 | **M4** 2.5 Computed Metrics | Sat 17 Oct | 4 / 4 | `██████████ 100%` | ✅ Complete |
 | **M5** 2.6 Spatial Statistics | Sat 24 Oct | 3 / 3 | `██████████ 100%` | ✅ Complete |
-| **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 14 / 14 | `██████████ 100%` | ✅ Complete |
+| **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 16 / 16 | `██████████ 100%` | ✅ Complete |
 | **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | `██████████ 100%` | ✅ Complete |
 | **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | `██████████ 100%` | ✅ Complete |
 | **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | `██████████ 100%` | ✅ Complete |
@@ -102,6 +102,8 @@ flowchart LR
             B31["B31 Grid payload"]
             B32["B32 ZIP to area lookup"]
             B36["B36 ZIP grid payload"]
+            B38["B38 Year-over-year change grid"]
+            B39["B39 Year-over-year change grid"]
             W2["W2 Data contract"]
         end
         subgraph S2_8["2.8 Writeup, QA and Enrichments"]
@@ -260,6 +262,15 @@ flowchart LR
     B35 --> B36
     A2 --> B37
     A17 --> B37
+    B22 --> B38
+    B31 --> B38
+    B29 --> B38
+    B30 --> B38
+    B22 --> B39
+    B36 --> B39
+    B32 --> B39
+    B33 --> B39
+    B34 --> B39
     B23 --> W1
     C21 --> W3
     B7 --> C1
@@ -317,8 +328,8 @@ flowchart LR
     classDef todo fill:#c62828,stroke:#000,color:#ffffff
     classDef gone fill:#e0e0e0,stroke:#000,color:#616161
     classDef opt stroke-dasharray:5 4,stroke-width:2px,stroke:#9e9e9e
-    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C22,C23,C24,C25,C26,C27,C28 done
-    class A17,B37,C21 week
+    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A11,A12,A13,A14,A15,A16,A17,B1,B2,B3,B4,B5,B6,B7,B8,B9,B10,B11,B12,B13,B14,B15,B16,B17,B18,B19,B20,B21,B22,B28,B23,B24,B27,B29,B30,B31,B32,B33,B34,B35,B36,B37,W1,W2,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C17,C19,C20,C21,C22,C23,C24,C25,C26,C27,C28 done
+    class B38,B39 week
     class A10,B25,B26,W3,C16,C18 gone
     class A9,A10,B19,B24,B25,B26,B27,W3,C15,C16,C17,C18,C19 opt
 ```
@@ -349,7 +360,7 @@ External inputs and project-authored config. Deterministic: identical inputs, id
 | ⚫ | **A14** | DoD BAH housing standards by grade and dependency status | required | — | D18 (18 Oct 2026): the DoD housing standard (one of six home types, or the published blend between two) for every pay grade E1-E9, W1-W5, O1-O9 with and without dependents, and each cell's member cost share from the 2026 out-of-pocket table; config/housing_standards.json. Source to settle first: the DoD BAH Primer or the CNA 2026 evaluation (the 2014 summary has no without-dependents or warrant-officer standards); 24 Oct: config/housing_standards.json from the DTMO BAH Primer (Jan 2022; 2018 edition and CNA 2026 Table 1 agree) and the 2026 out-of-pocket PDF; make standards rebuilds every 2026 rate from the anchor cells: all 46 cells pass in 299 MHAs (median residual $1-4); above the top profile is a markup on its cost; E-8 without dependents implies ~23% vs the primer's 20% (kept); O-8/O-9 = O-7; completed 24 Oct |
 | ⚫ | **A15** | Zillow ZORI by home type (single-family, multifamily) ZIP-level | required | — | D19: building-type factor for the rent benchmark; third-party, listed by URL and SHA-256 and not redistributed; ZIP-level availability of each series confirmed on the first make fetch; 24 Oct: Zillow publishes SFR and MFR ZORI by metro only, so A15 is three metro files (A15.sfr, A15.mfr, A15.all); each ZIP takes its metro's ratio (A4 Metro column), national fallback (proposed D21); code ready, fetch on the workstation; D21 decided 1 Nov: metro type ratio with national fallback, as proposed; fetched 25 Oct (sizes and SHA-256 in SOURCES.md and REPRODUCING.md); completed 24 Oct |
 | ⚫ | **A16** | Zillow ZHVI by home type and bedroom count ZIP-level | required | — | D19: single-family, condo/co-op and 1-4 bedroom series for the buy benchmark by home type; third-party, not redistributed; 24 Oct: six ZIP files in the fetcher (A16.sfr, A16.condo, A16.br1-br4); code ready, fetch on the workstation; fetched 25 Oct (sizes and SHA-256 in SOURCES.md and REPRODUCING.md); completed 24 Oct |
-| 🟢 | **A17** | Natural Earth admin-0 countries (1:10m, 1:50m lakes) | required | — | D39 (30 Nov): public domain; pinned to natural-earth-vector commit ca96624 and checked by SHA-256 in pipeline/tiles/build_land_masks.py, which downloads it into data/raw on first run; not committed (listed by URL and SHA-256 in SOURCES.md); completed 30 Nov |
+| ⚫ | **A17** | Natural Earth admin-0 countries (1:10m, 1:50m lakes) | required | — | D39 (30 Nov): public domain; pinned to natural-earth-vector commit ca96624 and checked by SHA-256 in pipeline/tiles/build_land_masks.py, which downloads it into data/raw on first run; not committed (listed by URL and SHA-256 in SOURCES.md); completed 30 Nov |
 
 ### Layer 2 — Data Processing
 
@@ -371,8 +382,8 @@ The offline Python pipeline that turns Layer 1 into compact, web-ready packages.
 |:---:|---|---|---|---|---|
 | ⚫ | **B6** | MHA polygons (ZCTA dissolve) | required | A2, B1 |  |
 | ⚫ | **B7** | MHA PMTiles | required | B6, B28 | D9 (18 Oct 2026): rebuilt in M6 as one layer `areas` (MHAs, CCGs, territory) keyed on `code`, B28 merged in one tippecanoe run; stays complete in M2. Spec: ICD section 4; completed 03 Oct |
-| ⚫ | **B35** | ZIP code polygons and tiles | required | A2, B1 | D36 (13 Nov): Z5; pipeline/tiles/build_zip_pmtiles.py (make zip-tiles); one layer `zips` keyed on `zip` with `area`, every real-MHA ZIP with a ZCTA (2026: 14,671 of 20,280), zoom 6-10, about 16 MB; writes zipcodes_2026_features.csv for B36 and check 4; delivered and hashed like B7, served from R2 under a content-hashed name (ICD 4b); completed 13 Nov |
-| 🟢 | **B37** | Basemap land polygons (U.S. ground, label test, foreign ground) | required | A2, A17 | D39 (30 Nov): pipeline/tiles/build_land_masks.py (make land-masks); U.S. land from Natural Earth grown at the coasts, pulled back from foreign land and finished along the land borders with the A2 ZCTAs; split by the six basemap region boxes into us (exact), core and far (coarse) so the label test stays cheap; foreign land at 1:50m; checks 30 border towns and the shortcut against the exact test on a grid along every land border; make web-style copies it to web/public/basemap; completed 30 Nov |
+| ⚫ | **B35** | ZIP code polygons and tiles | required | A2, B1 | D36 (13 Nov): Z5; pipeline/tiles/build_zip_pmtiles.py (make zip-tiles); one layer `zips` keyed on `zip` with `area`, every real-MHA ZIP with a ZCTA (2026: 14,671 of 20,280), zoom 6-10, about 16 MB; ICD 1.4.0 (17 Dec, option C): County Cost Group ZIPs too (2027: 33,634 features, 46 MB); writes zipcodes_2026_features.csv for B36 and check 4; delivered and hashed like B7, served from R2 under a content-hashed name (ICD 4b); completed 13 Nov |
+| ⚫ | **B37** | Basemap land polygons (U.S. ground, label test, foreign ground) | required | A2, A17 | D39 (30 Nov): pipeline/tiles/build_land_masks.py (make land-masks); U.S. land from Natural Earth grown at the coasts, pulled back from foreign land and finished along the land borders with the A2 ZCTAs; split by the six basemap region boxes into us (exact), core and far (coarse) so the label test stays cheap; foreign land at 1:50m; checks 30 border towns and the shortcut against the exact test on a grid along every land border; make web-style copies it to web/public/basemap; completed 30 Nov |
 
 #### 2.3 MHA Benchmarks — due 10 October 2026 (M3)
 
@@ -421,6 +432,8 @@ The offline Python pipeline that turns Layer 1 into compact, web-ready packages.
 | ⚫ | **B31** | Grid payload (BAH by rank and dependents; benchmarks by home type) | required | A14, B4, B29, B30, B22 | D20: per area, BAH for the 46 rank and dependents cells, the six benchmarks per mode and the standards table (about 250 KB); the browser computes (BAH + cost share) / benchmark using the formula and worked examples in ICD 1.1.0; B23 recomputes E-5 and O-3 this way and checks them against B20; code ready 24 Oct: build_grid.py in make handoff, ICD 1.1.0 section 5b; costs carry cents so the browser formula reproduces B20 exactly (contract.grid_view, tested); completed 24 Oct |
 | ⚫ | **B32** | ZIP to area lookup | required | B1, B22 | D26 (3 Nov): delivered file zips_2026.json from B1, keyed by area code, about 102 KB gzipped; serves C15; tracked under M7, in Delivery 2 (ICD 1.2.0); code ready 3 Nov: build_zip_lookup.py in make handoff, ICD 1.2.0 section 7b; 40,959 ZIPs in 339 areas on the DTMO crosswalk; completed 03 Nov |
 | ⚫ | **B36** | ZIP grid payload | required | B22, B33, B34, B35 | D36 (13 Nov): Z8; pipeline/handoff/build_zip_grid.py (make handoff); zipgrid_2026.json: per B35 ZIP its MHA code and the six home-type costs to rent and buy in whole dollars, statuses and caveat-set indexes (ICD 5c); the browser takes BAH from B31 by area and runs the 5b.4 formula (contract.zip_view); loaded only when the ZIP view is chosen; validate_handoff checks 3-8 and B23 section 9c cover it; ICD 1.3.0; completed 13 Nov |
+| 🟢 | **B38** | Year-over-year change grid (areas) | required | B22, B31, B29, B30 | Plan P4.7 (P4-D1 A, option C; 17 Dec): pipeline/handoff/build_change.py (make handoff, after make base-benchmarks); change_<year>.json from 2027: per current area its match against the year before (same, boundary_changed, new, regrouped, no_rate) and the restated baseline's rent and buy blocks; the year before's BAH, cost shares and standards from its delivery; retired areas; reference formulas contract.change_view and zip_change_view; validate_handoff checks the restated run and the decomposition; ICD 1.5.0 section 5d; completed 17 Dec |
+| 🟢 | **B39** | Year-over-year change grid (ZIP codes) | required | B22, B36, B32, B33, B34 | Plan P4.7 (17 Dec): zipchange_<year>.json from 2027: per current B36 ZIP its area the year before (B32) and, for a real-MHA ZIP, the restated baseline's blocks; a County Cost Group ZIP holds base_area alone (BAH-only change, option C); loaded only in the ZIP view of the comparison page (P4.9); ICD 1.5.0 section 5d; completed 17 Dec |
 | ⚫ | **W2** | Data contract (Layer 2 to Layer 3 ICD) | required | — | docs/data-contract.md: every delivered file (B7, B20, B21, B22, B27), conventions, consumer obligations, conformance checks; written 18 Oct, complete on author review; ICD 1.1.0 (D20, additive): B31 grid file, the browser formula with worked examples, dropdown lists and standards in B21; 24 Oct: ICD 1.1.0 written (B31, B21 grid block, caveat type_factor_national, obligations 8-9, check 10); awaits author approval; 1 Nov: D22 wording added to ICD 1.1.0 (values only); ICD 1.0.3 and 1.1.0 approved by the author 1 Nov 2026; ICD 1.2.0 approved by the author 3 Nov 2026 (D26, D27, D29); completed 18 Oct |
 
 #### 2.8 Writeup, QA and Enrichments — due 30 October 2026 (M6)
@@ -467,7 +480,7 @@ The static MapLibre site. Visualizes Layer 2 output; performs no data manipulati
 | ⚪ | **C18** | Utilities toggle | optional | C6, C2 | Scrapped 3 Nov 2026 (D28): B31 rent costs include utilities and no rent-only figure is delivered, so the toggle would break ICD must-not rule 1 |
 | ⚫ | **C19** | Data export (CSV of view) | optional | C6, C2 | D30 (3 Nov): last optional node, first to cut. 13 Nov: web/src/export.js; 'Download this view (CSV)' in the footer, one row per area for the current selection and mode, values from gridView with B21 labels and the build id; RFC 4180 quoting; text cells starting =, +, -, @, tab or CR get a leading apostrophe. Unit: every value equals gridView in 339 areas and the file parses back; E2E: the download equals the export of the page's state; completed 13 Nov |
 | ⚫ | **C20** | Attribution + methodology | required | C3, B22 | 7 Nov: OpenStreetMap and Protomaps credit set on the basemap source (the PMTiles protocol passed none) and checked live. 8 Nov: web/src/sources.js; the area layer credits each B21 provider whose licence asks for attribution (Zillow Group, Freddie Mac), checked visible at 1280 and 360 px; footer disclaimer; a Sources and method dialog lists all 14 B21 sources with their data windows and licences, the geometry statements, and the build id, date and pipeline commit from B22; the page checks that B22's SHA-256 equals the build id and refuses to render otherwise (unit and E2E); completed 08 Nov |
-| 🟢 | **C21** | About / data-caveats page | required | B23, B22 | 8 Nov: web/about.html and src/about.js; H1 and H2 results, cluster labels, all five global caveats and the build id rendered from B21; the O-3 benchmark cross-check (88/2/68.9%, E-5 44/1/84.4%), sample selection and the shared-denominator caveat quoted from qa_2026.md, every quoted number checked against it (test/about.test.mjs); the model-form result for rent_growth_pct from B21; linked from the map footer; empty prose slots hide. 26 Nov: prose written in all seven slots, drafted with Claude from the proposal, W1 and qa_2026.md; new section 'Rank and the home BAH is built on' with the housing standard for all 23 ranks, with and without dependents, rendered from B21 grid.standards_text (A14, DTMO BAH Primer), and CNA (2026) on members living above their standard (SOURCES.md); the TODO test is now a required test, plus a test that the rank table equals B21; completed 26 Nov |
+| ⚫ | **C21** | About / data-caveats page | required | B23, B22 | 8 Nov: web/about.html and src/about.js; H1 and H2 results, cluster labels, all five global caveats and the build id rendered from B21; the O-3 benchmark cross-check (88/2/68.9%, E-5 44/1/84.4%), sample selection and the shared-denominator caveat quoted from qa_2026.md, every quoted number checked against it (test/about.test.mjs); the model-form result for rent_growth_pct from B21; linked from the map footer; empty prose slots hide. 26 Nov: prose written in all seven slots, drafted with Claude from the proposal, W1 and qa_2026.md; new section 'Rank and the home BAH is built on' with the housing standard for all 23 ranks, with and without dependents, rendered from B21 grid.standards_text (A14, DTMO BAH Primer), and CNA (2026) on members living above their standard (SOURCES.md); the TODO test is now a required test, plus a test that the rank table equals B21; completed 26 Nov |
 | ⚫ | **C25** | Authorized-standard notice | required | C6, C3 | D18: shows what DoD authorizes for the selected rank and dependents, and marks that home type in the home-type dropdown as the default; 7 Nov: web/src/notice.js fills grid.notice.standard or off_standard from standards_text on every view; off-standard views turn amber and switch to the D27 scale; unit test across all 322 selections (right wording, no placeholder left); the default home type is DoD standard for this rank; completed 07 Nov |
 | ⚫ | **C26** | Geography selector (MHA or ZIP code) | required | C6, C7 | D36 (13 Nov): 'Show by' select first in the controls, labels from B21 grid.geographies; state.geography; link key geo=zip, written only for the ZIP view so older links keep their meaning; a ZIP code open or pinned becomes its MHA on return to MHAs; the cluster switch is disabled in the ZIP view with its reason. D37 (13 Nov): the map opens on the ZIP view (B21 grid.default_geography, ICD 1.3.1); every link carries geo, and a link without it opens on MHAs; B35/B36 load from zoom 5, so the first load is unchanged; completed 13 Nov |
 | ⚫ | **C27** | ZIP layer and values | required | B35, B36, C14 | D36 (13 Nov): web/src/map.js addZipLayers, setLayers; B35 tiles and B36 load on first use (none on the first load), B36 refused unless it shares the build id (must 6); ZIP fills from zoom 6 with the MHA fills cleared and MHA outlines widened, a note to zoom in below that; classes from grid.js zipMetricValues, checked against zipView for every ZIP; X9 ZIP repaint measured in make web-perf; completed 13 Nov |

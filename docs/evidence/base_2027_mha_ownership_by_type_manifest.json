@@ -1,0 +1,376 @@
+{
+  "node": "B30",
+  "generated_at": "2026-12-18T01:00:04+00:00",
+  "inputs": {
+    "B9": "mha_zhvi.csv",
+    "A4": "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.sfr": "Zip_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.condo": "Zip_zhvi_uc_condo_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.br1": "Zip_zhvi_bdrmcnt_1_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.br2": "Zip_zhvi_bdrmcnt_2_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.br3": "Zip_zhvi_bdrmcnt_3_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "A16.br4": "Zip_zhvi_bdrmcnt_4_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "B1": "zip_mha.csv",
+    "B29": "mha_rent_by_type.csv",
+    "A8": "mha_tax_insurance.csv",
+    "A7": "PMMS_history.csv",
+    "B11": "mha_ownership.csv",
+    "A14": "housing_standards.json"
+  },
+  "input_sha256": {
+    "B9": "862cf5de3332d129056606c0e10b7b1b3026e7abaa63125df78ce60c50b278e8",
+    "A4": "3e2da5434c33e5826d436de4c8dfbe6f115f821decfd8513bacd19120f79873e",
+    "A16.sfr": "2df6ef04fd0d0d7399267c05644904da66167c2641fb40804589323ebf99b000",
+    "A16.condo": "f1f6c8152b23f134c57abb6e9724a4cf7bb03fdb0386ebb49b2e10fae322c08e",
+    "A16.br1": "544fdcf6a17e6758d002c7a8c877aa1ba100524b6e672e2a0d237149f6d2ce88",
+    "A16.br2": "6c3f01dd150af4c6b04d6e492d4991f724f63cff9412385911c8eae491485ea0",
+    "A16.br3": "edaa8992f3f781f1c68264ec1860cba5693fe2e966fdd95a719a33f8afd17ef2",
+    "A16.br4": "dd0db07fca85d35e68f43ab0660bdb18833e6332703e13efa718b475e1b03cc1",
+    "B1": "0e7f2a9bed2f651fbe2206d659522db00ceb04ffe53820d18cb6aa559b1d3848",
+    "B29": "b959889cef0cb5ca5fc1926b4c7a9fc3570868c02f099d78003dbd6a1eae7eaa",
+    "A8": "88fc3e444100afc61138c10db6baab51c0a9c0726563180ce1f89167069b331e",
+    "A7": "2171777e1b8967bdea57485fa0d2bb43910e90b4c734bec94184566238d8bb86",
+    "B11": "a01737454665a7f3ea4d3f38ac04f3007b528875b60c31508f6108a968562e75",
+    "A14": "d3e728073d71f767375bd79cc2f29c49e4f3a84adf949b2f52a80e0b46f5db07"
+  },
+  "config": "config/ownership.json",
+  "config_sha256": "fd15beafeafdeeb5684c0686eaa56e30c5e7bf7f29637ff2d13a5e256dab3e9f",
+  "window_months": "2024-12:2025-11",
+  "rate": {
+    "series": "pmms30",
+    "weeks": 52,
+    "mean_pct": 6.6433
+  },
+  "decision": "D34 (7 Nov 2026): B9 and each Zillow type series are placed at their measured typical bedroom count before bedrooms are scaled",
+  "series_bedrooms": {
+    "all_homes": 3,
+    "condo": 2,
+    "single_family": 3
+  },
+  "keep_dod_order": true,
+  "method": {
+    "home_value": "B9 zhvi_median x building_factor x bedroom_ratio",
+    "building_factor": "at equal bedrooms: zillow_type_ratio x h(all-homes size) / h(series size); zillow_type_ratio = condo/co-op ZHVI / all-homes ZHVI (apartment) or SFR ZHVI / all-homes ZHVI (single-family), per ZIP, median over the MHA, national median fallback; townhouse = apartment + 0.5 x (single-family - apartment) per MHA (D22 option B); single-family not below apartment first, so at equal bedrooms apartment <= townhouse <= single-family (D34)",
+    "bedroom_ratio": "h(n) / h(3), h = ZHVI n BR / 2 BR per ZIP, median over the MHA; national median fallback; B9 stands for a 3 BR home",
+    "cost": "B11 model (config/ownership.json): P&I + tax + insurance + MI, plus B29 utilities"
+  },
+  "ratios": {
+    "bedrooms_1": {
+      "zips_with_both": 5500,
+      "national_median": 0.7059,
+      "mhas_national_fallback": 31,
+      "mhas_on_one_zip": [
+        "AK400",
+        "AR010",
+        "AZ014",
+        "CA021",
+        "GA076",
+        "KS102",
+        "KY106",
+        "KY110",
+        "LA370",
+        "MA119",
+        "MD130",
+        "MD135",
+        "ME390",
+        "MO162",
+        "MS170",
+        "NC183",
+        "ND188",
+        "NV211",
+        "NY225",
+        "OK235",
+        "OK236",
+        "TN353",
+        "TX283",
+        "TX286",
+        "VA368",
+        "WV322",
+        "WY324"
+      ],
+      "zips_outside_range": 0
+    },
+    "bedrooms_3": {
+      "zips_with_both": 17753,
+      "national_median": 1.3562,
+      "mhas_national_fallback": 1,
+      "mhas_on_one_zip": [
+        "AK400",
+        "AK403",
+        "MA119",
+        "TX278"
+      ],
+      "zips_outside_range": 0
+    },
+    "bedrooms_4": {
+      "zips_with_both": 15842,
+      "national_median": 1.7139,
+      "mhas_national_fallback": 1,
+      "mhas_on_one_zip": [
+        "AK400",
+        "AK402",
+        "AK403",
+        "CA021",
+        "MA119",
+        "MI145",
+        "TX278"
+      ],
+      "zips_outside_range": 31
+    },
+    "building_apartment": {
+      "zips_with_both": 7243,
+      "national_median": 0.6804,
+      "mhas_national_fallback": 32,
+      "mhas_on_one_zip": [
+        "AK400",
+        "AR010",
+        "AR012",
+        "AZ014",
+        "CA021",
+        "GA072",
+        "GA081",
+        "ID086",
+        "KS100",
+        "KY110",
+        "KY339",
+        "KY430",
+        "LA113",
+        "MA119",
+        "ME390",
+        "MI143",
+        "MN158",
+        "ND190",
+        "OR242",
+        "SC263",
+        "TX283",
+        "VA368"
+      ],
+      "zips_outside_range": 11,
+      "size_matched_median": 0.9376
+    },
+    "building_single_family": {
+      "zips_with_both": 27564,
+      "national_median": 1.0008,
+      "mhas_national_fallback": 0,
+      "mhas_on_one_zip": [
+        "MA119"
+      ],
+      "zips_outside_range": 2,
+      "size_matched_median": 1.0016
+    },
+    "building_townhouse": {
+      "method": "apartment factor + 0.5 x (single-family factor - apartment factor), per MHA, both at equal bedrooms (D34)",
+      "townhouse_position": 0.5,
+      "median_factor": 0.9707,
+      "mhas_national_fallback": 32,
+      "mhas_condo_above_single_family": 104,
+      "mhas_floored_to_condo": 104
+    }
+  },
+  "dod_order": {
+    "rule": "home_value rises (or holds) from apt1 to sfh4 within each MHA",
+    "mhas_out_of_order": {
+      "NC183": [
+        "apt1 > apt2"
+      ],
+      "SC258": [
+        "apt1 > apt2"
+      ]
+    }
+  },
+  "reference_check": {
+    "all_homes_over_2br": {
+      "zips": 17894,
+      "median": 1.3221
+    },
+    "all_homes_over_3br": {
+      "zips": 22656,
+      "median": 0.9804
+    },
+    "all_homes_over_4br": {
+      "zips": 17357,
+      "median": 0.8033
+    },
+    "series": {
+      "all_homes": {
+        "over_n_br": {
+          "1": {
+            "zips": 5517,
+            "median": 1.8618
+          },
+          "2": {
+            "zips": 17894,
+            "median": 1.3221
+          },
+          "3": {
+            "zips": 22656,
+            "median": 0.9804
+          },
+          "4": {
+            "zips": 17357,
+            "median": 0.8033
+          }
+        },
+        "nearest_bedrooms": 3,
+        "configured_bedrooms": 3
+      },
+      "condo": {
+        "over_n_br": {
+          "1": {
+            "zips": 4191,
+            "median": 1.3033
+          },
+          "2": {
+            "zips": 7151,
+            "median": 0.9358
+          },
+          "3": {
+            "zips": 7150,
+            "median": 0.6781
+          },
+          "4": {
+            "zips": 6982,
+            "median": 0.5328
+          }
+        },
+        "nearest_bedrooms": 2,
+        "configured_bedrooms": 2
+      },
+      "single_family": {
+        "over_n_br": {
+          "1": {
+            "zips": 5461,
+            "median": 1.9879
+          },
+          "2": {
+            "zips": 17830,
+            "median": 1.3453
+          },
+          "3": {
+            "zips": 22631,
+            "median": 0.9939
+          },
+          "4": {
+            "zips": 17353,
+            "median": 0.8199
+          }
+        },
+        "nearest_bedrooms": 3,
+        "configured_bedrooms": 3
+      }
+    },
+    "reading": "series ZHVI / n-bedroom ZHVI per ZIP, median; the one nearest 1.0 (log scale) is the bedroom count the series stands for. B30 stops if a configured count (D34) is not that one."
+  },
+  "limitations": [
+    "the homeowners premium is the MHA average for every home type (FIO has no premium by dwelling type), so it is overstated for apartments and understated for 4 BR homes",
+    "each Zillow series' typical size is taken as a whole bedroom count (the nearest one measured), so any remainder stays in its type ratio",
+    "a condo/co-op value stands for an apartment in buy mode",
+    "Zillow has no townhouse series: the townhouse is priced at a fixed position between the condo/co-op and single-family values (D22 option B), an assumption rather than a measurement"
+  ],
+  "crosswalk": {
+    "crosswalk_file": "zip_mha.csv",
+    "real_mha_zips": 20302,
+    "real_mhas": 299,
+    "zips_skipped_by_class": {
+      "unknown": 214,
+      "ccg": 20436
+    }
+  },
+  "coverage": {
+    "apt1": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 49,
+      "own_housing_monthly": {
+        "min": 409.3,
+        "median": 1413.49,
+        "max": 8181.86
+      }
+    },
+    "apt2": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 32,
+      "own_housing_monthly": {
+        "min": 528.86,
+        "median": 1849.0,
+        "max": 9613.08
+      }
+    },
+    "th2": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 32,
+      "own_housing_monthly": {
+        "min": 652.78,
+        "median": 1981.26,
+        "max": 13398.42
+      }
+    },
+    "th3": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 32,
+      "own_housing_monthly": {
+        "min": 986.3,
+        "median": 2609.96,
+        "max": 17712.83
+      }
+    },
+    "sfh3": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 18,
+      "own_housing_monthly": {
+        "min": 1013.11,
+        "median": 2706.67,
+        "max": 22848.41
+      }
+    },
+    "sfh4": {
+      "status": {
+        "ok": 279,
+        "piti_only_no_zori": 20,
+        "no_home_value": 0
+      },
+      "national_fallback": 19,
+      "own_housing_monthly": {
+        "min": 1304.93,
+        "median": 3425.09,
+        "max": 33193.32
+      }
+    }
+  },
+  "model_identity": "all-homes value (g = h = 1) reproduces B11 in every MHA (checked); since D22 the 2 BR townhouse is not B11",
+  "mhas": 299,
+  "warnings": [
+    "31 MHA(s) take the national bedrooms 1 ratio (0.7059)",
+    "1 MHA(s) take the national bedrooms 3 ratio (1.3562)",
+    "1 MHA(s) take the national bedrooms 4 ratio (1.7139)",
+    "32 MHA(s) take the national building apartment ratio (0.6804)",
+    "32 MHA(s) build the townhouse factor from at least one national ratio (caveat type_factor_national)",
+    "2 MHA(s) price a smaller or lower-ranked home above the next one in DoD's order, from the MHA's own bedroom ratios: NC183 (apt1 > apt2); SC258 (apt1 > apt2)",
+    "44 MHA(s) take at least one type or bedroom ratio from a single ZIP, where the MHA median limits nothing: AK400, AK402, AK403, AR010, AR012, AZ014, CA021, GA072, GA076, GA081, ID086, KS100, KS102, KY106, KY110 and 29 more (ratios.*.mhas_on_one_zip)",
+    "31 ZIP bedrooms 4 ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+    "11 ZIP building apartment ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull",
+    "2 ZIP building single family ratio(s) outside (0.2, 5.0); kept, the MHA median limits their pull"
+  ],
+  "outputs": [
+    "mha_ownership_by_type.csv"
+  ]
+}

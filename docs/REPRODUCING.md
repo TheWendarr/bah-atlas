@@ -339,6 +339,14 @@ make deliver-check && make deliver
 make archive                               # this build's inputs, for exact rebuilds later
 ```
 
+From 2027, `make layer2` also restates the year before (`make base-benchmarks`, into
+`data/interim/base_<year>/`) and `make handoff` writes the year-over-year change files
+`change_<year>.json` and `zipchange_<year>.json` (ICD 5d). Both need the year before's
+delivery in `delivery/<year-1>/`. Move the year before's working files out of `data/`
+first (`data/interim/*_<year-1>`, `data/processed/*<year-1>*`): the evidence copy reads
+every manifest under `data/`, and two builds' manifests under the same names fail
+`make verify`.
+
 `make set-year` stops unless the out-of-pocket PDF's title names the year and every grade
 from E-1 to O-7 appears once. A quarterly update within a year is steps 2 to 4 without
 `YEAR=` (the configured year): the fetch brings newer Zillow months, and `make set-year`

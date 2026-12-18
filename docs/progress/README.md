@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE. Run `make wbs` to refresh. -->
 
-One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **02 December 2026**.
+One note per reporting week, each written against a planned milestone using the five-part [template](TEMPLATE.md): reporting date and milestone · completed work and evidence · remaining work · blockers and decisions · next steps and dates. Status as of **17 December 2026**.
 
 **Latest note:** [30 November 2026](2026-11-30.md) — M7, M8, M9
 
@@ -15,14 +15,14 @@ One note per reporting week, each written against a planned milestone using the 
 | **M3** 2.3 MHA Benchmarks + 2.4 Ownership Metrics | Sat 10 Oct | 4 / 4 | ✅ Complete 08 Oct (2 days early) | [10 Oct](2026-10-10.md) |
 | **M4** 2.5 Computed Metrics | Sat 17 Oct | 4 / 4 | ✅ Complete 17 Oct (on its due date) | [17 Oct](2026-10-17.md) |
 | **M5** 2.6 Spatial Statistics | Sat 24 Oct | 3 / 3 | ✅ Complete 18 Oct (6 days early) | [24 Oct](2026-10-24.md) |
-| **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 14 / 14 | ✅ Complete 01 Nov (2 days late) | [03 Nov](2026-11-03.md) |
+| **M6** 2.7 Front-End Payload + 2.8 Writeup | Fri 30 Oct | 16 / 16 | ✅ Complete 17 Dec (48 days late) | [03 Nov](2026-11-03.md) |
 | **M7** Layer 3 Front-End | Mon 16 Nov | 21 / 21 | ✅ Complete 26 Nov (10 days late) | [30 Nov](2026-11-30.md) |
 | **M8** ZIP-code view (D36) | Mon 16 Nov | 7 / 7 | ✅ Complete 13 Nov (3 days early) | [30 Nov](2026-11-30.md) |
 | **M9** Basemap figure-ground and labels (D39) | Mon 30 Nov | 2 / 2 | ✅ Complete 30 Nov (on its due date) | [30 Nov](2026-11-30.md) |
 
 ## How a note connects to the rest of the project
 
-Every task has a **stable node id** (`A1`–`A17`, `B1`–`B37`, `C1`–`C28`, `W1`–`W3`), and that id is the key everywhere:
+Every task has a **stable node id** (`A1`–`A17`, `B1`–`B39`, `C1`–`C28`, `W1`–`W3`), and that id is the key everywhere:
 
 | Where | How the id appears | Example |
 |---|---|---|

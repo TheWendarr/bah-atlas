@@ -6,7 +6,7 @@
   "input_file": "dod_bah_rate_components_2027.pdf",
   "input_sha256": "5c468f5d0ab7573f257b1ed63ce09f01ac1a8a6607530c5193c835ac5acf304f",
   "text_extractor": "pypdf",
-  "generated_at": "2026-12-18T00:14:49+00:00",
+  "generated_at": "2026-12-18T00:58:33+00:00",
   "rows": 299,
   "utilities_share": {
     "min": 0.09,

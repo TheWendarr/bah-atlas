@@ -1,0 +1,88 @@
+{
+  "node": "B8",
+  "source_node": "A3",
+  "source": "Zillow Observed Rent Index (ZORI), all homes plus multifamily, smoothed, ZIP level",
+  "unit": "USD per month (asking rent, excludes utilities)",
+  "input_file": "Zip_zori_uc_sfrcondomfr_sm_month.csv",
+  "input_sha256": "36e2f6339cced1284281b31ae8917fb37f63359239a25d70de882813d8f39a9b",
+  "generated_at": "2026-12-18T00:59:53+00:00",
+  "window_requested": "2024-12:2025-11",
+  "window_months_used": [
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11"
+  ],
+  "min_months_per_zip": 3,
+  "aggregation": "median of ZIP window-means across the MHA's ZIPs (unweighted); real MHAs only",
+  "utilities_adjustment": "zori_utilities_adjusted = zori_median / rent_share (B5, DTMO component split). Uses DTMO's cost structure, not the BAH dollar amount. Shares rounded to 1% at source.",
+  "crosswalk": {
+    "crosswalk_file": "zip_mha.csv",
+    "real_mha_zips": 20302,
+    "real_mhas": 299,
+    "zips_skipped_by_class": {
+      "unknown": 214,
+      "ccg": 20436
+    }
+  },
+  "coverage": {
+    "source_zips": 6156,
+    "source_zips_in_real_mhas": 5501,
+    "source_zips_outside_real_mhas": 655,
+    "mhas_with_data": 279,
+    "mhas_without_data": [
+      "AK400",
+      "AK401",
+      "AK402",
+      "AK403",
+      "CA393",
+      "CA420",
+      "HI414",
+      "KY430",
+      "MA119",
+      "MA151",
+      "ME141",
+      "MI145",
+      "MS169",
+      "MS171",
+      "NC176",
+      "NJ198",
+      "NY222",
+      "OK235",
+      "OR241",
+      "WA308"
+    ],
+    "median_zip_coverage": 0.1935
+  },
+  "mha_median_summary": {
+    "min": 865.86,
+    "median": 1588.68,
+    "max": 3515.49
+  },
+  "plausible_range": {
+    "min": 100.0,
+    "max": 200000.0,
+    "warn_above": 25000.0
+  },
+  "extreme_zips": {
+    "11937": 33670.62,
+    "11963": 42803.2,
+    "11968": 46779.99
+  },
+  "warnings": [
+    "1796 ZIP(s) had fewer than 3 months in the window and were left out",
+    "3 ZIP(s) above 25,000 in the window, kept (seasonal luxury markets; the MHA median limits their pull): 11937 (NY218, peak 33,671), 11963 (NY218, peak 42,803), 11968 (NY218, peak 46,780)"
+  ],
+  "outputs": [
+    "zip_zori.csv",
+    "mha_zori.csv"
+  ]
+}

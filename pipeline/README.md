@@ -188,6 +188,14 @@ Builds the files Layer 3 receives, exactly as `docs/data-contract.md` specifies
   caveat lists stored once in `caveat_sets`; the browser runs the ICD 5b.4 formula
   with the MHA's BAH (ICD 5c.3, `contract.zip_view`). A County Cost Group ZIP is
   written as its `area` alone and read as its group's B31 entry (ICD 1.4.0).
+- `build_change.py` (B38, B39; plan P4.7, ICD 5d) — from 2027, the year-over-year change
+  files: each current area's match against the year before (same, boundary_changed, new,
+  regrouped, no_rate) and each current ZIP's area the year before, with the restated
+  baseline's rent and buy blocks. The baseline pays the year before's delivered BAH and
+  cost share (delivery/<year-1>, checked against its SHA256SUMS) against costs from the
+  same download with the window moved back twelve months (`make base-benchmarks` into
+  data/interim/base_<year>/, then build_grid.py and build_zip_grid.py on it). The
+  reference formulas are `contract.change_view` and `contract.zip_change_view`.
 - `validate_handoff.py` — contract checks 3-8, independent of the builders: types
   and rounding, B7 codes against B20, B36 ZIPs against B35, every B20, B31 and B36
   value against its source, references into B21, one `build_id`, and `SHA256SUMS`.
